@@ -50,6 +50,8 @@ import { fallPercent } from "./stormDrill";
 import type { DrillQuestState } from "./stormDrill";
 import { DRILL_GOAL, DRILL_TITLE } from "./stormDrillWordsV1";
 import { STARTER_WORDS } from "./starterWordsV3";
+import { REAL_STEP_ORDER, REAL_WORDS } from "./guideWordsV3";
+import type { RealSteps } from "./starterGateV1";
 import { useTouchScreen } from "./useTouchScreen";
 import { TOUCH_WORDS } from "./touchWordsV2";
 
@@ -91,6 +93,7 @@ export default function QuestLog({
   onRoundAgain,
   onClose,
   book,
+  realSteps,
 }: {
   quest: QuestState;
   reviews: ReviewQuestState;
@@ -112,6 +115,11 @@ export default function QuestLog({
   onClose?: () => void;
   /** The Book of Wisdom from the practice yard (#494): the first card, once the yard has been played. Left out, not shown. */
   book?: { onOpen: () => void };
+  /**
+   * The two real steps after the practice (#497), where First Steps was absorbed by the starter. Left out, not shown. They
+   * never fold the other cards away: the practice already did the first-run guiding.
+   */
+  realSteps?: RealSteps;
 }) {
   const touch = useTouchScreen();
   const questDone = quest.status === "done";
@@ -180,6 +188,31 @@ export default function QuestLog({
         </section>
       )}
     </>
+  );
+  const realNext = realSteps ? REAL_STEP_ORDER.find((id) => !realSteps[id]) ?? null : null;
+  const realCard = realSteps && (
+    <section className="g3d-card" aria-label={REAL_WORDS.title}>
+      <h3>{REAL_WORDS.title}</h3>
+      <p className="g3d-muted">{REAL_WORDS.lead}</p>
+      <ol className="mt-2 space-y-1">
+        {REAL_STEP_ORDER.map((id) => (
+          <li key={id} className={id === realNext ? "font-semibold" : "g3d-muted"}>
+            <span aria-hidden>{realSteps[id] ? "✓ " : id === realNext ? "→ " : "· "}</span>
+            {REAL_WORDS.steps[id].title}
+            <span className="sr-only">{realSteps[id] ? ` (${REAL_WORDS.donePill})` : id === realNext ? ` (${REAL_WORDS.todoPill})` : ""}</span>
+          </li>
+        ))}
+      </ol>
+      {realNext ? (
+        <>
+          <p className="mt-2">{REAL_WORDS.steps[realNext].goal}</p>
+          <p className="g3d-muted">{REAL_WORDS.steps[realNext].where}</p>
+          {demo && <p className="g3d-muted">{GUIDE_SAMPLE}</p>}
+        </>
+      ) : (
+        <p className="g3d-muted mt-2">{REAL_WORDS.done}</p>
+      )}
+    </section>
   );
   const restCards = (
     <>
@@ -297,6 +330,7 @@ export default function QuestLog({
         <>
           {roundCard}
           {guideCard}
+          {realCard}
           {restCards}
         </>
       )}

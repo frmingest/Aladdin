@@ -14,19 +14,23 @@
  * Nothing here is a fact about the portfolio. The panel shows the flat page itself, so every number
  * comes from the same code that draws it on the flat route.
  */
+import { GATE_WORDS } from "./guideWordsV3";
 
 export type ParityLevel = "A" | "B" | "C" | "planned";
 
 /** The places the world signpost sorts the pages into (some are buildings that arrive in later sprints). */
-export type PlaceId = "fortress" | "market" | "town" | "townhall" | "workshop" | "keep" | "mint";
+export type PlaceId = "practice" | "fortress" | "market" | "town" | "townhall" | "workshop" | "keep" | "mint";
 
 export interface Door {
   /** The route pattern exactly as App.tsx spells it. `null` only for a page that is not built yet, or a world-only place (`world`). */
   route: string | null;
   /** What to open in the panel. Defaults to `route`; a route with a `:param` opens its parent instead. */
   open?: string;
-  /** A place that exists only in the world and has no flat page (the Royal Mint). Its door walks you into that place; `route` stays null. */
-  world?: "mint";
+  /**
+   * A place that exists only in the world and has no flat page (the Royal Mint, the practice yard). Its door walks you into
+   * that place; `route` stays null.
+   */
+  world?: "mint" | "practice";
   /** For a route with a `:param`: the listed page you reach it from. It gets no door of its own. */
   via?: string;
   title: string;
@@ -37,7 +41,10 @@ export interface Door {
   place: PlaceId;
   /** How far it has got today. */
   level: ParityLevel;
-  /** The sprint that finishes it (or built it, for level C). Always set for `planned`. */
+  /**
+   * The sprint that finishes it (or built it, for level C). Always set for `planned`. `S<n>` up to S31; since sprints moved to
+   * the board (2026-11-12) it is the issue that built it, `#<n>`.
+   */
   sprint: string;
 }
 
@@ -49,6 +56,8 @@ export interface Place {
 }
 
 export const PLACES: readonly Place[] = [
+  // First in "Where to?" for everyone (#497): the starter level's yard. Made up end to end; it reads nothing real.
+  { id: "practice", title: GATE_WORDS.yardPlace.title, will: GATE_WORDS.yardPlace.will },
   { id: "fortress", title: "The Fortress", will: "your towers, walls and the siege yard" },
   { id: "market", title: "Market Street", will: "one stall per company you are watching" },
   { id: "town", title: "The Town", will: "records, maps and the archive" },
@@ -62,6 +71,8 @@ export const PLACES: readonly Place[] = [
 export const WORLD_ROUTE = "/game3d";
 
 export const REGISTER: readonly Door[] = [
+  // The practice yard (#497): world-only, like the Mint. Its door walks you in.
+  { route: null, world: "practice", title: GATE_WORDS.yardDoor.title, blurb: GATE_WORDS.yardDoor.blurb, place: "practice", level: "C", sprint: "#497" },
   // The Fortress
   { route: "/fortress", title: "Plain fortress", blurb: "Same towers, shown as a table.", place: "fortress", level: "C", sprint: "S16" },
   { route: "/fortress/siege", title: "Siege Simulator", blurb: "What a big fall does to every holding.", place: "fortress", level: "A", sprint: "S17" },

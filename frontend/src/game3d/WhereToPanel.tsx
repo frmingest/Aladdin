@@ -9,6 +9,8 @@ interface Props {
   only?: PlaceId | null;
   /** Narrow the list further to these routes (one board of the Town Hall opens its own pair of pages). */
   onlyRoutes?: readonly string[] | null;
+  /** Places a newcomer does not see yet (the Town Hall pages and the Mint, until the practice is done or skipped, #497). */
+  hide?: readonly PlaceId[];
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * opens it in the world panel (two taps from anywhere: G or the button, then the page). The list comes
  * from the parity register, so a page added to the app shows up here once it has a row.
  */
-export default function WhereToPanel({ onPick, onClose, only = null, onlyRoutes = null }: Props) {
+export default function WhereToPanel({ onPick, onClose, only = null, onlyRoutes = null, hide = [] }: Props) {
   return (
     <aside
       aria-label={MENU_TITLE}
@@ -27,7 +29,7 @@ export default function WhereToPanel({ onPick, onClose, only = null, onlyRoutes 
         <button type="button" className="g3d-x" aria-label="Close the signpost" onClick={onClose}>×</button>
       </header>
       <p className="g3d-muted mt-1">{MENU_INTRO}</p>
-      {placesWithDoors().filter((p) => !only || p.id === only).map((place) => (
+      {placesWithDoors().filter((p) => (!only || p.id === only) && !hide.includes(p.id)).map((place) => (
         <section key={place.id} className="g3d-card" aria-label={place.title}>
           <h3>{place.title}</h3>
           <p className="g3d-tag">{place.will}</p>

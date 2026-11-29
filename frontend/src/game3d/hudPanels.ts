@@ -13,7 +13,8 @@ export const DEFAULT_PANELS: OpenPanels = { quests: false, towers: false };
 /** Keys that flip a panel. Not movement keys (W A S D, arrows, Shift, Space), E (talk) or P (stats). */
 export const PANEL_KEYS: Record<string, PanelId> = { KeyQ: "quests", KeyT: "towers" };
 
-const STORAGE_KEY = "aladdin.game3d.panels.v1";
+export const PANELS_STORAGE_KEY = "aladdin.game3d.panels.v1";
+const STORAGE_KEY = PANELS_STORAGE_KEY;
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 

@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { E2E_API } from "../support/api";
 import { watch } from "../support/guard";
+import { asVeteran } from "../support/starter";
 
 /**
  * Postcards (game3d roadmap, D1): one picture of every main place in /game3d, taken on the demo stack, so every 3D pull
@@ -39,6 +40,11 @@ async function postcard(page: Page, file: string) {
   mkdirSync(OUT, { recursive: true });
   await page.screenshot({ path: path.join(OUT, `${file}.png`) });
 }
+
+// The courtyard as every browser that used it before the newcomer gate (#497) sees it.
+test.beforeEach(async ({ page }) => {
+  await asVeteran(page);
+});
 
 test.describe("postcards", () => {
   test.use({ viewport: { width: 1280, height: 720 } });

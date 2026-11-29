@@ -11,7 +11,23 @@ import { forTouch, keyWords } from "./touchWordsV2";
  * On a touch screen (#485) the wax seal is the one button for the action, so the prompt is a plain plate with the words
  * only: no key cap (E means nothing on a phone) and no second button doing the same thing.
  */
-export default function ActionPrompt({ text, note, onPress, touch = false }: { text: string; note?: string | null; onPress?: () => void; touch?: boolean }) {
+export default function ActionPrompt({
+  text,
+  note,
+  onPress,
+  touch = false,
+  aside,
+}: {
+  text: string;
+  note?: string | null;
+  onPress?: () => void;
+  touch?: boolean;
+  /**
+   * A second, separate button under the plate (the newcomer's "Skip practice" at an "After practice" door, #497). It is a
+   * deliberate tap of its own, never what E or the seal does, so pressing E by habit cannot trigger it.
+   */
+  aside?: { label: string; onPress: () => void } | null;
+}) {
   const { key, action } = promptParts(text);
   return (
     <div className="pointer-events-none w-max max-w-[90%]">
@@ -31,6 +47,11 @@ export default function ActionPrompt({ text, note, onPress, touch = false }: { t
         </button>
       )}
       {note && <span className="g3d-prompt-note">{keyWords(note, touch)}</span>}
+      {aside && (
+        <button type="button" onClick={aside.onPress} className="g3d-worldtag btn mx-auto mt-1 block [@media(pointer:coarse)]:min-h-[44px]">
+          {aside.label}
+        </button>
+      )}
     </div>
   );
 }
