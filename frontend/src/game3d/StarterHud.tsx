@@ -51,7 +51,7 @@ export function StarterGoal({
             onClick={onSkip}
             aria-label={GATE_WORDS.skip}
             title={GATE_WORDS.skip}
-            className="g3d-worldtag btn min-w-[32px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]"
+            className="g3d-worldtag btn min-h-[28px] min-w-[32px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]"
           >
             <span aria-hidden>{GATE_WORDS.skipMark}</span>
           </button>
