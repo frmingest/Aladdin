@@ -117,6 +117,16 @@ test.describe("courtyard", () => {
   });
 });
 
+test.describe("the quest-1 cheer (#546)", () => {
+  test("the sample fortress never spends the once-ever cheer", async ({ page }) => {
+    const problems = watch(page);
+    await openCourtyard(page);
+    await page.waitForTimeout(3_000);
+    expect(await page.evaluate(() => localStorage.getItem("aladdin.game3d.cheered.v1"))).toBeNull();
+    await problems.assertNone();
+  });
+});
+
 test.describe("loading line (#479)", () => {
   // Hold every model file back, so the world cannot finish drawing, then let them through. The line must show while
   // held and be gone once everything is drawn, on a cold load and on a place link.

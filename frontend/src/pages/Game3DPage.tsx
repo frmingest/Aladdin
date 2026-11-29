@@ -100,7 +100,7 @@ import { GATE_WORDS } from "../game3d/guideWordsV3";
 import { SOUND_KEY, ambienceLevel } from "../game3d/soundPlan";
 import { useAmbience } from "../game3d/useAmbience";
 import type { PanelId } from "../game3d/hudPanels";
-import { celebrationDue } from "../game3d/celebrate";
+import { celebrationDue, cheerVisible, loadCheered, saveCheered } from "../game3d/celebrate";
 import { sixMonthReckoning } from "../game3d/quest";
 import {
   guideMarks,
@@ -347,9 +347,9 @@ export default function Game3DPage() {
   const [readShelf, setReadShelf] = useState<ShelfId | null>(null);
   const [report, setReport] = useState<DocumentSummary | null>(null);
   const [tableNote, setTableNote] = useState<string | null>(null);
-  // The quest-done cheer: a new number starts it, once per page load, never on the sample journal.
+  // The quest-done cheer: a new number starts it, once ever in this browser (#546), never on the sample journal.
   const [cheerKey, setCheerKey] = useState<number | null>(null);
-  const cheered = useRef(false);
+  const cheered = useRef(loadCheered());
   // Panels start shut (or as you left them) so the scene is not covered.
   const [panels, setPanels] = useState(loadPanels);
   // The key hint teaches the controls, so it shows on the first few visits only (C2).
@@ -579,12 +579,6 @@ export default function Game3DPage() {
     setGuideSaved(onGuideTalk(saved, facts, id));
   }, [guideAbsorbed]);
   const replayGuideNow = useCallback(() => setGuideSaved(replayGuide(guideNow.current.facts)), []);
-  useEffect(() => {
-    if (celebrationDue(quest.status, world.demo, cheered.current)) {
-      cheered.current = true;
-      setCheerKey(Date.now());
-    }
-  }, [quest.status, world.demo]);
   // Quest 2 reads the same journal; it needs no holdings, so it does not wait for the towers.
   const drillQuest = useMemo(() => stormDrillQuest(drills, drillsFailed), [drills, drillsFailed]);
   const reviews = useMemo(() => sixMonthReckoning(journal?.entries ?? null, journalFailed), [journal, journalFailed]);
@@ -658,6 +652,14 @@ export default function Game3DPage() {
   }, [room, roomView]);
   // The place the scene draws: a land whose tower is gone is not a place, so it reads as the courtyard.
   const area: AreaRef = areaState.current.id === "holding" && !roomView ? COURTYARD : areaState.current;
+  // The quest-done cheer, once ever (#546): it waits until you stand where it can be seen (the courtyard, today, motion on).
+  useEffect(() => {
+    if (!celebrationDue(quest.status, world.demo, cheered.current)) return;
+    if (!cheerVisible(area.id, inPast, prefersReducedMotion())) return;
+    cheered.current = true;
+    saveCheered();
+    setCheerKey(Date.now());
+  }, [quest.status, world.demo, area.id, inPast]);
   // Opt-in sound: off on every load, follows the same stored siege level as the sky, quiet indoors.
   const sound = useAmbience(ambienceLevel(area.id, area.id === "practice" ? "calm" : (state?.siege?.level ?? null)));
   const inHall = area.id === "townhall";
