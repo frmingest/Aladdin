@@ -128,6 +128,12 @@ test.describe("a browser that used the 3D game before the gate", () => {
     const menu = await openWhereTo(page);
     await expect(menu.getByRole("region").first()).toHaveAccessibleName("Practice yard");
     await expect(menu.getByRole("region", { name: "Town Hall" })).toBeVisible();
+    // The demo opens the Quest log on a cold load. It shares the left edge with the menu, so it steps aside while the menu
+    // is open (it used to cover the menu's first rows) and comes back when the menu shuts.
+    const quests = page.getByRole("complementary", { name: "Quest log" });
+    await expect(quests).toHaveCount(0);
+    await menu.getByRole("button", { name: /close/i }).click();
+    await expect(quests).toBeVisible();
     await problems.assertNone();
   });
 
