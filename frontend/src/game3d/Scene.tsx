@@ -47,6 +47,7 @@ import { DEFAULT_TOOLS } from "./siegeFieldTools";
 import type { FieldTools } from "./siegeFieldTools";
 import MarketQuarter from "./MarketQuarter";
 import QuarterArch from "./QuarterArch";
+import LemonGate from "./LemonGate";
 import MarkLayer from "./MarkLayer";
 import { NO_MARKS } from "./marks";
 import type { PlacedMarks } from "./marks";
@@ -408,6 +409,7 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
             <DrillPost />
             {look.drillOpen && <DrillCamp />}
             <QuarterArch counts={look.archCounts} lit={look.archLit} />
+            <LemonGate />
           </group>
           <group userData={{ perfGroup: "siege" }}>
             <SiegeField tools={look.fieldTools} onPresets={onFieldPresets} pos={pos} hidden={look.fieldHidden} />

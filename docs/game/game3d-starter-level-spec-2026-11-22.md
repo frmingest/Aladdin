@@ -87,7 +87,7 @@ A unit test pins that the tiers (granite, narrow, bargain; brick and bargain aft
 
 **Who is in the yard:** Barren and Marlie by the gate (same figures, yard spots), Sal behind a small lemonade counter beside the pad (the `merchantSal` figure from `boothPlan.ts`), one empty pad in the middle, a reading lectern with the Book of Wisdom by the gate. Sunny sky, no clouds until beat 6.
 
-**How a newcomer gets there:** a newcomer's cold load of `/game3d` opens in the yard (section 7 decides "newcomer"). Everyone else reaches it by "Where to?" ("Practice yard") or `?at=practice`. Moving in and out uses the existing named fade.
+**How a newcomer gets there:** a newcomer's cold load of `/game3d` opens in the yard (section 7 decides "newcomer"). Everyone else reaches it by "Where to?" ("Practice yard") or `?at=practice`. Moving in and out uses the existing named fade. The lemon gate work (#545, PR open, not merged) adds a third way: the lemon gate, a small arch with a lemon crest about 17 m ahead of the courtyard arrival, a little to the right so the keep stays in view (`lemonGate.ts`). E there walks you in, and leaving the yard by any way puts you in front of that gate, facing it, instead of at the courtyard start.
 
 **The yard leads.** When a beat ends, the camera turns to the next station and its card opens by itself (instant under reduced motion). Walking is allowed but never needed. This is what makes the starter playable on a phone before #485 ships.
 
@@ -283,7 +283,7 @@ Plain view (exact, neutral, section 9): "Practice yard, plain".
 | **Bring your real fortress** | (`finished` is already set at beat 8.) Named fade to the courtyard. The expert places show (section 7). The Quests panel shows the Book and the two real steps (stall, why) in place of First Steps. | Towers stand from real data. Barren: "Same towers, real companies. Press T to read their walls." | Bare pads, as today (`stateToWorld` never invents towers). Barren: "No towers yet. Towers come from what you own." First real step: "Pick a company at Sal's. It gets a stall." That is the real app's normal watchlist write, not practice. | The sample fortress, labelled "Sample fortress, not yours" as today. Demo wins: nothing real is shown or written. |
 | **Play again** | Resets the run in the yard; keeps the Book (section 4). | same | same | same |
 
-The yard stays open after the end: "Where to?" lists "Practice yard", and `?at=practice` opens it.
+The yard stays open after the end: "Where to?" lists "Practice yard", `?at=practice` opens it, and so does the lemon gate in the courtyard (#545).
 
 ## 6. Visual verb + scene
 

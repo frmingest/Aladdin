@@ -8,6 +8,7 @@
  * own land (S25); the shared library room it used to open is no longer a place.
  */
 import { HORIZON_LIMIT } from "./horizonPieces";
+import { LEMON_GATE, LEMON_GATE_LEAVE_RANGE, LEMON_GATE_RANGE, LEMON_GATE_RETURN, LEMON_GATE_RETURN_YAW } from "./lemonGate";
 import { YARD_GATE, YARD_GATE_LEAVE_RANGE, YARD_GATE_RANGE, YARD_RADIUS, YARD_SPAWN } from "./practiceYardLogic";
 import { INTERIOR_BOX } from "./interiorBox";
 import { GATE_LEAVE_RANGE as LAND_GATE_LEAVE_RANGE, GATE_RANGE as LAND_GATE_RANGE, LAND_GATE, LAND_SPAWN, MIN_LAND_RADIUS } from "./holdingLandLogic";
@@ -138,6 +139,8 @@ export const AREAS: Record<AreaId, AreaDef> = {
     // Tower doors stand wherever the towers do (see towerDoor.ts); the gate is the one fixed door.
     doors: [
       { id: "quarter", x: QUARTER_GATE.x, z: QUARTER_GATE.z, range: QUARTER_GATE_RANGE, leaveRange: QUARTER_GATE_LEAVE_RANGE, to: "quarter" },
+      // The lemon gate (#545), straight ahead of the arrival: the practice yard's door in the courtyard.
+      { id: "practice", x: LEMON_GATE.x, z: LEMON_GATE.z, range: LEMON_GATE_RANGE, leaveRange: LEMON_GATE_LEAVE_RANGE, to: "practice" },
       // The Town stands on the meadow just outside the gate (2026-11-10): three of its doors lead into rooms of their own.
       buildingDoor("townhall"),
       buildingDoor("records"),
@@ -250,8 +253,8 @@ export function returnSpot(from: AreaRef, to: AreaRef, towers: readonly Enterabl
   if (from.id === "records" && to.id === "courtyard") return archiveExit();
   if (from.id === "weather" && to.id === "courtyard") return towerExit();
   if (from.id === "mint" && to.id === "courtyard") return mintExit();
-  // The yard is reached by link or menu, not by a door in the courtyard, so you come back out where the courtyard starts.
-  if (from.id === "practice" && to.id === "courtyard") return { ...AREAS.courtyard.spawn };
+  // Whether you went in by the lemon gate, a link or "Where to?", you come back out in front of the lemon gate (#545).
+  if (from.id === "practice" && to.id === "courtyard") return { x: LEMON_GATE_RETURN.x, z: LEMON_GATE_RETURN.z, yaw: LEMON_GATE_RETURN_YAW };
   return null;
 }
 
