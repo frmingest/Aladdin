@@ -95,6 +95,8 @@ import HypeBoothDialog from "../components/marketplace/HypeBoothDialog";
 import { useDemoMode } from "../lib/demoMode";
 import { PANEL_KEYS, autoOpenQuests, loadPanels, savePanels, togglePanel } from "../game3d/hudPanels";
 import { HINT_TEXT, countVisit, hintWanted } from "../game3d/hintLine";
+import { buildingHidden, expertHidden, gateAtLoad, hiddenPlaces, keepsFirstSteps, opensInYard, realSteps, realStepsShown, skipPractice } from "../game3d/starterGateV1";
+import { GATE_WORDS } from "../game3d/guideWordsV3";
 import { SOUND_KEY, ambienceLevel } from "../game3d/soundPlan";
 import { useAmbience } from "../game3d/useAmbience";
 import type { PanelId } from "../game3d/hudPanels";
@@ -211,9 +213,11 @@ function Unavailable() {
 }
 
 /** A move is a cut, not a fade, for people who asked their system for less motion (S22). An explicit `instant` wins. */
-// The place a link names, or the courtyard. A land link is held back until its tower has loaded.
-function startingArea(init: AreaState): AreaState {
+// The place a link names, or the courtyard. A land link is held back until its tower has loaded. A newcomer's bare
+// `/game3d` opens in the practice yard (#497); any explicit `?at=` still opens its place.
+function startingArea(init: AreaState, starter: StarterSaved): AreaState {
   if (typeof window === "undefined") return init;
+  if (opensInYard(starter, window.location.search)) return { ...init, current: { id: "practice" } };
   const ref = placeFromSearch(window.location.search);
   return ref.id === "holding" ? init : { ...init, current: ref };
 }
@@ -314,8 +318,18 @@ export default function Game3DPage() {
   const [drillsFailed, setDrillsFailed] = useState(false);
   // Market Street: the watchlist is separate too; if it cannot be read, the street simply has no stalls.
   const [watchlist, setWatchlist] = useState<Watchlist | null>(null);
+  // The newcomer gate (#497) reads the older 3D keys before this page writes any of them (the visits count, First Steps,
+  // the panels), so it runs first. It writes the starter's key only when this browser's answer was not stored yet. First
+  // Steps is kept only where a start was made on it; everywhere else the starter has absorbed it and it is never written.
+  const [boot] = useState(() => {
+    const store = guideStorage();
+    const gate = gateAtLoad(loadStarter(store), store);
+    if (gate.write) saveStarter(store, gate.saved);
+    return { starter: gate.saved, absorbed: !keepsFirstSteps(loadGuide(store)) };
+  });
+  const guideAbsorbed = boot.absorbed;
   // Which place you are in: one value, not four flags. A tower's land is `holding` with the holding's id.
-  const [areaState, dispatchArea] = useReducer(areaReducerWithMotion, INITIAL_AREA, startingArea);
+  const [areaState, dispatchArea] = useReducer(areaReducerWithMotion, INITIAL_AREA, (init: AreaState) => startingArea(init, boot.starter));
   // A `?at=holding:<id>` link waits for the towers to load (a land needs its tower); the other places open at once.
   const linkedLand = useRef<string | null>(typeof window === "undefined" ? null : landLink(window.location.search));
   const room = areaState.current.id === "holding" ? areaState.current.holdingId : null;
@@ -548,19 +562,22 @@ export default function Game3DPage() {
     [demoMode, watchlist, quest],
   );
   const guide = useMemo(() => guideStatus(guideSaved, guideFacts), [guideSaved, guideFacts]);
-  const questMarks = useMemo(() => guideMarks(guide, guideSaved), [guide, guideSaved]);
+  const questMarks = useMemo(() => (guideAbsorbed ? [] : guideMarks(guide, guideSaved)), [guide, guideSaved, guideAbsorbed]);
   useEffect(() => {
+    // Absorbed by the starter (#497): First Steps is never written, so a visit to Sal or a talk cannot bring it back.
+    if (guideAbsorbed) return;
     saveGuide(guideStorage(), guideSaved);
-  }, [guideSaved]);
+  }, [guideSaved, guideAbsorbed]);
   // What the Guide looked like when you walked up to an advisor, so the words match the step you came for.
   const [guideTalkSnap, setGuideTalkSnap] = useState<{ status: GuideStatus; met: readonly NpcId[] } | null>(null);
   const guideNow = useRef({ saved: guideSaved, facts: guideFacts });
   guideNow.current = { saved: guideSaved, facts: guideFacts };
   const startGuideTalk = useCallback((id: NpcId) => {
+    if (guideAbsorbed) return setGuideTalkSnap(null);
     const { saved, facts } = guideNow.current;
     setGuideTalkSnap({ status: guideStatus(saved, facts), met: saved.met });
     setGuideSaved(onGuideTalk(saved, facts, id));
-  }, []);
+  }, [guideAbsorbed]);
   const replayGuideNow = useCallback(() => setGuideSaved(replayGuide(guideNow.current.facts)), []);
   useEffect(() => {
     if (celebrationDue(quest.status, world.demo, cheered.current)) {
@@ -653,7 +670,10 @@ export default function Game3DPage() {
   // Made up end to end: nothing in the yard reads the fortress, and the only thing saved is the starter's own key, in this
   // browser. It is written only when the starter changes, never on load, so walking the courtyard leaves no key behind.
   const inYard = area.id === "practice";
-  const [starter, setStarter] = useState<StarterSaved>(() => loadStarter(guideStorage()));
+  const [starter, setStarter] = useState<StarterSaved>(() => boot.starter);
+  // A newcomer meets only the practice until it is finished or skipped (#497): three doors say "After practice", their
+  // pages leave "Where to?", and the Standing and round cards wait.
+  const newcomerHidden = expertHidden(starter);
   // Storage this browser refuses: the starter still plays, and the Book says it will not be kept (#494).
   const [starterUnkept, setStarterUnkept] = useState(() => guideStorage() === null);
   const updateStarter = useCallback((step: (s: StarterSaved) => StarterSaved) => {
@@ -1165,6 +1185,11 @@ export default function Game3DPage() {
     setPlainOpen(false);
     dispatchArea({ type: "leave" });
   }, [closeLand]);
+  // "Skip practice" (#497): one tap, no confirm. Everything shows; in the yard it also walks you out to the courtyard.
+  const skipNow = useCallback(() => {
+    updateStarter(skipPractice);
+    if (areaState.current.id === "practice") leaveArea();
+  }, [updateStarter, areaState, leaveArea]);
   // A world-only door (the Royal Mint) has no page: picking it walks you in and puts the menu away.
   const pickDoor = useCallback(
     (door: Door) => {
@@ -1320,8 +1345,10 @@ export default function Game3DPage() {
       press: (at) => openBooth(at.id),
     },
     building: {
-      prompt: (at) => (whereOpen ? null : buildingPrompt(BUILDINGS.find((b) => b.id === at.id) ?? BUILDINGS[0])),
-      press: (at) => openBuilding(at.id),
+      // A newcomer's expert door (#497) says "After practice"; E (or the seal) there skips the practice, as its words say.
+      prompt: (at) => (whereOpen ? null : buildingHidden(starter, at.id) ? GATE_WORDS.skipPrompt : buildingPrompt(BUILDINGS.find((b) => b.id === at.id) ?? BUILDINGS[0])),
+      note: (at) => (buildingHidden(starter, at.id) ? GATE_WORDS.afterPractice : null),
+      press: (at) => (buildingHidden(starter, at.id) ? skipNow() : openBuilding(at.id)),
     },
     vault: { prompt: () => (vaultOpen ? null : VAULT_PROMPT), press: () => openSpotPanel("vault") },
     watch: {
@@ -1747,8 +1774,8 @@ export default function Game3DPage() {
         onToggle={flip}
         // In the practice yard the real panels and counts stay off the toolbar: the yard says nothing about the real fortress.
         practice={inYard}
-        roundOpen={inYard ? 0 : roundChipCount(round)}
-        guideLeft={inPast || world.demo || inYard ? 0 : guideLeft(guide)}
+        roundOpen={inYard || newcomerHidden ? 0 : roundChipCount(round)}
+        guideLeft={inPast || world.demo || inYard || guideAbsorbed ? 0 : guideLeft(guide)}
         guideLabel={guideChipLabel(guideLeft(guide))}
         questsWaiting={inYard ? 0 : (quest.status === "open" ? 1 : 0) + (reviews.status === "open" ? 1 : 0)}
         towerCount={inYard ? 0 : world.plain.length}
@@ -1763,12 +1790,12 @@ export default function Game3DPage() {
       />
       {showPerf && <PerfBreakdown stats={stats} />}
       {area.id === "mint" && plainOpen && <MintPlainPanel result={mint.view.result} stale={mint.view.wall === "stale"} onClose={() => setPlainOpen(false)} />}
-      {whereOpen && !inPast && !worldPage && <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} />}
+      {whereOpen && !inPast && !worldPage && <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} />}
       {whereOpen && !inPast && worldPage && <WorldPanel door={worldPage} onBack={() => setWorldPage(null)} onClose={closeWhere} />}
       {panels.towers && !inYard && <TowerPanel world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
       {panels.quests && !inPast && !inYard && <QuestLog
           // Opening the Book from Quests puts the Quests panel away, so its words do not show through the Book.
-          book={bookOffered(starter) ? { onOpen: () => { flip("quests"); openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={standingText} wires={standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={{ status: guide, saved: guideSaved, onReplay: replayGuideNow }} round={round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
+          book={bookOffered(starter) ? { onOpen: () => { flip("quests"); openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={newcomerHidden ? undefined : standingText} wires={!newcomerHidden && standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={guideAbsorbed ? undefined : { status: guide, saved: guideSaved, onReplay: replayGuideNow }} realSteps={realStepsShown(starter, guideAbsorbed) ? realSteps(guideFacts) : undefined} round={newcomerHidden ? undefined : round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
       {vaultOpen && state && <VaultPanel state={state} onChanged={load} onClose={() => setSpotPanel("vault", false)} />}
       {realmOpen && viewState && <RealmPanel state={viewState} onClose={() => setSpotPanel("realm", false)} />}
       {inPast && past && (
@@ -1879,6 +1906,7 @@ export default function Game3DPage() {
         <>
           <StarterGoal
             goal={STARTER_WORDS.goal[goalOf(starter.run)]}
+            onSkip={newcomerHidden ? skipNow : undefined}
             // While a check card is open its title says the goal: the strip steps aside rather than say it twice.
             hidden={plate !== null || checkOpen || whyOpen}
             reopen={

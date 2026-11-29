@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { watch } from "../support/guard";
+import { asVeteran } from "../support/starter";
 
 /**
  * 3D touch controls (#485), on the demo stack with a phone's touch screen emulated (Chromium: `hasTouch` + `isMobile`, so
@@ -31,6 +32,11 @@ async function openCourtyard(page: Page) {
   await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60_000 });
   await expect(page).toHaveTitle(/3D courtyard/);
 }
+
+// The courtyard as every browser that used it before the newcomer gate (#497) sees it.
+test.beforeEach(async ({ page }) => {
+  await asVeteran(page);
+});
 
 test.describe("on a touch screen", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

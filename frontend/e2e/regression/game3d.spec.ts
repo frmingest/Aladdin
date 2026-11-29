@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { watch } from "../support/guard";
+import { asVeteran } from "../support/starter";
 
 /**
  * 3D courtyard (/game3d), pre-merge regression on the demo stack.
@@ -30,6 +31,11 @@ async function openCourtyard(page: Page) {
   await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60_000 });
   await expect(page).toHaveTitle(/3D courtyard/);
 }
+
+// The courtyard as every browser that used it before the newcomer gate (#497) sees it.
+test.beforeEach(async ({ page }) => {
+  await asVeteran(page);
+});
 
 test.describe("courtyard", () => {
   test("loads with the world, the demo banner and the three HUD buttons", async ({ page }) => {
@@ -64,16 +70,34 @@ test.describe("courtyard", () => {
     });
   }
 
-  test("Quests on a cold load: the made-up round, then First Steps with one next step, the long quests folded (#478)", async ({ page }) => {
+  test("Quests on a cold load: the made-up round, then the two real steps; First Steps is absorbed by the starter (#497)", async ({ page }) => {
     const problems = watch(page);
     await openCourtyard(page);
     // 0 taps: the demo opens the Quest log on a cold load (#423).
     const panel = page.getByRole("complementary", { name: "Quest log" });
     await expect(panel).toBeVisible();
+    await expect(panel.getByRole("region", { name: "First Steps" })).toHaveCount(0);
+    const steps = panel.getByRole("region", { name: "Real steps" });
+    await expect(steps).toContainText("Stock a stall");
+    await expect(steps).toContainText("Write your first why");
+    await expect(steps).not.toContainText(/Meet the advisors|Read the sky/);
+    // Nothing folds away: the long quests are on the panel.
+    await expect(panel.getByText("Write Your Whys")).toBeVisible();
+    await problems.assertNone();
+  });
+
+  test("a browser that started First Steps keeps it, tick for tick (#497)", async ({ page }) => {
+    const problems = watch(page);
+    await page.addInitScript(() => {
+      if (localStorage.getItem("aladdin.game3d.guide.v1") === null) {
+        localStorage.setItem("aladdin.game3d.guide.v1", JSON.stringify({ met: ["oracle", "partner"], taken: [], salVisited: false, weatherVisited: false, skyRead: false, baseline: null }));
+      }
+    });
+    await openCourtyard(page);
+    const panel = page.getByRole("complementary", { name: "Quest log" });
     const steps = panel.getByRole("region", { name: "First Steps" });
-    await expect(steps.getByRole("heading", { name: "0 of 5 done. Next: Meet the advisors" })).toBeVisible();
-    await expect(steps).not.toContainText(/Weather Tower|curve/);
-    await expect(steps).toContainText("Read the sky");
+    await expect(steps.getByRole("heading", { name: "1 of 5 done. Next: Visit Sal's counter" })).toBeVisible();
+    await expect(panel.getByRole("region", { name: "Real steps" })).toHaveCount(0);
     // The long quests wait under "More quests" until asked for: 1 tap.
     await expect(panel.getByText("Write Your Whys")).toBeHidden();
     await panel.getByText("More quests").click();

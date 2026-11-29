@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { endKeyBlocked } from "./practiceYardLogic";
 import { SPEAKERS, STARTER_WORDS } from "./starterWordsV3";
+import { GATE_WORDS } from "./guideWordsV3";
 import type { Line } from "./starterWordsV3";
 
 /**
@@ -10,7 +11,21 @@ import type { Line } from "./starterWordsV3";
  * the whole starter, so a screenshot of the yard always says it is practice. The live region reads the goal and each result
  * line once, when it changes.
  */
-export function StarterGoal({ goal, hidden = false, reopen }: { goal: string; hidden?: boolean; reopen?: { label: string; onPress: () => void } }) {
+export function StarterGoal({
+  goal,
+  hidden = false,
+  reopen,
+  onSkip,
+}: {
+  goal: string;
+  hidden?: boolean;
+  reopen?: { label: string; onPress: () => void };
+  /**
+   * A newcomer's "Skip practice" (#497): one tap, no confirm, beside the tag for the whole starter. A mark only (the yard's
+   * screens are at the 35-word cap); its name is read by screen readers and shown as a hover tip. Left out, not shown.
+   */
+  onSkip?: () => void;
+}) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-[9.5rem] z-20 flex flex-col items-center gap-1 px-2 sm:top-16">
       {/* Sal's card was closed while the pick still waits: the goal becomes the way back, so a phone is never stuck. */}
@@ -25,10 +40,25 @@ export function StarterGoal({ goal, hidden = false, reopen }: { goal: string; hi
           </p>
         )
       )}
-      <p className="g3d-worldtag" data-testid="practice-tag">
-        <span aria-hidden>🍋 </span>
-        {STARTER_WORDS.tag}
-      </p>
+      <div className="flex items-center gap-1">
+        <p className="g3d-worldtag" data-testid="practice-tag">
+          <span aria-hidden>🍋 </span>
+          {STARTER_WORDS.tag}
+        </p>
+        {onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            aria-label={GATE_WORDS.skip}
+            title={GATE_WORDS.skip}
+            // The tag's look, but clickable: `.g3d-worldtag` turns pointer events off for the world's labels.
+            style={{ pointerEvents: "auto" }}
+            className="g3d-worldtag min-w-[32px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]"
+          >
+            <span aria-hidden>{GATE_WORDS.skipMark}</span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

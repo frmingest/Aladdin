@@ -44,7 +44,7 @@ describe("page parity register", () => {
   it("gives every planned row a sprint and no route", () => {
     for (const d of REGISTER.filter((r) => r.level === "planned")) {
       expect(d.route, d.title).toBeNull();
-      expect(d.sprint, d.title).toMatch(/^S\d+$/);
+      expect(d.sprint, d.title).toMatch(/^(S\d+|#\d+)$/);
     }
     // A row with no route is either not built yet, or a place that exists only in the world.
     expect(REGISTER.filter((r) => r.route === null).every((r) => r.level === "planned" || r.world !== undefined)).toBe(true);
@@ -62,7 +62,7 @@ describe("page parity register", () => {
   it("gives every row a sprint, a known place, a title and a short playful line", () => {
     const ids = new Set(PLACES.map((p) => p.id));
     for (const d of REGISTER) {
-      expect(d.sprint, d.title).toMatch(/^S\d+$/);
+      expect(d.sprint, d.title).toMatch(/^(S\d+|#\d+)$/);
       expect(ids.has(d.place), d.title).toBe(true);
       expect(d.title.length, d.title).toBeGreaterThan(0);
       expect(d.blurb.split(/\s+/).length, d.title).toBeLessThanOrEqual(12);
