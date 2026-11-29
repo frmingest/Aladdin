@@ -32,6 +32,9 @@ export function subscribeSceneLoad(fn: () => void): () => void {
 
 export const useSceneLoad = (): SceneLoadState => useSyncExternalStore(subscribeSceneLoad, getSceneLoad, getSceneLoad);
 
+/** The scene has drawn and nothing is loading: the one-shot quest cheer waits for this (#546). */
+export const sceneDrawnNow = (): boolean => state.ready && !state.busy;
+
 /**
  * Show the line? Always while the world is not up. While the loader is busy only until this place has once been fully
  * drawn: after that a late small load (a figure, an ember texture) arrives silently instead of flashing the card.

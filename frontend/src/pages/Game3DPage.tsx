@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, api } from "../lib/api";
 import { describeError } from "../lib/errors";
@@ -101,7 +101,10 @@ import { GATE_WORDS } from "../game3d/guideWordsV3";
 import { SOUND_KEY, ambienceLevel } from "../game3d/soundPlan";
 import { useAmbience } from "../game3d/useAmbience";
 import type { PanelId } from "../game3d/hudPanels";
-import { celebrationDue } from "../game3d/celebrate";
+import { celebrationDue, cheerKind, cheerVisible, loadCheered, saveCheered } from "../game3d/celebrate";
+import { CHEER_STILL_MS, CHEER_WORDS } from "../game3d/cheerWordsV1";
+import CheerNote from "../game3d/CheerNote";
+import { sceneDrawnNow, subscribeSceneLoad } from "../game3d/sceneLoadStore";
 import { sixMonthReckoning } from "../game3d/quest";
 import {
   guideMarks,
@@ -348,9 +351,9 @@ export default function Game3DPage() {
   const [readShelf, setReadShelf] = useState<ShelfId | null>(null);
   const [report, setReport] = useState<DocumentSummary | null>(null);
   const [tableNote, setTableNote] = useState<string | null>(null);
-  // The quest-done cheer: a new number starts it, once per page load, never on the sample journal.
+  // The quest-done cheer: a new number starts it, once ever in this browser (#546), never on the sample journal.
   const [cheerKey, setCheerKey] = useState<number | null>(null);
-  const cheered = useRef(false);
+  const cheered = useRef(loadCheered());
   // Panels start shut (or as you left them) so the scene is not covered.
   const [panels, setPanels] = useState(loadPanels);
   // The key hint teaches the controls, so it shows on the first few visits only (C2).
@@ -580,12 +583,6 @@ export default function Game3DPage() {
     setGuideSaved(onGuideTalk(saved, facts, id));
   }, [guideAbsorbed]);
   const replayGuideNow = useCallback(() => setGuideSaved(replayGuide(guideNow.current.facts)), []);
-  useEffect(() => {
-    if (celebrationDue(quest.status, world.demo, cheered.current)) {
-      cheered.current = true;
-      setCheerKey(Date.now());
-    }
-  }, [quest.status, world.demo]);
   // Quest 2 reads the same journal; it needs no holdings, so it does not wait for the towers.
   const drillQuest = useMemo(() => stormDrillQuest(drills, drillsFailed), [drills, drillsFailed]);
   const reviews = useMemo(() => sixMonthReckoning(journal?.entries ?? null, journalFailed), [journal, journalFailed]);
@@ -659,6 +656,27 @@ export default function Game3DPage() {
   }, [room, roomView]);
   // The place the scene draws: a land whose tower is gone is not a place, so it reads as the courtyard.
   const area: AreaRef = areaState.current.id === "holding" && !roomView ? COURTYARD : areaState.current;
+  // True once the scene has drawn and nothing is still loading. One boolean, so the page re-renders only when it flips.
+  const sceneDrawn = useSyncExternalStore(subscribeSceneLoad, sceneDrawnNow, sceneDrawnNow);
+  // The quest-done cheer, once ever (#546): it waits until you stand where it can be seen (the courtyard, today, motion on),
+  // and until the fade in is over, so the one cheer is never spent under a dark screen (feel review).
+  // With reduced motion the cheer is a still line instead, shown once (design review). It also waits for the scene's first full
+  // draw, so a slow phone never spends it under the loading line (playtest).
+  const areaSettled = !isMoving(areaState) && sceneDrawn;
+  const [cheerStill, setCheerStill] = useState(false);
+  useEffect(() => {
+    if (!areaSettled || !celebrationDue(quest.status, world.demo, cheered.current)) return;
+    if (!cheerVisible(area.id, inPast)) return;
+    cheered.current = true;
+    saveCheered();
+    if (cheerKind(prefersReducedMotion()) === "burst") setCheerKey(Date.now());
+    else setCheerStill(true);
+  }, [quest.status, world.demo, area.id, inPast, areaSettled]);
+  useEffect(() => {
+    if (!cheerStill) return;
+    const t = setTimeout(() => setCheerStill(false), CHEER_STILL_MS);
+    return () => clearTimeout(t);
+  }, [cheerStill]);
   // Opt-in sound: off on every load, follows the same stored siege level as the sky, quiet indoors.
   const sound = useAmbience(ambienceLevel(area.id, area.id === "practice" ? "calm" : (state?.siege?.level ?? null)));
   const inHall = area.id === "townhall";
@@ -1798,6 +1816,7 @@ export default function Game3DPage() {
       />
       {showPerf && <PerfBreakdown stats={stats} />}
       {area.id === "mint" && plainOpen && <MintPlainPanel result={mint.view.result} stale={mint.view.wall === "stale"} onClose={() => setPlainOpen(false)} />}
+      {cheerStill && area.id === "courtyard" && <CheerNote text={CHEER_WORDS.still} />}
       {whereOpen && !inPast && !worldPage && <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} />}
       {whereOpen && !inPast && worldPage && <WorldPanel door={worldPage} onBack={() => setWorldPage(null)} onClose={closeWhere} />}
       {panels.towers && !inYard && <TowerPanel world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
