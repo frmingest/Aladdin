@@ -25,6 +25,7 @@ import {
   nearLandTable,
   nearestLantern,
 } from "./holdingLandLogic";
+import { LEMON_GATE, LEMON_GATE_LEAVE_RANGE, LEMON_GATE_RANGE } from "./lemonGate";
 import { nearestShelf } from "./libraryRoom";
 import {
   BOOK_LEAVE_RANGE,
@@ -147,6 +148,8 @@ export interface Nears {
   fieldSpot: FieldSpotId | null;
   /** Courtyard: at the arch to the Market Quarter. */
   quarterGate: boolean;
+  /** Courtyard: at the lemon gate into the practice yard (#545). */
+  lemonGate: boolean;
   /** Market Quarter: the road back is in reach. */
   quarterExit: boolean;
   /** Practice yard (#493): at Sal's practice counter, and at the gate back out. */
@@ -190,6 +193,7 @@ export const NO_NEARS: Nears = {
   mintDoor: false,
   fieldSpot: null,
   quarterGate: false,
+  lemonGate: false,
   quarterExit: false,
   counter: false,
   station: false,
@@ -200,7 +204,7 @@ export const NO_NEARS: Nears = {
 /** The spots that are one of several: the answer carries which one. */
 type ManyKind = "npc" | "tower" | "booth" | "stall" | "shelf" | "lantern" | "building" | "fieldSpot" | "board" | "mintLever";
 /** The spots there is one of. */
-type OneKind = "desk" | "drill" | "quarterGate" | "sign" | "vault" | "watch" | "perch" | "realm" | "hourglass" | "table" | "shelves" | "dials" | "mintSpan" | "mintPress" | "mintBook" | "counter" | "station" | "lectern";
+type OneKind = "desk" | "drill" | "quarterGate" | "lemonGate" | "sign" | "vault" | "watch" | "perch" | "realm" | "hourglass" | "table" | "shelves" | "dials" | "mintSpan" | "mintPress" | "mintBook" | "counter" | "station" | "lectern";
 
 export type Standing =
   | { kind: "none" }
@@ -288,6 +292,7 @@ export const SPOTS: readonly Spot[] = [
   spot({ key: "desk", kind: "desk", area: "courtyard", detect: single(DESK, DESK_RANGE, DESK_LEAVE_RANGE) }),
   spot({ key: "drill", kind: "drill", area: "courtyard", detect: single(DRILL_POST, DRILL_RANGE, DRILL_LEAVE_RANGE) }),
   spot({ key: "quarterGate", kind: "quarterGate", area: "courtyard", detect: single(QUARTER_GATE, QUARTER_GATE_RANGE, QUARTER_GATE_LEAVE_RANGE) }),
+  spot({ key: "lemonGate", kind: "lemonGate", area: "courtyard", detect: single(LEMON_GATE, LEMON_GATE_RANGE, LEMON_GATE_LEAVE_RANGE) }),
   spot({ key: "sign", kind: "sign", area: "courtyard", detect: single(SIGN, SIGN_RANGE, SIGN_LEAVE_RANGE) }),
   spot({ key: "booth", kind: "booth", area: "courtyard", detect: (pos, held) => pickNear(pos, BOOTH_T, held) }),
   spot({ key: "building", kind: "building", area: "courtyard", detect: (pos, held) => nearestBuilding(pos, BUILDINGS, held ? DOOR_LEAVE_RANGE : DOOR_RANGE) }),
