@@ -6,9 +6,10 @@
  * panels' (`hudPanels.ts`), because storage can be missing or throw (private windows).
  *
  * "Once ever" is spent only where the cheer can be seen: in the courtyard (the confetti and the
- * cheering advisors stand there), not while looking back at an old day, and not with reduced
- * motion, which draws no confetti and holds every figure still. A browser whose storage refuses
- * the write falls back to once per page load, as before.
+ * cheering advisors stand there) and not while looking back at an old day. With reduced motion
+ * there is no confetti and every figure holds still, so the cheer is a still line instead
+ * (`cheerWordsV1.ts`), shown once, like the yard's banner (design review). A browser whose storage
+ * refuses the write falls back to once per page load, as before.
  *
  * A browser that had quest 1 done before this change cheers one last time on its next courtyard
  * visit: nothing stored says it already saw the cheer.
@@ -32,8 +33,13 @@ export function celebrationDue(status: QuestStatus, demo: boolean, alreadyDone: 
 }
 
 /** Whether the cheer would be seen right now. Only then is the one cheer spent. */
-export function cheerVisible(areaId: string, inPast: boolean, reducedMotion: boolean): boolean {
-  return areaId === "courtyard" && !inPast && !reducedMotion;
+export function cheerVisible(areaId: string, inPast: boolean): boolean {
+  return areaId === "courtyard" && !inPast;
+}
+
+/** The burst (confetti and the cheer clip), or with reduced motion a still line. Either one spends the cheer. */
+export function cheerKind(reducedMotion: boolean): "burst" | "still" {
+  return reducedMotion ? "still" : "burst";
 }
 
 /** Has this browser seen the cheer before? A read that fails counts as no. */

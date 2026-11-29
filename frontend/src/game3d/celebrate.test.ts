@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHEER_SECONDS, chooseClip } from "./animClips";
-import { CHEERED_STORAGE_KEY, celebrationDue, cheerVisible, loadCheered, saveCheered } from "./celebrate";
+import { CHEERED_STORAGE_KEY, celebrationDue, cheerKind, cheerVisible, loadCheered, saveCheered } from "./celebrate";
+import { CHEER_STILL_MS, CHEER_WORDS } from "./cheerWordsV1";
 import type { QuestStatus } from "./quest";
 
 describe("quest-done celebration", () => {
@@ -22,11 +23,11 @@ function store(init: Record<string, string> = {}) {
 }
 
 /** The page's rule in one step: the cheer fires, and is spent, only when it is due and can be seen. */
-function visit(s: ReturnType<typeof store>, status: QuestStatus, where = { area: "courtyard", inPast: false, reduced: false, demo: false }): boolean {
+function visit(s: ReturnType<typeof store>, status: QuestStatus, where = { area: "courtyard", inPast: false, reduced: false, demo: false }): "burst" | "still" | null {
   const seen = loadCheered(s);
-  if (!celebrationDue(status, where.demo, seen) || !cheerVisible(where.area, where.inPast, where.reduced)) return false;
+  if (!celebrationDue(status, where.demo, seen) || !cheerVisible(where.area, where.inPast)) return null;
   saveCheered(s);
-  return true;
+  return cheerKind(where.reduced);
 }
 
 describe("once ever in this browser (#546)", () => {
@@ -34,33 +35,39 @@ describe("once ever in this browser (#546)", () => {
 
   it("cheers the first time quest 1 is done, then never again, load after load", () => {
     const s = store();
-    expect(visit(s, "open")).toBe(false);
-    expect(visit(s, "done")).toBe(true);
-    for (let i = 0; i < 5; i++) expect(visit(s, "done"), `load ${i}`).toBe(false);
+    expect(visit(s, "open")).toBeNull();
+    expect(visit(s, "done")).toBe("burst");
+    for (let i = 0; i < 5; i++) expect(visit(s, "done"), `load ${i}`).toBeNull();
     expect(s.getItem(CHEERED_STORAGE_KEY)).toBe("1");
   });
 
   it("never on the sample journal, and the sample spends nothing", () => {
     const s = store();
-    expect(visit(s, "done", { ...courtyard, demo: true })).toBe(false);
+    expect(visit(s, "done", { ...courtyard, demo: true })).toBeNull();
     expect(loadCheered(s)).toBe(false);
   });
 
-  it("with reduced motion nothing fires, and the one cheer is kept for later", () => {
+  it("with reduced motion: no burst, one still line instead, and that spends it", () => {
     const s = store();
-    expect(visit(s, "done", { ...courtyard, reduced: true })).toBe(false);
-    expect(loadCheered(s)).toBe(false);
-    expect(visit(s, "done")).toBe(true);
+    expect(visit(s, "done", { ...courtyard, reduced: true })).toBe("still");
+    expect(loadCheered(s)).toBe(true);
+    expect(visit(s, "done")).toBeNull();
+  });
+
+  it("the still line says the quest's fact plainly: short, no cheer word, no count, long enough to read", () => {
+    expect(CHEER_WORDS.still.split(/\s+/).length).toBeLessThanOrEqual(8);
+    expect(CHEER_WORDS.still).not.toMatch(/!|\d|\b(buy|sell|hold|pay)\b/i);
+    expect(CHEER_STILL_MS).toBeGreaterThanOrEqual(3000);
   });
 
   it("is spent only where it can be seen: the courtyard, today", () => {
     for (const area of ["practice", "townhall", "records", "weather", "mint", "quarter", "holding"]) {
-      expect(cheerVisible(area, false, false), area).toBe(false);
+      expect(cheerVisible(area, false), area).toBe(false);
     }
-    expect(cheerVisible("courtyard", true, false)).toBe(false);
-    expect(cheerVisible("courtyard", false, false)).toBe(true);
+    expect(cheerVisible("courtyard", true)).toBe(false);
+    expect(cheerVisible("courtyard", false)).toBe(true);
     const s = store();
-    expect(visit(s, "done", { ...courtyard, area: "practice" })).toBe(false);
+    expect(visit(s, "done", { ...courtyard, area: "practice" })).toBeNull();
     expect(loadCheered(s)).toBe(false);
   });
 
