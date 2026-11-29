@@ -448,6 +448,12 @@ Each PR: `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`; reviewers 
    - **First Steps is kept only where a start was made on it** (a met advisor, a taken step, a visit, a read sky or a replay). The page writes First Steps' key on every load, so the key alone is not a start. Everywhere else First Steps is never written again, its marks are not drawn and the advisors fall back to their usual lines; after the practice (or for a veteran) the Quests panel shows "Real steps" (a stall, a why), which never folds the other cards away.
    - **Not built in this step:** `dialogueV9.ts` and Barren's courtyard lines after "Bring your real fortress". Decision 2 of the next-phase plan (`docs/game/game3d-next-phase-contest-2026-11-28.md`) changes where that button goes (your largest real tower), so those lines go with that work (#550). The loading line did not change, so there is no `loadingWordsV3.ts`.
 6. **Sound cues and polish** (the cut line, #498), plus what build step 2 left out: the camera turning to the next station, the fact cards flipping, the water pouring into the moat, and a small neutral cue when the walls or moat change (`game-feel-engineer`, #494).
+   The PR for #498 adds the four sound cues (written, PR open); the rest of this step (camera turn, card flip, the water pour) is not in it. Made by code in `frontend/src/lib/fortressSound.ts`, no sound files. They play only while the player has turned sound on (the Sound button or M, off on every load), over the yard's calm wind:
+   - **Stone thud** when the tower rises (beat 2) and when the walls turn granite (beat 3).
+   - **Water** when the moat fills (beat 4). **Scale clink**, two coins, when the price is weighed (beat 5).
+   - **Page turn** when a Book page is earned for the first time, 0.45 s after the world's cue. A page already held makes no sound.
+   - **No sound** for a wrong pick (no sound of failure), and none for the storm's right answer, which changes nothing in the world.
+   Every cue is under a second and peaks at 0.1 or less, under the weather bed's ceiling. Each one repeats something the screen already shows, so sound off misses nothing. The rule is `yardCues` in `frontend/src/game3d/soundPlan.ts`.
 
 **The test that proves the practice fortress makes no write** (Playwright on the demo stack, `frontend/e2e/regression/`, added in step 1 and extended each step):
 

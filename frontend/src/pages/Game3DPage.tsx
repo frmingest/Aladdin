@@ -98,7 +98,7 @@ import { HINT_TEXT, countVisit, hintWanted } from "../game3d/hintLine";
 import { buildingHidden, expertHidden, gateAtLoad, hiddenPlaces, keepsFirstSteps, opensInYard, realSteps, realStepsShown, skipPractice } from "../game3d/starterGateV1";
 import { LEMON_GATE_WORDS } from "../game3d/lemonGateWordsV1";
 import { GATE_WORDS } from "../game3d/guideWordsV3";
-import { SOUND_KEY, ambienceLevel } from "../game3d/soundPlan";
+import { SOUND_KEY, ambienceLevel, yardCues } from "../game3d/soundPlan";
 import { useAmbience } from "../game3d/useAmbience";
 import type { PanelId } from "../game3d/hudPanels";
 import { celebrationDue, cheerKind, cheerVisible, loadCheered, saveCheered } from "../game3d/celebrate";
@@ -679,6 +679,8 @@ export default function Game3DPage() {
   }, [cheerStill]);
   // Opt-in sound: off on every load, follows the same stored siege level as the sky, quiet indoors.
   const sound = useAmbience(ambienceLevel(area.id, area.id === "practice" ? "calm" : (state?.siege?.level ?? null)));
+  // The yard's one-shot cues (#498): silent unless sound is on; a stable function, so the pick handlers do not change.
+  const playCues = sound.cue;
   const inHall = area.id === "townhall";
   const inRecords = area.id === "records";
   // The Royal Mint: the lever list is read the first time you go in; the stamped answer lives here, not in the scene.
@@ -725,10 +727,11 @@ export default function Game3DPage() {
   const pickPractice = useCallback(() => {
     updateStarter(pickCompany);
     setRiseKey(Date.now());
+    playCues(yardCues({ kind: "rise" }));
     setPickedLine(0);
     // Focus goes back to the world when the card closes.
     document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-  }, [updateStarter]);
+  }, [updateStarter, playCues]);
   const shutCounter = useCallback(() => {
     setCounterShut(true);
     document.querySelector<HTMLCanvasElement>("canvas")?.focus();
@@ -799,10 +802,11 @@ export default function Game3DPage() {
         // The price is weighed: the storm that follows plays its own short sequence (beat 6).
         if (waitingCheck === "price") stormFromPrice.current = true;
         setCheckResult({ beat: waitingCheck, page: outcome.page });
+        playCues(yardCues({ kind: "check", beat: waitingCheck, right: outcome.right, page: outcome.page }));
         document.querySelector<HTMLCanvasElement>("canvas")?.focus();
       }
     },
-    [starter, waitingCheck, updateStarter],
+    [starter, waitingCheck, updateStarter, playCues],
   );
   const shutCheck = useCallback(() => {
     setCheckShut(true);
@@ -872,10 +876,11 @@ export default function Game3DPage() {
       if (outcome.kind === "pinned") {
         cheerDue.current = outcome.banner;
         setWhyResult(outcome.page);
+        playCues(yardCues({ kind: "why", page: outcome.page }));
         document.querySelector<HTMLCanvasElement>("canvas")?.focus();
       }
     },
-    [starter, updateStarter],
+    [starter, updateStarter, playCues],
   );
   const shutWhy = useCallback(() => {
     setWhyShut(true);

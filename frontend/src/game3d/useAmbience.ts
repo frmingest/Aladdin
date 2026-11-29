@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { soundSupported, startAmbience, type Ambience } from "../lib/fortressSound";
 import type { FortressSiegeLevel } from "../lib/types";
+import type { CueStep } from "./soundPlan";
 
 /**
  * The 3D town's sound switch. Off on every load (browsers only allow audio after a press, and a surprise noise
@@ -42,5 +43,27 @@ export function useAmbience(level: FortressSiegeLevel | null) {
     [],
   );
 
-  return { supported, on, toggle };
+  // One-shot cues (#498): a no-op unless the player turned sound on. Cues already waiting are dropped if it is turned off.
+  const cueTimers = useRef<number[]>([]);
+  const cue = useCallback((steps: CueStep[]) => {
+    for (const { cue: kind, atMs } of steps) {
+      if (atMs <= 0) ambience.current?.cue(kind);
+      else {
+        const id = window.setTimeout(() => {
+          cueTimers.current = cueTimers.current.filter((t) => t !== id);
+          ambience.current?.cue(kind);
+        }, atMs);
+        cueTimers.current.push(id);
+      }
+    }
+  }, []);
+  useEffect(
+    () => () => {
+      for (const t of cueTimers.current) window.clearTimeout(t);
+      cueTimers.current = [];
+    },
+    [],
+  );
+
+  return { supported, on, toggle, cue };
 }
