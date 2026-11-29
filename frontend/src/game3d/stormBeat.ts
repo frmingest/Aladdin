@@ -2,12 +2,12 @@
  * Beat 6's steps on screen (#547): how the storm comes in, and how long its plate stays before the card opens. Pure: no
  * React, no three.js. Timing only; the storm's rules and words stay in the versioned plan and words files.
  *
- * Why this file: `STORM_FALL_MS` (1.4 s) lives in `starterPlanV3.ts`, which has been shown, so it is not edited (CLAUDE.md
+ * Why this file: `STORM_FALL_MS` (1.4 s) lives in `starterPlanV3.ts` (re-exported by V4), which has been shown, so it is not edited (CLAUDE.md
  * rule 3). The fridge plate of the second storm ("The fridge broke. Pip's borrowed 10 coins.", seven words) needs longer
  * than 1.4 s for a young reader, so the second storm holds its plate for `FRIDGE_HOLD_MS` instead. No tap is added: the card
  * still opens by itself when the plate goes.
  */
-import { STORM_FALL_MS } from "./starterPlanV3";
+import { STORM_FALL_MS } from "./starterPlanV4";
 
 /** "coming": the "Storm coming" plate alone. "falling": the price has fallen and its plate is up. "in": the card is open. */
 export type StormStep = "coming" | "falling" | "in";
