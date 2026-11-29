@@ -1,10 +1,10 @@
 # 3D contest round 3: four teams plan the next phase (2026-11-28)
 
-Issue #543. Status: **a plan, no code changed.** Nothing here is built. Follow-up issues come after Faiz picks.
+Issue #543. Status: **a plan, no code changed.** Nothing here is built. Decided 2026-11-29 (see "Decisions"); the board now holds the steps as issues #545 to #555, and step 1 is milestone 40.
 
 ## In plain words
 
-Four teams reviewed the whole app and the 3D game. Each brought a plan for what comes next. Team Keystone wins: finish the starter, make "Play again" teach something new, then carry the lesson onto your own towers. The combined plan below adds the best parts of the other three. Five decisions are yours.
+Four teams reviewed the whole app and the 3D game. Each brought a plan for what comes next. Team Keystone wins: finish the starter, make "Play again" teach something new, then carry the lesson onto your own towers. The combined plan below adds the best parts of the other three. Faiz handed the five decisions to Claude, which said yes to all five.
 
 ## How it was run
 
@@ -143,12 +143,29 @@ A second made-up shop and two more Book pages ("Know how it makes money", "Time 
 - **Scrap sound files**: cues are made by code, so no licence check is needed.
 - **Park more starter chapters** until a playtest asks for them.
 
-## Decisions for Faiz
+## Decisions
 
-1. **Replay (#538):** keep your why across "Play again", rotate three storms, and hold the fridge plate until the card opens? *Recommend yes.*
-2. **The handover:** "Bring your real fortress" opens your largest real tower, with a one-time "Which walls?" read. If a child plays on your account, they see your real holdings. *Recommend yes, and let a child play only in practice or with you beside them.*
-3. **Gate and keys:** a lemon gate in the courtyard, and Book pages that open the expert doors for newcomers (veterans unchanged). Does the freeze allow both? *Recommend yes: no new place is built.*
-4. **Town clean-up:** take the Workshop out of the world, and merge the Archive into the Hall of Records as one Library? *Recommend yes to both.*
-5. **Phone test:** run the one-hour device check (track P1), and allow a lighter look on phones only? *Recommend yes.*
+Faiz handed these five calls to Claude on 2026-11-29 ("on all the decisions you make the call"). Claude took its own recommendation each time: **yes to all five.**
 
-Still open from before: #492 (who plays the starter, and who sits with them).
+| # | Decision | Call | Issues |
+|---|---|---|---|
+| 1 | Replay: keep your why across "Play again", rotate three storms, hold the fridge plate until the card opens | Yes | #547 (step 1), #549 (step 2); #538 closed as decided |
+| 2 | "Bring your real fortress" opens your largest real tower, with a one-time "Which walls?" read | Yes. A child plays in practice only, or with Faiz beside them, because this shows real holdings | #550 |
+| 3 | The freeze allows a lemon gate in the courtyard and Book pages that open expert doors for newcomers | Yes: no new place is built. The #396 camp becomes the drill post on the Siege Field | #545, #551, #396 |
+| 4 | Take the Workshop out of the world; merge the Archive into the Hall of Records as one Library | Yes to both | #552 |
+| 5 | Faiz runs the one-hour phone check; phones get a lighter look | Yes | #553 (Faiz), #554 |
+
+Also on the board: #546 (confetti once ever), #548 (move the yard out of the 3D page file), #555 (second shop, parked until the playtest). #395 is parked.
+
+Still Faiz's: #492 (who plays the starter, and who sits with them) and #499 (the name check). Claude cannot choose a person or clear a brand name.
+
+## The board
+
+| Step | Issues | Milestone |
+|---|---|---|
+| 1. Open the gate | #497, #545, #546, #547, #498, #499, #492 | 40 |
+| 2. Carry the why | #548, #549 | later |
+| 3. Your first real tower | #550 | later |
+| 4. Keys from the Book | #551, #552, #464, #396 | later |
+| Track P | #553, #554 | later |
+| 5. Second shop | #555 (parked) | later |
