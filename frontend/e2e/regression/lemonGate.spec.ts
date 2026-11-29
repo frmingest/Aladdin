@@ -9,8 +9,8 @@ import { asVeteran } from "../support/starter";
  */
 
 // lemonGate.ts: the gate, and the spot in front of it where you come back out (worked out from the gate and the arrival).
-const GATE = { x: 1.5, z: 30 };
-const BACK_OUT = { x: 0.87, z: 35.46 };
+const GATE = { x: 4.5, z: 27 };
+const BACK_OUT = { x: 3.01, z: 32.3 };
 const COURTYARD_START = { x: 0, z: 43 };
 
 async function loaded(page: Page) {

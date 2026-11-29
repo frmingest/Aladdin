@@ -25,6 +25,8 @@ export const PAL = {
   floor: "#5d5a66",
   brass: "#c79a3a",
   sand: "#e2c27a",
+  /** A real lemon yellow, for the practice shop's lemon (the lemon gate, #545). Sand read as a turnip on the gate. */
+  lemon: "#f2cf2e",
 } as const;
 
 interface PartProps {
