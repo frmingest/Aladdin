@@ -96,6 +96,7 @@ import { useDemoMode } from "../lib/demoMode";
 import { PANEL_KEYS, autoOpenQuests, loadPanels, savePanels, togglePanel } from "../game3d/hudPanels";
 import { HINT_TEXT, countVisit, hintWanted } from "../game3d/hintLine";
 import { buildingHidden, expertHidden, gateAtLoad, hiddenPlaces, keepsFirstSteps, opensInYard, realSteps, realStepsShown, skipPractice } from "../game3d/starterGateV1";
+import { LEMON_GATE_WORDS } from "../game3d/lemonGateWordsV1";
 import { GATE_WORDS } from "../game3d/guideWordsV3";
 import { SOUND_KEY, ambienceLevel } from "../game3d/soundPlan";
 import { useAmbience } from "../game3d/useAmbience";
@@ -1338,6 +1339,8 @@ export default function Game3DPage() {
     desk: { prompt: () => (deskOpen ? null : "Press E to write at the desk"), press: () => openSpotPanel("desk") },
     drill: { prompt: () => (drillOpen ? null : DRILL_PROMPT), press: () => openSpotPanel("drill") },
     quarterGate: { prompt: () => (whereOpen ? null : QUARTER_WORDS.gatePrompt), press: () => enterArea({ id: "quarter" }) },
+    // The lemon gate (#545): the practice yard's door in the courtyard, open to everyone, newcomer or not.
+    lemonGate: { prompt: () => (whereOpen ? null : LEMON_GATE_WORDS.prompt), press: () => enterArea({ id: "practice" }) },
     sign: { prompt: () => (whereOpen ? null : SIGN_PROMPT), press: toggleWhere },
     booth: {
       prompt: (at) => (boothOpen || whereOpen ? null : boothPrompt(at.id)),
