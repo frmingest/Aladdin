@@ -30,6 +30,8 @@ import { PERCH, WATCH_LEAVE_RANGE, WATCH_POST } from "./watchPlan";
 import { GATE_WORDS } from "./guideWordsV3";
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+/** The angle to a point from the arrival, 0 straight ahead (north), positive to the right (east). */
+const bearing = (p: { x: number; z: number }) => Math.atan2(p.x - GATE_RETURN.x, GATE_RETURN.z - p.z);
 
 /** Everything solid in the courtyard (the same list the Market Quarter's arch is checked against). */
 const solids = [
@@ -71,15 +73,22 @@ describe("the lemon gate in the courtyard (#545)", () => {
     for (const s of spots) expect(dist(s, LEMON_GATE), s.id).toBeGreaterThan(s.leave + LEMON_GATE_LEAVE_RANGE);
   });
 
-  it("stands straight ahead of the arrival, in view, and faces it; arriving does not offer it", () => {
+  it("is in view on arrival, a little right of straight on, and faces it; arriving does not offer it", () => {
     const d = dist(LEMON_GATE, GATE_RETURN);
-    expect(d).toBeLessThan(15);
+    expect(d).toBeLessThan(18);
     expect(d).toBeGreaterThan(LEMON_GATE_LEAVE_RANGE);
-    // Camera yaw 0 looks north (towards -z): the gate is ahead of you, within 10 degrees of straight on.
+    // Camera yaw 0 looks north (towards -z): the gate is ahead of you, within 20 degrees of straight on.
     expect(LEMON_GATE.z).toBeLessThan(GATE_RETURN.z);
-    expect(Math.abs(Math.atan2(LEMON_GATE.x - GATE_RETURN.x, GATE_RETURN.z - LEMON_GATE.z))).toBeLessThan((10 * Math.PI) / 180);
+    expect(Math.abs(bearing(LEMON_GATE))).toBeLessThan((20 * Math.PI) / 180);
     // Its front (local +z) points at the arrival.
     expect(Math.sin(LEMON_GATE_FACING) * (GATE_RETURN.x - LEMON_GATE.x) + Math.cos(LEMON_GATE_FACING) * (GATE_RETURN.z - LEMON_GATE.z)).toBeCloseTo(d, 5);
+  });
+
+  it("never stands between the arrival and the keep: your real fortress stays in view (design review)", () => {
+    // The angle each covers, seen from the arrival. The gate is 3.2 wide with its crest; the keep is KEEP.width wide.
+    const gateHalf = Math.atan2(1.6 + 0.5, dist(LEMON_GATE, GATE_RETURN));
+    const keepHalf = Math.atan2(KEEP.width / 2, dist(KEEP, GATE_RETURN));
+    expect(Math.abs(bearing(LEMON_GATE) - bearing(KEEP))).toBeGreaterThan(gateHalf + keepHalf);
   });
 
   it("is a courtyard door to the yard; E there means the gate", () => {
