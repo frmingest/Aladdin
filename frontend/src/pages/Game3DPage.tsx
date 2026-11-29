@@ -139,6 +139,8 @@ import PracticePlainPanel from "../game3d/PracticePlainPanel";
 import { StarterEnd, StarterGoal, StarterLive, StarterNote, StarterPlate, StarterResult } from "../game3d/StarterHud";
 import StarterCheckCard, { WallIcon } from "../game3d/StarterCheckCard";
 import BookOfWisdom from "../game3d/BookOfWisdom";
+import { fallMs, stormStart } from "../game3d/stormBeat";
+import type { StormStep } from "../game3d/stormBeat";
 import {
   ARRIVAL_MS,
   CHECKS,
@@ -148,7 +150,6 @@ import {
   RESULT_MS,
   STORM_CHOICES,
   STORM_COMING_MS,
-  STORM_FALL_MS,
   CHEER_MS,
   CHEER_REDUCED_MS,
   WALL_CHOICES,
@@ -752,30 +753,35 @@ export default function Game3DPage() {
   // the clouds come and the price falls (the tower shakes, or under reduced motion a plate says so), and only then does the
   // card open, so the change is the first thing seen. Arriving at the storm any other way (a reload, walking back in) skips
   // straight to the storm being in: the price has already fallen. The steps are this visit's timing only, never saved.
-  const [stormStep, setStormStep] = useState<"coming" | "falling" | "in" | null>(null);
+  // The second storm (#547) holds its fridge plate for 3 s, not 1.4 s, and shows it on a reload too, with no shake.
+  const [stormStep, setStormStep] = useState<StormStep | null>(null);
   const [shakeKey, setShakeKey] = useState<number | null>(null);
   const stormFromPrice = useRef(false);
+  // Whether this visit's storm hit here (the tower shakes) or was already in on arrival (a reload: no shake).
+  const stormShakes = useRef(false);
   const stormWaits = waitingCheck === "storm";
   useEffect(() => {
     if (!stormWaits) {
       setStormStep(null);
       return;
     }
-    if (checkResult !== null || stormStep !== null) return;
-    setStormStep(stormFromPrice.current ? "coming" : "in");
+    // Wait for the drawn yard, so a slow load never eats the plate.
+    if (checkResult !== null || stormStep !== null || !yardDrawn) return;
+    stormShakes.current = stormFromPrice.current;
+    setStormStep(stormStart(stormFromPrice.current, starter.run.second === true));
     stormFromPrice.current = false;
-  }, [stormWaits, checkResult, stormStep]);
+  }, [stormWaits, checkResult, stormStep, starter.run.second, yardDrawn]);
   useEffect(() => {
     if (stormStep === "coming") {
       const t = setTimeout(() => setStormStep("falling"), STORM_COMING_MS);
       return () => clearTimeout(t);
     }
     if (stormStep === "falling") {
-      setShakeKey(Date.now());
-      const t = setTimeout(() => setStormStep("in"), STORM_FALL_MS);
+      if (stormShakes.current) setShakeKey(Date.now());
+      const t = setTimeout(() => setStormStep("in"), fallMs(starter.run.second === true));
       return () => clearTimeout(t);
     }
-  }, [stormStep]);
+  }, [stormStep, starter.run.second]);
   // Until the storm has come the yard is calm and the scale shows 7: "coming" is the plate alone.
   const stormShown = inYard && stormCame(starter.run) && !(stormWaits && (stormStep === null || stormStep === "coming"));
   const stormNoteShown = stormWaits && (stormStep === "coming" || stormStep === "falling");

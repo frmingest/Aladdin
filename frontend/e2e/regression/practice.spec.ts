@@ -455,4 +455,43 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await expect(page.getByTestId("starter-note")).toHaveCount(0);
     await problems.assertNone();
   });
+
+  // #547: the second storm's fridge plate stays up until its card opens (3 s, no tap added), with no fall under reduced
+  // motion. A reload into the second storm shows the plate again before the card, since the plate says why the debt grew.
+  test("second storm: the fridge plate holds until the card opens, also on a reload", async ({ page }) => {
+    test.setTimeout(180_000);
+    const problems = watch(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((key) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem(
+        key,
+        JSON.stringify({ pages: [], finished: true, skipped: false, run: { beat: "price", second: true, picks: { company: "pip", walls: ["granite"], moat: ["recipe"] } } }),
+      );
+    }, STARTER_KEY);
+    await openYard(page);
+    const price = page.getByRole("dialog", { name: "Worth about 10. Price 7. How much room?" });
+    await expect(price).toBeVisible({ timeout: 30_000 });
+    await page.keyboard.press("1"); // Lots of room
+    const note = page.getByTestId("starter-note");
+    const fridge = "The fridge broke. Pip's borrowed 10 coins.";
+    const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
+    await expect(note).toHaveText(fridge, { timeout: 30_000 });
+    // Reduced motion: the plate has no fade or slide.
+    expect(await note.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    // Still up after 2 s (the old fall was 1.4 s), with no card over it; then the card opens by itself and the plate goes.
+    await page.waitForTimeout(2_000);
+    await expect(note).toHaveText(fridge);
+    await expect(storm).toHaveCount(0);
+    await expect(storm).toBeVisible({ timeout: 10_000 });
+    await expect(note).toHaveCount(0);
+
+    await openYard(page);
+    await expect(note).toHaveText(fridge, { timeout: 30_000 });
+    await expect(storm).toHaveCount(0);
+    await expect(storm).toBeVisible({ timeout: 10_000 });
+    await expect(note).toHaveCount(0);
+    await problems.assertNone();
+  });
 });
