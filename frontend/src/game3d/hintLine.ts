@@ -8,7 +8,8 @@
 /** How many visits show the hint. The fourth visit onward is clear. */
 export const HINT_VISITS = 3;
 
-const STORAGE_KEY = "aladdin.game3d.visits.v1";
+export const VISITS_STORAGE_KEY = "aladdin.game3d.visits.v1";
+const STORAGE_KEY = VISITS_STORAGE_KEY;
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
