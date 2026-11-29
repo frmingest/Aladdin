@@ -25,11 +25,15 @@ describe("the yard's one-shot cues (#498)", () => {
     expect(yardCues({ kind: "rise" })).toEqual([{ cue: "thud", atMs: 0 }]);
   });
 
+  it("the walls thud when the second storm turns them brick, not only when they turn granite (bad news is not silent)", () => {
+    expect(yardCues({ kind: "brick" })).toEqual([{ cue: "thud", atMs: 0 }]);
+  });
+
   it("each right check sounds what the world does: stone walls, water in the moat, coins on the scale", () => {
     expect(yardCues({ kind: "check", beat: "walls", right: true, page: "held" })).toEqual([{ cue: "thud", atMs: 0 }]);
     expect(yardCues({ kind: "check", beat: "moat", right: true, page: "held" })).toEqual([{ cue: "water", atMs: 0 }]);
     expect(yardCues({ kind: "check", beat: "price", right: true, page: "held" })).toEqual([{ cue: "clink", atMs: 0 }]);
-    // The storm's right answer changes nothing in the world.
+    // No cue for the storm's right answer: a cheer would make a price drop sound like a win.
     expect(yardCues({ kind: "check", beat: "storm", right: true, page: "held" })).toEqual([]);
   });
 

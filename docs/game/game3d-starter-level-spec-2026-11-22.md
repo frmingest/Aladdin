@@ -449,11 +449,11 @@ Each PR: `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`; reviewers 
    - **Not built in this step:** `dialogueV9.ts` and Barren's courtyard lines after "Bring your real fortress". Decision 2 of the next-phase plan (`docs/game/game3d-next-phase-contest-2026-11-28.md`) changes where that button goes (your largest real tower), so those lines go with that work (#550). The loading line did not change, so there is no `loadingWordsV3.ts`.
 6. **Sound cues and polish** (the cut line, #498), plus what build step 2 left out: the camera turning to the next station, the fact cards flipping, the water pouring into the moat, and a small neutral cue when the walls or moat change (`game-feel-engineer`, #494).
    The PR for #498 adds the four sound cues (written, PR open); the rest of this step (camera turn, card flip, the water pour) is not in it. Made by code in `frontend/src/lib/fortressSound.ts`, no sound files. They play only while the player has turned sound on (the Sound button or M, off on every load), over the yard's calm wind:
-   - **Stone thud** when the tower rises (beat 2) and when the walls turn granite (beat 3).
-   - **Water** when the moat fills (beat 4). **Scale clink**, two coins, when the price is weighed (beat 5).
-   - **Page turn** when a Book page is earned for the first time, 0.45 s after the world's cue. A page already held makes no sound.
-   - **No sound** for a wrong pick (no sound of failure), and none for the storm's right answer, which changes nothing in the world.
-   Every cue is under a second and peaks at 0.1 or less, under the weather bed's ceiling. Each one repeats something the screen already shows, so sound off misses nothing. The rule is `yardCues` in `frontend/src/game3d/soundPlan.ts`.
+   - **Stone thud** when the tower rises (beat 2), when the walls turn granite (beat 3), and when the second storm turns them brick (beat 6b), so sound does not mark only good news.
+   - **Water** when the moat fills (beat 4). **Scale clink**, a soft mid-pitched weight on the pan, when the price is weighed (beat 5); not a bright "ka-ching", so a bargain does not sound like a prize.
+   - **Page turn** when a Book page is earned for the first time. After a stone, water or scale cue it waits 0.45 s; after the storm or the pinned why it plays at once. A page already held makes no sound.
+   - **No sound** for a wrong pick (no sound of failure). The storm's right answer makes no world sound, though its clouds clear: a cheer there would make a price drop sound like a win. It turns a page only if the Storms page is new.
+   Every cue is under a second and peaks at 0.1 or less, under the weather bed's ceiling. Turning sound off drops a cue still waiting and fades one still ringing. Each one repeats something the screen already shows, so sound off misses nothing. The rule is `yardCues` in `frontend/src/game3d/soundPlan.ts`.
 
 **The test that proves the practice fortress makes no write** (Playwright on the demo stack, `frontend/e2e/regression/`, added in step 1 and extended each step):
 
@@ -511,7 +511,7 @@ Faiz answered in the chat on 2026-11-22. Thirteen are answered; question 8 is le
 ## Not checked
 
 - Whether `Confetti` can be fired from a new area (it is drawn in the courtyard scene today); whether `Weather.tsx` can be drawn in a non-courtyard area; the exact `FortressSiegeLevel` value names it takes.
-- Whether `lib/fortressSound.ts` can play a one-shot cue (only `soundPlan.ts` was read).
+- ~~Whether `lib/fortressSound.ts` can play a one-shot cue.~~ Answered by #498: it can, through the running ambience's context.
 - How `LoadingLine.tsx` picks its words per area (the file was not read; `loadingWordsV1.ts` exists).
 - How `Toolbar.tsx` would host a practice tag (not read beyond a search).
 - Which of Faiz's browsers hold `aladdin.game3d.visits.v1`. Goes into build step 5's "After deploy (Faiz)": open `/game3d` on each device once before the gate ships, or use "Skip practice".

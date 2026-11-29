@@ -13,11 +13,17 @@ export function useAmbience(level: FortressSiegeLevel | null) {
   const ambience = useRef<Ambience | null>(null);
   const supported = soundSupported();
 
+  const cueTimers = useRef<number[]>([]);
+  const dropCues = useCallback(() => {
+    for (const t of cueTimers.current) window.clearTimeout(t);
+    cueTimers.current = [];
+  }, []);
   const stop = useCallback(() => {
+    dropCues();
     ambience.current?.stop();
     ambience.current = null;
     setOn(false);
-  }, []);
+  }, [dropCues]);
 
   const toggle = useCallback(() => {
     if (ambience.current) {
@@ -44,7 +50,6 @@ export function useAmbience(level: FortressSiegeLevel | null) {
   );
 
   // One-shot cues (#498): a no-op unless the player turned sound on. Cues already waiting are dropped if it is turned off.
-  const cueTimers = useRef<number[]>([]);
   const cue = useCallback((steps: CueStep[]) => {
     for (const { cue: kind, atMs } of steps) {
       if (atMs <= 0) ambience.current?.cue(kind);
@@ -57,13 +62,7 @@ export function useAmbience(level: FortressSiegeLevel | null) {
       }
     }
   }, []);
-  useEffect(
-    () => () => {
-      for (const t of cueTimers.current) window.clearTimeout(t);
-      cueTimers.current = [];
-    },
-    [],
-  );
+  useEffect(() => dropCues, [dropCues]);
 
   return { supported, on, toggle, cue };
 }

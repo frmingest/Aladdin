@@ -1765,6 +1765,13 @@ export default function Game3DPage() {
     }),
     [starter, whyResult, yardCheerKey, doorViewKey, riseKey, stormShown, shakeKey, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, questMarks, talking, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
   );
+  // Beat 6b (#498): the walls the yard shows turn granite to brick when the second storm hits. With sound on, a neutral thud.
+  const shownWall = look.practice.wall;
+  const lastWall = useRef(shownWall);
+  useEffect(() => {
+    if (inYard && lastWall.current === "granite" && shownWall === "brick") playCues(yardCues({ kind: "brick" }));
+    lastWall.current = shownWall;
+  }, [inYard, shownWall, playCues]);
 
   if (!supported) return <Unavailable />;
 

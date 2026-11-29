@@ -58,7 +58,8 @@ export interface Ambience {
  * with a fast attack and a decay; none is longer than a second, and none is louder than the bed's own ceiling.
  * - thud: a low sine that drops in pitch, with a dull knock of noise (stone settling).
  * - water: noise through a band that sweeps up (water pouring into the ditch).
- * - clink: two bright, inharmonic tones, twice, the second softer (coins on the scale's pan).
+ * - clink: two mid, inharmonic tones, twice, the second softer (a weight set on the scale's pan). Kept mid and soft on
+ *   purpose, so it reads as the pan, not a till's "ka-ching" for a bargain (game-designer review).
  * - page: a short high hiss that sweeps up (a page turning).
  */
 export type CueKind = "thud" | "water" | "clink" | "page";
@@ -86,15 +87,15 @@ export const CUE_SPECS: Record<CueKind, CueSpec> = {
   water: { tones: [], noise: { from: 450, to: 1500, q: 2.5, share: 1 }, gain: 0.06, attack: 0.08, length: 0.9, echoAt: 0, echoShare: 0 },
   clink: {
     tones: [
-      { from: 2300, to: 2300, share: 0.6 },
-      { from: 3570, to: 3570, share: 0.4 },
+      { from: 1150, to: 1150, share: 0.65 },
+      { from: 1780, to: 1780, share: 0.35 },
     ],
     noise: { from: 0, to: 0, q: 1, share: 0 },
     gain: 0.05,
     attack: 0.002,
     length: 0.35,
-    echoAt: 0.09,
-    echoShare: 0.6,
+    echoAt: 0.11,
+    echoShare: 0.45,
   },
   page: { tones: [], noise: { from: 2200, to: 5200, q: 1.2, share: 1 }, gain: 0.04, attack: 0.02, length: 0.22, echoAt: 0, echoShare: 0 },
 };
@@ -107,7 +108,7 @@ export function cueGain(kind: CueKind): number {
 }
 
 /** Plays one cue on a running context. Every node is let go when the cue ends. */
-function playCue(ctx: AudioContext, kind: CueKind, noiseBuffer: AudioBuffer) {
+function playCue(ctx: AudioContext, kind: CueKind, noiseBuffer: AudioBuffer, bus: AudioNode) {
   const spec = CUE_SPECS[kind];
   const strike = (at: number, level: number) => {
     const t0 = ctx.currentTime + at;
@@ -116,7 +117,7 @@ function playCue(ctx: AudioContext, kind: CueKind, noiseBuffer: AudioBuffer) {
     env.gain.setValueAtTime(0, t0);
     env.gain.linearRampToValueAtTime(level, t0 + spec.attack);
     env.gain.exponentialRampToValueAtTime(0.0001, end);
-    env.connect(ctx.destination);
+    env.connect(bus);
     for (const tone of spec.tones) {
       const osc = ctx.createOscillator();
       const share = ctx.createGain();
@@ -181,6 +182,10 @@ export function startAmbience(level: FortressSiegeLevel | null | undefined): Amb
   source.connect(filter);
   filter.connect(master);
   master.connect(ctx.destination);
+  // The cues have their own bus beside the bed, so turning sound off fades a cue that is still ringing instead of cutting it.
+  const cueBus = ctx.createGain();
+  cueBus.gain.value = 1;
+  cueBus.connect(ctx.destination);
 
   const apply = (l: FortressSiegeLevel | null | undefined, fade: number) => {
     const p = soundProfile(l);
@@ -202,7 +207,7 @@ export function startAmbience(level: FortressSiegeLevel | null | undefined): Amb
     setWeather: (l) => apply(l, 0.8),
     cue: (kind) => {
       try {
-        playCue(ctx, kind, buffer);
+        playCue(ctx, kind, buffer, cueBus);
       } catch {
         /* a closed context: the sound was just turned off */
       }
@@ -210,6 +215,7 @@ export function startAmbience(level: FortressSiegeLevel | null | undefined): Amb
     stop: () => {
       const t = ctx.currentTime;
       master.gain.setTargetAtTime(0, t, 0.25);
+      cueBus.gain.setTargetAtTime(0, t, 0.1);
       window.setTimeout(() => {
         try {
           source.stop();
