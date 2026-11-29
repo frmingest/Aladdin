@@ -15,6 +15,13 @@ async function loaded(page: Page) {
   await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60_000 });
 }
 
+/** Puts the hero on an exact spot (development builds only, Scene.tsx), then waits out the short hover after it. */
+async function placeAt(page: Page, x: number, z: number) {
+  await page.waitForFunction(() => typeof (window as unknown as { __g3dPlace?: unknown }).__g3dPlace === "function", null, { timeout: 60_000 });
+  await page.evaluate(([px, pz]) => (window as unknown as { __g3dPlace: (a: number, b: number) => void }).__g3dPlace(px, pz), [x, z]);
+  await page.waitForTimeout(3_500);
+}
+
 async function openWhereTo(page: Page) {
   await page.getByRole("button", { name: /Where to\?/ }).click();
   return page.getByRole("complementary", { name: "Where to?" });
@@ -65,6 +72,21 @@ test.describe("a newcomer", () => {
     // The yard's own door walks you in: 2 taps from the courtyard.
     await menu.getByRole("button", { name: /Practice yard/ }).click();
     await expect(page).toHaveTitle(/Practice yard/, { timeout: 30_000 });
+    await problems.assertNone();
+  });
+
+  test("an expert door says After practice: E does nothing there, its own Skip button opens it", async ({ page }) => {
+    const problems = watch(page);
+    await page.goto("/game3d?at=courtyard");
+    await loaded(page);
+    // The Royal Mint's door spot (townPlan.ts doorSpot).
+    await placeAt(page, 20.92, 72);
+    await expect(page.getByText("After practice", { exact: true })).toBeVisible();
+    await page.keyboard.press("e");
+    await page.waitForTimeout(1_500);
+    await expect(page).toHaveTitle(/3D courtyard/);
+    await page.getByRole("button", { name: "Skip practice" }).click();
+    await expect(page.getByRole("button", { name: /Go into the Royal Mint/ })).toBeVisible();
     await problems.assertNone();
   });
 

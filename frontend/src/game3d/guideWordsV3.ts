@@ -12,19 +12,25 @@
 export const GUIDE_WORDS_VERSION = "v3";
 
 export const GATE_WORDS = {
-  /** The skip control's name: read by screen readers and shown as a hover tip in the yard, and in words on the door plates. */
+  /**
+   * The skip control's name: in the yard it is read by screen readers and shown as a hover tip on the mark; at an "After
+   * practice" door it is a small button of its own under the plate (never what E does there).
+   */
   skip: "Skip practice",
   /**
    * In the yard the control beside the practice tag is this mark alone: several yard screens already carry 35 words, the cap.
    * One tap, no confirm.
    */
   skipMark: "⏭",
-  /** The door plate's prompt (E or the seal skips) and its small note. */
-  skipPrompt: "Press E to skip practice",
+  /**
+   * An expert door for a newcomer: the plate says "After practice" and E does nothing there, so a player who presses E to
+   * see what a door is never drops the practice by habit (review, #497). Skip is its own button under the plate.
+   */
   afterPractice: "After practice",
+  doorNote: "Finish or skip the practice first.",
   /** The "Where to?" place and its one door, listed first for everyone. */
   yardPlace: { title: "Practice yard", will: "a made-up shop to learn on" },
-  yardDoor: { title: "Practice yard", blurb: "Made-up shop, made-up coins. Learn the ideas." },
+  yardDoor: { title: "Practice yard", blurb: "Learn the ideas here, then use them on your towers." },
 } as const;
 
 export const REAL_WORDS = {
@@ -32,7 +38,7 @@ export const REAL_WORDS = {
   lead: "Now with real companies.",
   steps: {
     stall: { title: "Stock a stall", goal: "Pick a company at Sal's. It gets a stall.", where: "Sal's stand, by the gate." },
-    why: { title: "Write your first why", goal: "Write one why at the desk, and what proves you wrong.", where: "The desk, by the keep door." },
+    why: { title: "Write your first why", goal: "Write one why at the desk. Then say what proves you wrong.", where: "The desk, by the keep door." },
   },
   done: "Both done. The quests below are the long game.",
   donePill: "done",
@@ -47,8 +53,8 @@ export function gateStrings(): string[] {
   const steps = REAL_STEP_ORDER.flatMap((id) => Object.values(REAL_WORDS.steps[id]));
   return [
     GATE_WORDS.skip,
-    GATE_WORDS.skipPrompt,
     GATE_WORDS.afterPractice,
+    GATE_WORDS.doorNote,
     GATE_WORDS.yardPlace.title,
     GATE_WORDS.yardPlace.will,
     GATE_WORDS.yardDoor.title,

@@ -1345,10 +1345,12 @@ export default function Game3DPage() {
       press: (at) => openBooth(at.id),
     },
     building: {
-      // A newcomer's expert door (#497) says "After practice"; E (or the seal) there skips the practice, as its words say.
-      prompt: (at) => (whereOpen ? null : buildingHidden(starter, at.id) ? GATE_WORDS.skipPrompt : buildingPrompt(BUILDINGS.find((b) => b.id === at.id) ?? BUILDINGS[0])),
-      note: (at) => (buildingHidden(starter, at.id) ? GATE_WORDS.afterPractice : null),
-      press: (at) => (buildingHidden(starter, at.id) ? skipNow() : openBuilding(at.id)),
+      // A newcomer's expert door (#497) says "After practice" and E does nothing there: skipping is only the yard's mark.
+      prompt: (at) => (whereOpen ? null : buildingHidden(starter, at.id) ? GATE_WORDS.afterPractice : buildingPrompt(BUILDINGS.find((b) => b.id === at.id) ?? BUILDINGS[0])),
+      note: (at) => (buildingHidden(starter, at.id) ? GATE_WORDS.doorNote : null),
+      press: (at) => {
+        if (!buildingHidden(starter, at.id)) openBuilding(at.id);
+      },
     },
     vault: { prompt: () => (vaultOpen ? null : VAULT_PROMPT), press: () => openSpotPanel("vault") },
     watch: {
@@ -1746,6 +1748,9 @@ export default function Game3DPage() {
   // The prompt is the E key's own answer (`atSpot`), read from the same table, so it never promises something E does not do.
   const spotPrompt = spotAct ? spotAct.prompt(atSpot) : null;
   const spotNote = spotPrompt && spotAct?.note ? spotAct.note(atSpot) : null;
+  // At an "After practice" door a newcomer gets Skip as its own button under the plate: one tap away, as Faiz asked (#490,
+  // answer 6), but never on E, so a player pressing E to see what the door is cannot drop the practice by habit.
+  const spotAside = spotPrompt && atSpot.kind === "building" && buildingHidden(starter, atSpot.id) ? { label: GATE_WORDS.skip, onPress: skipNow } : null;
 
 
   // One Back button for every room (C2): the Town Hall, the Hall of Records, the Weather Tower and a holding's tower.
@@ -2019,7 +2024,7 @@ export default function Game3DPage() {
       {touch && !anyPanelOpen && !talking && <TouchControls side={stickSide} prompt={spotPrompt && !eBlocked ? spotPrompt : null} onAct={pressE} />}
       <HudBottomStack
         lift={touch}
-        prompt={spotPrompt && <ActionPrompt text={spotPrompt} note={spotNote} onPress={pressE} touch={touch} />}
+        prompt={spotPrompt && <ActionPrompt text={spotPrompt} note={spotNote} onPress={pressE} touch={touch} aside={spotAside} />}
         hint={
           showHint &&
           !locked &&
