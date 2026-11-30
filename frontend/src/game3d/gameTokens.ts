@@ -26,6 +26,8 @@ export const LABEL_TOKENS = {
  */
 export const WORLD_TOKENS = {
   mist: "#cfd6dc",
+  /** Fired brick, for the wall stone's brick chip (#550): a material, not a verdict colour. */
+  brick: "#a5523a",
   stormGrass: "#66805a",
   stormPaddock: "#75876a",
 } as const;
