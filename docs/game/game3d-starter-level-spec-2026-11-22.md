@@ -455,6 +455,10 @@ Each PR: `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`; reviewers 
    - **No sound** for a wrong pick (no sound of failure). The storm's right answer makes no world sound, though its clouds clear: a cheer there would make a price drop sound like a win. It turns a page only if the Storms page is new.
    Every cue is under a second and peaks at 0.1 or less, under the weather bed's ceiling. Turning sound off drops a cue still waiting and fades one still ringing. Each one repeats something the screen already shows, so sound off misses nothing. The rule is `yardCues` in `frontend/src/game3d/soundPlan.ts`.
 
+**After the build steps** (from the next-phase plan, `docs/game/game3d-next-phase-contest-2026-11-28.md`):
+
+- **The yard's code has its own files** (#548, step 2a of the next-phase plan). The PR for #548 moves it (written, PR open), with no change in what the player sees. `frontend/src/game3d/usePracticeYard.ts` keeps the yard's state, timers and actions; `frontend/src/game3d/PracticeYardHud.tsx` draws its cards and plates; `frontend/src/game3d/focusWorld.ts` is the one focus rule for every yard card. `Game3DPage.tsx` went from 2,063 to 1,615 lines. The author and `playtest-qa` played it headless on 2026-11-29 (software GL, Vite dev server with the API stubbed, 1280x800 and 390x844; a session run, not a repo test), both runs by keyboard, on `main` and on the branch: the same saved state, Plain view text and focus. The canvas has no tab stop, so after a card focus lands on the page body, where the world's keys listen; that was already so and is not changed here.
+
 **The test that proves the practice fortress makes no write** (Playwright on the demo stack, `frontend/e2e/regression/`, added in step 1 and extended each step):
 
 - Open `/game3d?at=practice` in a fresh context; wait for the yard.
