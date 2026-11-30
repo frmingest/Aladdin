@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { PAGES } from "./starterPlanV3";
-import type { PageId } from "./starterPlanV3";
-import { STARTER_WORDS } from "./starterWordsV3";
+import { PAGES } from "./starterPlanV5";
+import type { PageId } from "./starterPlanV5";
+import { STARTER_WORDS } from "./starterWordsV4";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
 
@@ -45,6 +45,19 @@ function PageDrawing({ id }: { id: PageId }) {
       <svg {...svg} aria-hidden>
         <path d="M8 14 a5 5 0 0 1 5 -6 a7 7 0 0 1 13 -1 a5 5 0 0 1 8 5 a3 3 0 0 1 -1 6 H11 a3 3 0 0 1 -3 -4 Z" />
         <path d="M16 34 V24 H18 V22 H21 V24 H23 V22 H26 V24 H28 V34 Z" />
+      </svg>
+    );
+  }
+  if (id === "check") {
+    // A bell on a post's arm, swung a little: the bell by the tower that rings when your "wrong if" comes true (#549).
+    return (
+      <svg {...svg} aria-hidden>
+        <path d="M10 34 V6 H30" />
+        <path d="M28 6 V10" />
+        <path d="M22 22 Q22 12 28 11 Q34 12 34 22 Z" />
+        <path d="M20 22 H36" />
+        <path d="M28 22 V25" />
+        <path d="M38 14 Q40 17 38 20 M41 12 Q44 17 41 22" />
       </svg>
     );
   }

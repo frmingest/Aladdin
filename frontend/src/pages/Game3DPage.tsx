@@ -140,9 +140,9 @@ import {
   bookOffered,
   loadStarter,
   saveStarter,
-} from "../game3d/starterPlanV4";
-import type { StarterSaved } from "../game3d/starterPlanV4";
-import { STARTER_WORDS } from "../game3d/starterWordsV3";
+} from "../game3d/starterPlanV5";
+import type { StarterSaved } from "../game3d/starterPlanV5";
+import { STARTER_WORDS } from "../game3d/starterWordsV4";
 import type { PerfStats } from "../game3d/PerfProbe";
 
 // The 3D engine and the physics are heavy, so they only download on this page.

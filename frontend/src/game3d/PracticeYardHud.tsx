@@ -2,11 +2,12 @@ import { useMemo } from "react";
 import { prefersReducedMotion } from "./motionPref";
 import PracticeCounterCard from "./PracticeCounterCard";
 import PracticePlainPanel from "./PracticePlainPanel";
-import { PIP } from "./practiceCompanyV1";
+import { PIP } from "./practiceCompanyV2";
 import StarterCheckCard, { WallIcon } from "./StarterCheckCard";
 import { StarterEnd, StarterGoal, StarterLive, StarterNote, StarterPlate, StarterResult } from "./StarterHud";
 import {
   CHECKS,
+  LOOK_CHOICES,
   MOAT_CHOICES,
   PRICE_CHOICES,
   STORM_CHOICES,
@@ -14,18 +15,20 @@ import {
   WHY_CHIPS,
   WRONG_CHIPS,
   bookFull,
+  bellRings,
   choicesLeft,
   goalOf,
   lastMiss,
-  owesShown,
+  lookLeft,
+  lookMiss,
   plainSeen,
-  wallsOf,
+  stormOf,
   whyRow,
-} from "./starterPlanV4";
-import type { CheckBeat } from "./starterPlanV4";
-import { SPEAKERS, STARTER_WORDS } from "./starterWordsV3";
-import type { Line } from "./starterWordsV3";
-import type { CheckResult, PracticeYard } from "./usePracticeYard";
+} from "./starterPlanV5";
+import type { CheckBeat } from "./starterPlanV5";
+import { SPEAKERS, STARTER_WORDS } from "./starterWordsV4";
+import type { Line } from "./starterWordsV4";
+import type { CheckResult, LookResult, PracticeYard } from "./usePracticeYard";
 
 /**
  * The practice yard's cards and plates over the world (starter level, #477; moved out of `Game3DPage.tsx` in #548 with no
@@ -33,6 +36,9 @@ import type { CheckResult, PracticeYard } from "./usePracticeYard";
  * the storm's notes, the end, the yard's Plain view, and the one line a screen reader hears. State lives in
  * `usePracticeYard`; focus goes back to the world through `focusWorld`.
  */
+const PIP_OWES = PIP.owes;
+const PIP_EARNED = PIP.leftOver[PIP.leftOver.length - 1];
+
 export default function PracticeYardHud({
   yard,
   plateUp,
@@ -47,16 +53,19 @@ export default function PracticeYardHud({
   /** "Bring your real fortress" at the end. */
   onReal: () => void;
 }) {
-  const { starter, waitingCheck, checkResult, whyResult, pickedLine, stormStep, stormWaits } = yard;
+  const { starter, waitingCheck, checkResult, whyResult, lookResult, pickedLine, stormStep, stormWaits } = yard;
   const run = starter.run;
+  const storm = stormOf(run);
   const missed = waitingCheck ? lastMiss(run, waitingCheck) : null;
-  // Beat 6b (#496): the second storm's card is beat 6's, but Marlie's hints point at what changed this time.
-  const secondStorm = waitingCheck === "storm" && run.second === true;
+  // Beat 6b (#496) and the rainy summer (#549): the storm's card is beat 6's, but Marlie's hints point at what changed this time.
+  const stormHints = storm === "fridge" ? STARTER_WORDS.storm2.hints : storm === "rainy" ? STARTER_WORDS.rainy.hints : STARTER_WORDS.checks.storm.hints;
   const checkLine = waitingCheck
     ? missed
-      ? ((secondStorm ? STARTER_WORDS.storm2.hints : STARTER_WORDS.checks[waitingCheck].hints) as Record<string, { who: keyof typeof SPEAKERS; text: string }>)[missed]
+      ? ((waitingCheck === "storm" ? stormHints : STARTER_WORDS.checks[waitingCheck].hints) as Record<string, Line>)[missed]
       : STARTER_WORDS.checks[waitingCheck].taught
     : null;
+  // What the storm's plate says while the price falls: what changed in the business, with its number (none for the price storm).
+  const stormPlate = storm === "fridge" ? STARTER_WORDS.storm2.fridge : storm === "rainy" ? STARTER_WORDS.rainy.plate : null;
   const checkChoices = useMemo(() => {
     // Every choice keeps its slot; a tried one is a blank slot (#494 review: sliding choices let a double tap win).
     if (waitingCheck === "walls") {
@@ -73,7 +82,9 @@ export default function PracticeYardHud({
     }
     if (waitingCheck === "storm") {
       const left = choicesLeft(run, "storm");
-      return STORM_CHOICES.map((id) => ({ id, label: STARTER_WORDS.checks.storm.choices[id], tried: !left.includes(id) }));
+      // In the rain, "worse" reads "It made less this year": rain did not change the lemonade (#549 review).
+      const label = (id: (typeof STORM_CHOICES)[number]) => (id === "worse" && stormOf(run) === "rainy" ? STARTER_WORDS.rainy.worse : STARTER_WORDS.checks.storm.choices[id]);
+      return STORM_CHOICES.map((id) => ({ id, label: label(id), tried: !left.includes(id) }));
     }
     return [];
   }, [waitingCheck, run]);
@@ -82,8 +93,23 @@ export default function PracticeYardHud({
     r.page === "new" ? STARTER_WORDS.book.newPage(pageTitle(r.beat)) : r.page === "held" ? STARTER_WORDS.book.held : STARTER_WORDS.book.earnLater;
   // The storm's result carries Marlie's line: the other half of the lesson (a change in the business is news). In the second
   // storm (#496) the result says what changed, and Marlie's line is now true.
-  const resultSaid = (beat: CheckBeat) => (beat === "storm" ? (run.second ? STARTER_WORDS.storm2.after : STARTER_WORDS.checks.storm.after) : null);
-  const resultLine = (beat: CheckBeat) => (beat === "storm" && run.second ? STARTER_WORDS.storm2.result : STARTER_WORDS.checks[beat].result);
+  const resultSaid = (beat: CheckBeat) =>
+    beat !== "storm" ? null : storm === "fridge" ? STARTER_WORDS.storm2.after : storm === "rainy" ? STARTER_WORDS.rainy.after : STARTER_WORDS.checks.storm.after;
+  const resultLine = (beat: CheckBeat) =>
+    beat !== "storm" ? STARTER_WORDS.checks[beat].result : storm === "fridge" ? STARTER_WORDS.storm2.result : storm === "rainy" ? STARTER_WORDS.rainy.result : STARTER_WORDS.checks.storm.result;
+
+  // #549 "Check your why": Barren reads your own "wrong if" back; after a miss, Marlie's hint.
+  const lookMissed = lookMiss(run);
+  // After a miss Marlie points at the facts: what your "wrong if" said and what the storm did (never at the bell, still silent).
+  const lookHint = (miss: "again" | "stands"): Line =>
+    miss === "again" ? STARTER_WORDS.look.hints.again : STARTER_WORDS.look.hints.stands[storm === "rainy" ? "rainy" : "fridge"];
+  const lookLine: Line | null = run.carried ? (lookMissed ? lookHint(lookMissed) : STARTER_WORDS.look.line(run.carried[1])) : null;
+  const lookChoices = useMemo(() => {
+    const left = lookLeft(run);
+    return LOOK_CHOICES.map((id) => ({ id, label: STARTER_WORDS.look.choices[id], tried: !left.includes(id) }));
+  }, [run]);
+  const lookPageLine = (r: LookResult) =>
+    r.page === "new" ? STARTER_WORDS.book.newPage(STARTER_WORDS.book.pages.check.title) : r.page === "held" ? STARTER_WORDS.book.held : STARTER_WORDS.book.earnLater;
 
   const whyChoices = useMemo(() => {
     if (whyRow(run) === "why") return WHY_CHIPS.map((id) => ({ id, label: STARTER_WORDS.why.chips[id], tried: false }));
@@ -105,6 +131,12 @@ export default function PracticeYardHud({
       ? said(STARTER_WORDS.picked[pickedLine])
       : checkResult !== null
         ? [resultLine(checkResult.beat), resultSaid(checkResult.beat) ? said(resultSaid(checkResult.beat)!) : "", pageLine(checkResult)].filter(Boolean).join(" ")
+        : lookResult !== null
+          ? [STARTER_WORDS.look.result[lookResult.choice], said(STARTER_WORDS.look.after[lookResult.choice]), lookPageLine(lookResult)].join(" ")
+        : yard.bellNoteShown
+          ? STARTER_WORDS.bell.rang
+        : yard.lookOpen && lookLine
+          ? `${said(lookLine)}${lookMissed ? "" : ` ${STARTER_WORDS.look.title}`}`
         : whyResult !== null
           ? [STARTER_WORDS.why.result, said(STARTER_WORDS.why.after), whyPageLine(whyResult)].join(" ")
         : yard.cheering
@@ -113,8 +145,8 @@ export default function PracticeYardHud({
           ? `${said(endLine)}`
         : yard.whyOpen
           ? `${said(whyHeader)} ${STARTER_WORDS.why.rows[whyRow(run)]}`
-        : stormWaits && stormStep === "falling" && run.second
-          ? `${STARTER_WORDS.storm2.fridge} ${STARTER_WORDS.scale.priceAfter.replace("→", "to")}.`
+        : stormWaits && stormStep === "falling" && stormPlate
+          ? `${stormPlate} ${STARTER_WORDS.scale.priceAfter.replace("→", "to")}.`
         : stormWaits && stormStep === "coming"
           ? STARTER_WORDS.storm.coming
           : stormWaits && stormStep === "falling"
@@ -132,7 +164,7 @@ export default function PracticeYardHud({
         goal={STARTER_WORDS.goal[goalOf(run)]}
         onSkip={onSkip}
         // While a check card is open its title says the goal: the strip steps aside rather than say it twice.
-        hidden={plateUp || yard.checkOpen || yard.whyOpen}
+        hidden={plateUp || yard.checkOpen || yard.lookOpen || yard.whyOpen}
         reopen={yard.reopen}
       />
       <StarterLive text={liveText} />
@@ -153,9 +185,23 @@ export default function PracticeYardHud({
       )}
       {/* Beat 6's plates before its card: the storm is coming; then, under reduced motion (no shake), what it did. */}
       {stormWaits && stormStep === "coming" && <StarterNote text={STARTER_WORDS.storm.coming} />}
-      {/* Beat 6b (#496): while the price falls, what changed in the business, with its number (with or without the shake). */}
-      {stormWaits && stormStep === "falling" && run.second && <StarterNote text={STARTER_WORDS.storm2.fridge} />}
-      {stormWaits && stormStep === "falling" && !run.second && prefersReducedMotion() && <StarterNote text={STARTER_WORDS.storm.fell} />}
+      {/* Beat 6b (#496) and the rain (#549): while the price falls, what changed in the business, with its number. */}
+      {stormWaits && stormStep === "falling" && stormPlate && <StarterNote text={stormPlate} />}
+      {stormWaits && stormStep === "falling" && !stormPlate && prefersReducedMotion() && <StarterNote text={STARTER_WORDS.storm.fell} />}
+      {/* #549: the bell rang (it swings in the world; under reduced motion this plate is the only sign). */}
+      {yard.bellNoteShown && <StarterNote text={STARTER_WORDS.bell.rang} />}
+      {yard.lookOpen && lookLine && (
+        <StarterCheckCard title={STARTER_WORDS.look.title} line={lookLine} missed={lookMissed !== null} choices={lookChoices} onPick={yard.pickLook} onClose={yard.shutLook} />
+      )}
+      {lookResult && (
+        <StarterResult
+          label={STARTER_WORDS.book.pages.check.title}
+          result={STARTER_WORDS.look.result[lookResult.choice]}
+          said={STARTER_WORDS.look.after[lookResult.choice]}
+          page={lookPageLine(lookResult)}
+          isNew={lookResult.page === "new"}
+        />
+      )}
       {/* Beat 7 (#496): the why card, one row of chips at a time (keyed by row, so focus starts at Barren's line again). */}
       {yard.whyOpen && (
         <StarterCheckCard
@@ -186,19 +232,23 @@ export default function PracticeYardHud({
           seen={{
             company: seen.company ? STARTER_WORDS.plain.company : undefined,
             pieces: seen.pieces ? STARTER_WORDS.plain.pieces : undefined,
-            leftOver: seen.leftOver ? STARTER_WORDS.plain.leftOver : undefined,
-            owes: seen.owes ? (owesShown(run) === PIP.owes ? STARTER_WORDS.plain.owes : STARTER_WORDS.plain.owes2) : undefined,
-            walls: seen.walls ? (wallsOf(run) === "brick" ? STARTER_WORDS.plain.walls2 : STARTER_WORDS.plain.walls) : undefined,
+            leftOver: seen.leftOver ? (yard.look.earned !== PIP_EARNED ? STARTER_WORDS.plain.leftOver3 : STARTER_WORDS.plain.leftOver) : undefined,
+            owes: seen.owes ? (yard.look.owes === PIP_OWES ? STARTER_WORDS.plain.owes : STARTER_WORDS.plain.owes2) : undefined,
+            // The walls row follows the world: brick after the fridge (owes 15) or the rain (made 4), granite otherwise.
+            walls: seen.walls
+              ? yard.look.wall !== "brick"
+                ? STARTER_WORDS.plain.walls
+                : yard.look.owes !== PIP_OWES
+                  ? STARTER_WORDS.plain.walls2
+                  : STARTER_WORDS.plain.walls3
+              : undefined,
             moat: seen.moat ? STARTER_WORDS.plain.moat : undefined,
-            worth: seen.worth ? (owesShown(run) === PIP.owes ? STARTER_WORDS.plain.worth : STARTER_WORDS.plain.worth2) : undefined,
+            worth: seen.worth ? (yard.look.worth === "calm" ? STARTER_WORDS.plain.worth : STARTER_WORDS.plain.worth2) : undefined,
             price: seen.price ? STARTER_WORDS.plain.price : undefined,
             room: seen.room ? STARTER_WORDS.plain.room : undefined,
-            storm: seen.storm ? (run.second ? STARTER_WORDS.plain.storm2 : STARTER_WORDS.plain.storm) : undefined,
-            why: seen.why
-              ? run.picks.why?.length === 2
-                ? `${STARTER_WORDS.why.sheet.why} ${STARTER_WORDS.why.chips[run.picks.why[0]]}. ${STARTER_WORDS.why.sheet.wrong} ${STARTER_WORDS.why.wrongChips[run.picks.why[1]]}.`
-                : STARTER_WORDS.plain.why
-              : undefined,
+            storm: seen.storm ? (storm === "fridge" ? STARTER_WORDS.plain.storm2 : storm === "rainy" ? STARTER_WORDS.plain.storm3 : STARTER_WORDS.plain.storm) : undefined,
+            bell: seen.bell ? (bellRings(run) ? STARTER_WORDS.plain.bellRang : STARTER_WORDS.plain.bellQuiet) : undefined,
+            why: seen.why ? (yard.look.sheet ? `${yard.look.sheet[0]}. ${yard.look.sheet[1]}.` : STARTER_WORDS.plain.why) : undefined,
           }}
           onClose={yard.closePlain}
         />

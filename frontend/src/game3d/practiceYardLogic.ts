@@ -103,6 +103,9 @@ export const SCALE_TIP = 0.28;
 /** The yard's ground under the storm (#495): the same grass and paddock, greyed as a field under cloud. Never red or green-for-good. */
 export const STORM_GROUND = { grass: WORLD_TOKENS.stormGrass, paddock: WORLD_TOKENS.stormPaddock } as const;
 
+/** The practice tower's flag: none, up whole once a why is pinned, or review once the bell has rung (#549). */
+export type YardFlag = "none" | "intact" | "review";
+
 /** The two looks the checks change (#494): the walls, and the moat. Fog until the player has looked. */
 export type YardWall = PracticeWall;
 export type YardMoat = typeof PIP.moat | "unsurveyed";
@@ -113,7 +116,7 @@ export type YardMoat = typeof PIP.moat | "unsurveyed";
  * the fog into what the numbers give (#494): the walls into their real look once the walls check is over, the moat into
  * water at the land's narrow width once the moat check is.
  */
-export function practiceTowerView(wall: YardWall = "unsurveyed", moat: YardMoat = "unsurveyed", flag: "none" | "intact" = "none"): TowerView {
+export function practiceTowerView(wall: YardWall = "unsurveyed", moat: YardMoat = "unsurveyed", flag: YardFlag = "none"): TowerView {
   const look = WALL_LOOK[wall];
   const known = wall !== "unsurveyed";
   const moatKnown = moat !== "unsurveyed";
@@ -136,7 +139,8 @@ export function practiceTowerView(wall: YardWall = "unsurveyed", moat: YardMoat 
     // The body is pale fog until the walls are known; the moat can still be mist after that.
     fog: !known,
     freshness: known ? "fresh" : "unsurveyed",
-    // Build step 4 (#496): the flag goes up whole once the why is pinned, as on a real tower whose why still stands.
+    // Build step 4 (#496): the flag goes up whole once the why is pinned, as on a real tower whose why still stands. #549: it
+    // turns to review when the bell rings, the same look as a real tower whose why is due a look.
     flag,
     facts: { size: "great", wall, moat, thesis: "not_analyzed", weightPct: null, wallReason: "Not looked at yet" },
   };
@@ -158,6 +162,18 @@ const toViewLen = Math.hypot(toView.x, toView.z);
 export function doorFace(out: number): { x: number; z: number; yaw: number } {
   return { x: YARD_PAD.x + (toView.x / toViewLen) * out, z: YARD_PAD.z + (toView.z / toViewLen) * out, yaw: Math.atan2(toView.x, toView.z) };
 }
+
+/**
+ * #549: the "Check your why" bell, beside the pinned sheet on the door side of the tower, so the sheet, the bell and the flag
+ * are all in view from the door spot. It stands clear of the tower's moat (the moat ring ends near 3.3 m out).
+ */
+export const BELL_AT = (() => {
+  const face = doorFace(3.6);
+  // Two steps sideways of the door line (to the left as you face the tower), so it never covers the sheet, and clear of the
+  // walls-and-moat plate on the other side (feel review).
+  const side = { x: Math.cos(face.yaw), z: -Math.sin(face.yaw) };
+  return { x: face.x - side.x * 2.0, z: face.z - side.z * 2.0, yaw: face.yaw } as const;
+})();
 
 /** What the page tells the yard: whether the tower stands, and a new number when it has just been raised (so it rises once). */
 export interface PracticeLook {
@@ -183,11 +199,16 @@ export interface PracticeLook {
   stormy: boolean;
   /** Build step 4 (#496): what the Owes card says (5, or 15 once the second storm has hit). */
   owes: number;
+  /** #549: what the Year 3 card says (10, or 4 once the rainy summer has hit). */
+  earned: number;
   /** The worth of a piece on the scale's sign: "calm" (10, low 8), or "second" after the second storm (9, low 7). */
   worth: "calm" | "second";
   /** The why pinned on the tower door (beat 7): its two lines, or null; and the flag, up whole once it is pinned. */
   sheet: readonly [string, string] | null;
-  flag: "none" | "intact";
+  flag: YardFlag;
+  /** #549: the "Check your why" bell stands by the tower (in a replay), and a new number swings it once (never under reduced motion). */
+  bell: boolean;
+  ringKey: number | null;
   /** The lemon banner down the tower (beat 8, all five pages, once), and the cheer's burst when it unrolls in this visit. */
   banner: boolean;
   cheerKey: number | null;
@@ -209,9 +230,12 @@ export const NO_PRACTICE: PracticeLook = {
   shakeKey: null,
   stormy: false,
   owes: PIP.owes,
+  earned: PIP.leftOver[PIP.leftOver.length - 1],
   worth: "calm",
   sheet: null,
   flag: "none",
+  bell: false,
+  ringKey: null,
   banner: false,
   cheerKey: null,
   doorViewKey: null,

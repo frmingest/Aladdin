@@ -43,13 +43,16 @@ import {
   YARD_SPAWN,
   YARD_POST_AT,
   YARD_STONE,
+  BELL_AT,
   doorFace,
   practiceTowerView,
 } from "./practiceYardLogic";
-import type { PracticeLook, YardMoat, YardWall } from "./practiceYardLogic";
+import type { PracticeLook, YardFlag, YardMoat, YardWall } from "./practiceYardLogic";
+import { BELL_PIVOT, bellGeometry, postGeometry } from "./markRig";
+import { BRONZE_COLOUR } from "./fxPlan";
 import { WORLD_TOKENS } from "./gameTokens";
 import { PIP } from "./practiceCompanyV1";
-import { STARTER_WORDS } from "./starterWordsV3";
+import { STARTER_WORDS } from "./starterWordsV4";
 import Confetti from "./Confetti";
 import { TOWER_FOG_COLOR, TOWER_PAD_TOP } from "./towerLook";
 
@@ -71,9 +74,9 @@ const PLATE_YAW = yawToward(TOWER_PLATE_AT, YARD_SPAWN);
  * The four fact cards on a notice board (beat 3, #494): money left over in each of three years, and what it owes. Two rows of
  * two. They stand once the tower does and never change in this build; beat 6 will point at them.
  */
-function FactPlank({ pointAt, owes }: { pointAt: number | null; owes: number }) {
-  // Beat 6b (#496): the Owes card flips to what Pip's owes after the second storm.
-  const facts = owes === PIP.owes ? STARTER_WORDS.facts : STARTER_WORDS.factsSecond;
+function FactPlank({ pointAt, owes, earned }: { pointAt: number | null; owes: number; earned: number }) {
+  // Beat 6b (#496): the Owes card flips to what Pip's owes after the fridge storm; #549: the Year 3 card flips after the rain.
+  const facts = owes !== PIP.owes ? STARTER_WORDS.factsSecond : earned !== PIP.leftOver[PIP.leftOver.length - 1] ? STARTER_WORDS.factsRainy : STARTER_WORDS.facts;
   const half = FACT_CARD_STEP / 2;
   const top = FACT_CARD_ROWS[0] + 0.4;
   const postX = FACT_CARD_STEP + 0.12;
@@ -296,6 +299,59 @@ function LemonBanner() {
   );
 }
 
+/** The bell's swing when it rings: about two seconds, easing out. Never under reduced motion (a plate says it instead). */
+const RING_SECONDS = 2.2;
+const RING_SWING = 0.55;
+
+/**
+ * #549: the "Check your why" bell by the practice tower. The courtyard's own review bell (post, arm and bronze bell from
+ * `markRig`), one of it, with no sign (its words are the card's and the plate's: one idea once). It hangs plumb; after "Check
+ * your why", when the storm was what your "wrong if" named, it swings once, for about
+ * two seconds, and stops. No collider, so it never blocks the door spot. Under reduced motion it does not move: the page's
+ * plate says it rang.
+ */
+function WhyBell({ ringKey }: { ringKey: number | null }) {
+  const post = useMemo(() => postGeometry(), []);
+  const bell = useMemo(() => bellGeometry(), []);
+  useEffect(
+    () => () => {
+      post.dispose();
+      bell.dispose();
+    },
+    [post, bell],
+  );
+  const swing = useRef<Group>(null);
+  const left = useRef(0);
+  useEffect(() => {
+    if (ringKey !== null && !prefersReducedMotion()) left.current = RING_SECONDS;
+  }, [ringKey]);
+  useFrame((_, dt) => {
+    if (!swing.current) return;
+    if (left.current <= 0) {
+      if (swing.current.rotation.z !== 0) swing.current.rotation.z = 0;
+      return;
+    }
+    left.current = Math.max(0, left.current - Math.min(dt, 0.05));
+    // Smoothstep, so the swing settles instead of stopping with a tick (feel review).
+    const k0 = left.current / RING_SECONDS;
+    const k = k0 * k0 * (3 - 2 * k0);
+    swing.current.rotation.z = Math.sin((RING_SECONDS - left.current) * 9) * RING_SWING * k;
+  });
+  return (
+    // 1.3 times the courtyard's bell, so it reads from the door spot; no shadow (a tiny caster costs a shadow-pass draw).
+    <group position={[BELL_AT.x, 0, BELL_AT.z]} rotation={[0, BELL_AT.yaw, 0]} scale={1.3}>
+      <mesh geometry={post}>
+        <meshStandardMaterial color={PAL.timberDark} flatShading />
+      </mesh>
+      <group ref={swing} position={[...BELL_PIVOT]}>
+        <mesh geometry={bell}>
+          <meshStandardMaterial color={BRONZE_COLOUR} flatShading />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 /** Nobody has looked at the price yet: the gauge is mist with a "?", like an unpriced real tower. */
 const FOG_POST: PricePostData = { gauge: "fog", scroll: "fog", banner: "fog", gaugeReason: "" };
 
@@ -308,7 +364,7 @@ const PRACTICE_COUNTER: Booth = { ...BOOTHS[0], x: COUNTER_AT.x, z: COUNTER_AT.z
  * rise, not on the frame it ends); then the column goes and the tower shows. Reduced motion: no rise, it simply stands. The
  * caller keys this by `riseKey`, so a new rise always starts from the bottom.
  */
-function RisingTower({ rise, wall, moat, flag, shakeKey }: { rise: boolean; wall: YardWall; moat: YardMoat; flag: "none" | "intact"; shakeKey: number | null }) {
+function RisingTower({ rise, wall, moat, flag, shakeKey }: { rise: boolean; wall: YardWall; moat: YardMoat; flag: YardFlag; shakeKey: number | null }) {
   // The walls and the moat change in place when a check is answered (#494); the tower does not rise again.
   const view = useMemo(() => practiceTowerView(wall, moat, flag), [wall, moat, flag]);
   const [up, setUp] = useState(() => !rise || prefersReducedMotion());
@@ -434,7 +490,8 @@ export default function PracticeYard({ look, pos }: { look: PracticeLook; pos: M
       {look.standing && look.sheet && <PinnedSheet lines={look.sheet} />}
       {look.standing && look.banner && <LemonBanner />}
       <Confetti burstKey={look.cheerKey} origin={CHEER_AT} />
-      {look.factCards && <FactPlank pointAt={look.pointAt} owes={look.owes} />}
+      {look.factCards && <FactPlank pointAt={look.pointAt} owes={look.owes} earned={look.earned} />}
+      {look.standing && look.bell && <WhyBell ringKey={look.ringKey} />}
       {/* Beat 5's scale stands with the tower: before the pick there is no price to weigh. */}
       {look.standing && <PriceScale look={look.scale} price={look.price} worth={look.worth} />}
       <Lectern />

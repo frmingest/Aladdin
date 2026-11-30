@@ -24,7 +24,7 @@ import { VISITS_STORAGE_KEY } from "./hintLine";
 import { PANELS_STORAGE_KEY } from "./hudPanels";
 import type { PlaceId } from "./parity3d";
 import { ROUND_STORAGE_KEY } from "./round";
-import type { StarterSaved } from "./starterPlanV4";
+import type { StarterSaved } from "./starterPlanV5";
 import type { BuildingId } from "./townPlan";
 
 /** The keys the 3D game wrote before the gate existed. Any one of them means this browser has been here before. */
