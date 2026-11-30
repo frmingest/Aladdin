@@ -449,6 +449,10 @@ Each PR: `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`; reviewers 
    - **Not built in this step:** `dialogueV9.ts` and Barren's courtyard lines after "Bring your real fortress". Decision 2 of the next-phase plan (`docs/game/game3d-next-phase-contest-2026-11-28.md`) changes where that button goes (your largest real tower), so those lines go with that work (#550). The loading line did not change, so there is no `loadingWordsV3.ts`.
 6. **Sound cues and polish** (the cut line, #498), plus what build step 2 left out: the camera turning to the next station, the fact cards flipping, the water pouring into the moat, and a small neutral cue when the walls or moat change (`game-feel-engineer`, #494).
 
+**After the build steps** (from the next-phase plan, `docs/game/game3d-next-phase-contest-2026-11-28.md`):
+
+- **The yard's code has its own files** (#548, step 2a of the next-phase plan). The PR for #548 moves it (written, PR open), with no change in what the player sees. `frontend/src/game3d/usePracticeYard.ts` keeps the yard's state, timers and actions; `frontend/src/game3d/PracticeYardHud.tsx` draws its cards and plates; `frontend/src/game3d/focusWorld.ts` is the one focus rule for every yard card. `Game3DPage.tsx` went from 2,063 to 1,615 lines. The author and `playtest-qa` played it headless on 2026-11-29 (software GL, Vite dev server with the API stubbed, 1280x800 and 390x844; a session run, not a repo test), both runs by keyboard, on `main` and on the branch: the same saved state, Plain view text and focus. The canvas has no tab stop, so after a card focus lands on the page body, where the world's keys listen; that was already so and is not changed here.
+
 **The test that proves the practice fortress makes no write** (Playwright on the demo stack, `frontend/e2e/regression/`, added in step 1 and extended each step):
 
 - Open `/game3d?at=practice` in a fresh context; wait for the yard.
