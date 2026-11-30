@@ -86,3 +86,17 @@ inside the land's records house, facing east. It now applies only in the yard (`
 - Not on a phone or a real GPU. The 390 px run covered only the no-holdings path.
 - Not against the live site or real data. The browser run used a made-up fortress of three towers.
 - No child playtest (#492).
+
+## Reviews (2026-11-30)
+
+Each reviewer read the first commit; every finding below was fixed in the second unless it says "open".
+
+| Reviewer | Verdict | Findings and what happened |
+|---|---|---|
+| game-designer | one blocker | Rounding could mark a right read wrong (1.04 shows "1.0" but is brick): the card now skips a number that lands on an edge. End rows overstated their range: "or stronger" / "or weaker". Banks quizzed an idea the yard never taught: card is net debt only. Guessing earned the page: earned only while a real choice was left. Storms line claimed history: "says how strong it is now". The land's tower hints the answer while the card waits: kept, written down above |
+| valuation-reviewer | 2 medium, 3 low | Recomputed 96 edge cases against the backend; cover detection 80 of 80. Same rounding problem (fixed as above). Margin of safety printed unrounded in the Plain view: one decimal. Cover 2.96 showed "3.0": two decimals. "More cash than debt" untrue at exactly zero: "Cash covers all its debt". Open, backend (existing rules, not this change): negative EBIT skips the cover rule; a part-year period can make "yearly money" loose |
+| game-ux-designer | pass, identity 1 to 3 | Cover line was two clauses: one clause now. Ring was colour only: "Look here" label. Card opening not announced: announced. Stone chip read the title string: uses a flag. Open: the 390 px Plain view button against the stone's label (see playtest) |
+| game-feel-engineer | pass, small fixes | Inline hex: brick and mist from `WORLD_TOKENS`. A material per moss patch: one shared moss and one brass material. Mist sorting: drawn after the sign. Draw calls not measured (software GL) |
+| docs-sync-checker | 4 fixes | Child rule moved to "Not built"; "Show me" wording for Room; Guide step number; tap counts said to come from an uncommitted local script |
+| playtest-qa | pass | Read the second commit. Phone 390 x 844 with touch: the "Knock" seal opens the card, the card fits, the Plain view button clears the stone's label; 3 taps from the starter's end to an answer, plus a walk. Keyboard: focus on the speaker line, 1 to 3 pick, Escape closes. No console errors. Its reduced-motion check was inconclusive; a re-run with the ring in view showed the arrow still under reduced motion and moving without it. Not checked: a real GPU, a frame-rate sample, a normal-mode side-by-side |
+| compliance-officer | pass | New key holds only `{"read":true}`; no new network, log or vendor. No `docs/ops/compliance/data-map.md` exists in this repo to add a line to |
