@@ -75,16 +75,80 @@ async function settle(page: Page) {
 }
 
 /**
- * The result plate shows for 3.5 s, and on a software-GL runner two separate checks can outlast it. So its result line and
- * its page line are checked in one assertion on the plate itself (a region named after the Book page).
+ * Every result plate, recorded the moment it appears (#563). A plate is up for 3.5 s, and on a software-GL CI runner a
+ * polling assertion can miss the whole window (#560 and #561's CI: the price plate, then the "Pin your why" strip under the
+ * storm plate). A MutationObserver set up before the page loads keeps each plate's label and text, so the check reads the
+ * record, however slow the runner. Recorded: the result plates (a `section` with an `aria-label` and no `role`; the check cards
+ * are `role="dialog"`) and the storm's short notes ("Storm coming" 1 s, "Prices fell 30%", the fridge plate), under the label
+ * "note". Test-only: the page is not changed.
  */
+function recordPlates() {
+  const w = window as unknown as { __plates?: { label: string; text: string }[] };
+  w.__plates = [];
+  const PLATE = 'section[aria-label]:not([role]), [data-testid="starter-note"]';
+  const keep = (el: Element) => {
+    if (!el.matches(PLATE)) return;
+    const label = el.matches('[data-testid="starter-note"]') ? "note" : (el.getAttribute("aria-label") ?? "");
+    w.__plates!.push({ label, text: el.textContent ?? "" });
+  };
+  new MutationObserver((changes) => {
+    for (const c of changes) {
+      // A plate whose text changed in place (the same element reused for a new line) is recorded again.
+      const at = c.target instanceof Element ? c.target : c.target.parentElement;
+      const host = at?.closest(PLATE);
+      if (host) keep(host);
+      for (const n of c.addedNodes) {
+        if (!(n instanceof Element) || n === host) continue;
+        keep(n);
+        n.querySelectorAll(PLATE).forEach(keep);
+      }
+    }
+  }).observe(document, { childList: true, subtree: true, characterData: true });
+}
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(recordPlates);
+});
+
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * A recorded plate with this label whose text matches. Matched in order, per label: each check uses the first match after
+ * the last one matched under that label, so a plate from an earlier beat ("Storms" in both storms) never answers for a later.
+ */
+async function expectRecorded(page: Page, label: string, source: string, message: string) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          ({ label, source }) => {
+            const w = window as unknown as { __plates?: { label: string; text: string }[]; __platesSeen?: Record<string, number> };
+            const list = w.__plates ?? [];
+            const seen = (w.__platesSeen ??= {});
+            const re = new RegExp(source);
+            for (let i = seen[label] ?? 0; i < list.length; i++) {
+              if (list[i].label === label && re.test(list[i].text.replace(/\s+/g, " ").trim())) {
+                seen[label] = i + 1;
+                return true;
+              }
+            }
+            return false;
+          },
+          { label, source },
+        ),
+      { message, timeout: 30_000 },
+    )
+    .toBe(true);
+}
+
+/** A result plate showed with this result line, then (if given) the line said on it, then its page line. */
 async function expectResult(page: Page, label: string, result: string, pageLine: string, said?: string) {
-  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const plate = page.getByRole("region", { name: label, exact: true });
-  // A line said on the plate (the storm's Marlie line) is matched in the same assertion: a second one after it raced the
-  // plate's 3.5 s on a slow runner (#528's CI, twice).
   const middle = said ? `[\\s\\S]*${esc(said)}` : "";
-  await expect(plate).toHaveText(new RegExp(`^${esc(result)}${middle}[\\s\\S]*${esc(pageLine)}$`));
+  await expectRecorded(page, label, `^${esc(result)}${middle}[\\s\\S]*${esc(pageLine)}$`, `a "${label}" plate: ${result} … ${pageLine}`);
+}
+
+/** One of the storm's short notes showed with exactly this text ("Storm coming" is up for 1 s). */
+async function expectNote(page: Page, text: string) {
+  await expectRecorded(page, "note", `^${esc(text)}$`, `the note "${text}"`);
 }
 
 /**
@@ -145,7 +209,7 @@ async function playPriceAndStormByKeyboard(page: Page) {
   await expectResult(page, "Room to be wrong", "Lots of room. Even a low guess beats the price.", "New page: Room to be wrong");
 
   // The storm is not on top of beat 5: its plate first, then the card, with no tap.
-  await expect(page.getByTestId("starter-note")).toHaveText("Storm coming", { timeout: 30_000 });
+  await expectNote(page, "Storm coming");
   const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
   await expect(storm).toBeVisible({ timeout: 30_000 });
   await expect(storm.getByText("Look at the cards, then the price.")).toBeFocused();
@@ -236,7 +300,9 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     // Beats 3 to 6, each with one wrong pick.
     await playChecksByKeyboard(page);
     await playPriceAndStormByKeyboard(page);
-    await expect(page.getByText("Pin your why", { exact: true }).first()).toBeVisible();
+    // The run has reached the why beat. (The "Pin your why" strip shows only while the storm's 3.5 s plate is up, then the why
+    // card opens and the strip steps aside, so on a slow runner the strip itself can be gone before it is checked, #563.)
+    await expect.poll(async () => JSON.parse((await storage(page))[STARTER_KEY]).run.beat).toBe("why");
     await page.getByRole("button", { name: /Plain view/ }).click();
     await expect(plain).toContainText("Owes 5. Made 10 last year. Half of one year: granite.");
     await expect(plain).toContainText("Narrow. Gran's secret recipe is hard to copy, not impossible.");
@@ -261,7 +327,7 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await expect(card).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press("1");
     await playToStormByKeyboard(page);
-    await expect(page.getByTestId("starter-note")).toHaveText("The fridge broke. Pip's borrowed 10 coins.", { timeout: 30_000 });
+    await expectNote(page, "The fridge broke. Pip's borrowed 10 coins.");
     const storm2 = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
     await expect(storm2).toBeVisible({ timeout: 30_000 });
     await expect(storm2.getByText("Look at the cards, then the price.")).toBeFocused();
@@ -445,8 +511,8 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await expect(price).toBeVisible({ timeout: 30_000 });
     await expect(price.getByText("Worth 10, price 7. That gap is room to be wrong.")).toBeFocused();
     await page.keyboard.press("1"); // Lots of room
-    await expect(page.getByTestId("starter-note")).toHaveText("Storm coming", { timeout: 30_000 });
-    await expect(page.getByTestId("starter-note")).toHaveText("Prices fell 30%", { timeout: 10_000 });
+    await expectNote(page, "Storm coming");
+    await expectNote(page, "Prices fell 30%");
     const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
     await expect(storm).toBeVisible({ timeout: 30_000 });
 
