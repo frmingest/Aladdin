@@ -133,65 +133,16 @@ import { withGaps } from "../game3d/standingGaps";
 import { wordsFor } from "../game3d/standingWordsV3";
 import { withGameStandingLabels } from "../game3d/standingLabelsWordsV1";
 import { webglSupported } from "../game3d/webgl";
-import { useSceneLoad } from "../game3d/sceneLoadStore";
-import PracticeCounterCard from "../game3d/PracticeCounterCard";
-import PracticePlainPanel from "../game3d/PracticePlainPanel";
-import { StarterEnd, StarterGoal, StarterLive, StarterNote, StarterPlate, StarterResult } from "../game3d/StarterHud";
-import StarterCheckCard, { WallIcon } from "../game3d/StarterCheckCard";
 import BookOfWisdom from "../game3d/BookOfWisdom";
-import { fallMs, stormStart } from "../game3d/stormBeat";
-import type { StormStep } from "../game3d/stormBeat";
+import PracticeYardHud from "../game3d/PracticeYardHud";
+import { usePracticeYard } from "../game3d/usePracticeYard";
 import {
-  ARRIVAL_MS,
-  CHECKS,
-  MOAT_CHOICES,
-  PICKED_LINE_MS,
-  PRICE_CHOICES,
-  RESULT_MS,
-  STORM_CHOICES,
-  STORM_COMING_MS,
-  CHEER_MS,
-  CHEER_REDUCED_MS,
-  WALL_CHOICES,
-  WHY_CHIPS,
-  WRONG_CHIPS,
-  answerCheck,
-  arrived,
-  atEnd,
-  bannerUp,
-  bookFull,
   bookOffered,
-  checkWaiting,
-  choicesLeft,
-  counterWaiting,
-  factCardsShown,
-  factPointedAt,
-  flagOf,
-  gaugeOf,
-  goalOf,
-  lastMiss,
   loadStarter,
-  moatOf,
-  owesShown,
-  pickCompany,
-  pickWhy,
-  plainSeen,
-  playAgain,
-  priceOf,
   saveStarter,
-  scaleOf,
-  sheetPinned,
-  stormCame,
-  stormOverhead,
-  towerStands,
-  wallsOf,
-  whyRow,
-  whyWaiting,
 } from "../game3d/starterPlanV4";
-import type { CheckBeat, CheckOutcome, StarterSaved } from "../game3d/starterPlanV4";
-import { SPEAKERS, STARTER_WORDS } from "../game3d/starterWordsV3";
-import type { Line } from "../game3d/starterWordsV3";
-import { PIP } from "../game3d/practiceCompanyV1";
+import type { StarterSaved } from "../game3d/starterPlanV4";
+import { STARTER_WORDS } from "../game3d/starterWordsV3";
 import type { PerfStats } from "../game3d/PerfProbe";
 
 // The 3D engine and the physics are heavy, so they only download on this page.
@@ -690,278 +641,14 @@ export default function Game3DPage() {
   // Made up end to end: nothing in the yard reads the fortress, and the only thing saved is the starter's own key, in this
   // browser. It is written only when the starter changes, never on load, so walking the courtyard leaves no key behind.
   const inYard = area.id === "practice";
-  const [starter, setStarter] = useState<StarterSaved>(() => boot.starter);
+  // The yard's state, timers and actions live in `usePracticeYard`; its cards and plates in `PracticeYardHud` (#548).
+  const yard = usePracticeYard({ inYard, initial: boot.starter, storage: guideStorage });
+  const { starter, updateStarter } = yard;
+  // While a starter card or the Book is open, its own keys act and the page's hotkeys (E, T, Q, G, P) stay quiet.
+  const starterCardOpen = yard.cardOpenRef;
   // A newcomer meets only the practice until it is finished or skipped (#497): three doors say "After practice", their
   // pages leave "Where to?", and the Standing and round cards wait.
   const newcomerHidden = expertHidden(starter);
-  // Storage this browser refuses: the starter still plays, and the Book says it will not be kept (#494).
-  const [starterUnkept, setStarterUnkept] = useState(() => guideStorage() === null);
-  const updateStarter = useCallback((step: (s: StarterSaved) => StarterSaved) => {
-    setStarter((prev) => {
-      const next = step(prev);
-      if (next !== prev && !saveStarter(guideStorage(), next)) setStarterUnkept(true);
-      return next;
-    });
-  }, []);
-  // Sal's card opens by itself once the arrival plate has gone; Escape puts it away and E at the counter brings it back.
-  const [counterShut, setCounterShut] = useState(false);
-  const counterOpen = inYard && starter.run.beat === "pick" && !counterShut;
-  // The arrival plate waits for the yard to be drawn, so a slow load never eats the two lines.
-  const yardDrawn = useSceneLoad().ready;
-  const arrivalShown = inYard && starter.run.beat === "arrive" && yardDrawn;
-  useEffect(() => {
-    if (!arrivalShown) return;
-    const t = setTimeout(() => updateStarter(arrived), ARRIVAL_MS);
-    return () => clearTimeout(t);
-  }, [arrivalShown, updateStarter]);
-  // Beat 2's result: the tower rises (once, in this visit) and Sal's and Marlie's lines show for a while.
-  const [riseKey, setRiseKey] = useState<number | null>(null);
-  // Which of beat 2's two result lines is up (one at a time), or null.
-  const [pickedLine, setPickedLine] = useState<number | null>(null);
-  useEffect(() => {
-    if (pickedLine === null) return;
-    const t = setTimeout(() => setPickedLine((i) => (i !== null && i + 1 < STARTER_WORDS.picked.length ? i + 1 : null)), PICKED_LINE_MS);
-    return () => clearTimeout(t);
-  }, [pickedLine]);
-  const pickPractice = useCallback(() => {
-    updateStarter(pickCompany);
-    setRiseKey(Date.now());
-    setPickedLine(0);
-    // Focus goes back to the world when the card closes.
-    document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-  }, [updateStarter]);
-  const shutCounter = useCallback(() => {
-    setCounterShut(true);
-    document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-  }, []);
-  const [practicePlainOpen, setPracticePlainOpen] = useState(false);
-  const closePracticePlain = useCallback(() => setPracticePlainOpen(false), []);
-
-  // Beats 3 and 4 (#494): a check card opens by itself once the station before it has finished talking (the yard leads).
-  // Escape puts it away; E at the tower, or the goal strip turned button, brings it back.
-  const [bookOpen, setBookOpen] = useState(false);
-  const openBook = useCallback(() => {
-    if (document.pointerLockElement) document.exitPointerLock();
-    setBookOpen(true);
-  }, []);
-  const closeBook = useCallback(() => setBookOpen(false), []);
-  const waitingCheck: CheckBeat | null = inYard ? checkWaiting(starter.run) : null;
-  const [checkShut, setCheckShut] = useState(false);
-  // The last check's result plate, while it is up: which check, and what the Book did.
-  const [checkResult, setCheckResult] = useState<{ beat: CheckBeat; page: Extract<CheckOutcome, { kind: "done" }>["page"] } | null>(null);
-  // Beat 6 (#495): the storm comes on its own, not on top of beat 5. Beat 5's result plate goes, "Storm coming" shows, then
-  // the clouds come and the price falls (the tower shakes, or under reduced motion a plate says so), and only then does the
-  // card open, so the change is the first thing seen. Arriving at the storm any other way (a reload, walking back in) skips
-  // straight to the storm being in: the price has already fallen. The steps are this visit's timing only, never saved.
-  // The second storm (#547) holds its fridge plate for 3 s, not 1.4 s, and shows it on a reload too, with no shake.
-  const [stormStep, setStormStep] = useState<StormStep | null>(null);
-  const [shakeKey, setShakeKey] = useState<number | null>(null);
-  const stormFromPrice = useRef(false);
-  // Whether this visit's storm hit here (the tower shakes) or was already in on arrival (a reload: no shake).
-  const stormShakes = useRef(false);
-  const stormWaits = waitingCheck === "storm";
-  useEffect(() => {
-    if (!stormWaits) {
-      setStormStep(null);
-      return;
-    }
-    // Wait for the drawn yard, so a slow load never eats the plate.
-    if (checkResult !== null || stormStep !== null || !yardDrawn) return;
-    stormShakes.current = stormFromPrice.current;
-    setStormStep(stormStart(stormFromPrice.current, starter.run.second === true));
-    stormFromPrice.current = false;
-  }, [stormWaits, checkResult, stormStep, starter.run.second, yardDrawn]);
-  useEffect(() => {
-    if (stormStep === "coming") {
-      const t = setTimeout(() => setStormStep("falling"), STORM_COMING_MS);
-      return () => clearTimeout(t);
-    }
-    if (stormStep === "falling") {
-      if (stormShakes.current) setShakeKey(Date.now());
-      const t = setTimeout(() => setStormStep("in"), fallMs(starter.run.second === true));
-      return () => clearTimeout(t);
-    }
-  }, [stormStep, starter.run.second]);
-  // Until the storm has come the yard is calm and the scale shows 7: "coming" is the plate alone.
-  const stormShown = inYard && stormCame(starter.run) && !(stormWaits && (stormStep === null || stormStep === "coming"));
-  const stormNoteShown = stormWaits && (stormStep === "coming" || stormStep === "falling");
-  // It also waits while the yard's Plain view is open, so two panels' words are never on screen at once.
-  const checkOpen =
-    waitingCheck !== null && !checkShut && pickedLine === null && checkResult === null && yardDrawn && !bookOpen && !practicePlainOpen && (!stormWaits || stormStep === "in");
-  // A new check (the moat after the walls) opens by itself, even if the last one was put away.
-  useEffect(() => setCheckShut(false), [waitingCheck]);
-  useEffect(() => {
-    if (checkResult === null) return;
-    const t = setTimeout(() => setCheckResult(null), RESULT_MS);
-    return () => clearTimeout(t);
-  }, [checkResult]);
-  const pickCheck = useCallback(
-    (choice: string) => {
-      if (!waitingCheck) return;
-      const { outcome } = answerCheck(starter, waitingCheck, choice);
-      if (outcome.kind === "ignored") return;
-      updateStarter((s) => answerCheck(s, waitingCheck, choice).saved);
-      if (outcome.kind === "done") {
-        // The price is weighed: the storm that follows plays its own short sequence (beat 6).
-        if (waitingCheck === "price") stormFromPrice.current = true;
-        setCheckResult({ beat: waitingCheck, page: outcome.page });
-        document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-      }
-    },
-    [starter, waitingCheck, updateStarter],
-  );
-  const shutCheck = useCallback(() => {
-    setCheckShut(true);
-    document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-  }, []);
-  const missed = waitingCheck ? lastMiss(starter.run, waitingCheck) : null;
-  // Beat 6b (#496): the second storm's card is beat 6's, but Marlie's hints point at what changed this time.
-  const secondStorm = waitingCheck === "storm" && starter.run.second === true;
-  const checkLine = waitingCheck
-    ? missed
-      ? ((secondStorm ? STARTER_WORDS.storm2.hints : STARTER_WORDS.checks[waitingCheck].hints) as Record<string, { who: keyof typeof SPEAKERS; text: string }>)[missed]
-      : STARTER_WORDS.checks[waitingCheck].taught
-    : null;
-  const checkChoices = useMemo(() => {
-    // Every choice keeps its slot; a tried one is a blank slot (#494 review: sliding choices let a double tap win).
-    if (waitingCheck === "walls") {
-      const left = choicesLeft(starter.run, "walls");
-      return WALL_CHOICES.map((id) => ({ id, label: STARTER_WORDS.checks.walls.choices[id], icon: <WallIcon wall={id} />, tried: !left.includes(id) }));
-    }
-    if (waitingCheck === "moat") {
-      const left = choicesLeft(starter.run, "moat");
-      return MOAT_CHOICES.map((id) => ({ id, label: STARTER_WORDS.checks.moat.choices[id], tried: !left.includes(id) }));
-    }
-    if (waitingCheck === "price") {
-      const left = choicesLeft(starter.run, "price");
-      return PRICE_CHOICES.map((id) => ({ id, label: STARTER_WORDS.checks.price.choices[id], tried: !left.includes(id) }));
-    }
-    if (waitingCheck === "storm") {
-      const left = choicesLeft(starter.run, "storm");
-      return STORM_CHOICES.map((id) => ({ id, label: STARTER_WORDS.checks.storm.choices[id], tried: !left.includes(id) }));
-    }
-    return [];
-  }, [waitingCheck, starter.run]);
-  const pageTitle = (beat: CheckBeat) => STARTER_WORDS.book.pages[CHECKS[beat].page].title;
-  const pageLine = (r: NonNullable<typeof checkResult>) =>
-    r.page === "new" ? STARTER_WORDS.book.newPage(pageTitle(r.beat)) : r.page === "held" ? STARTER_WORDS.book.held : STARTER_WORDS.book.earnLater;
-  // The storm's result carries Marlie's line: the other half of the lesson (a change in the business is news). In the second
-  // storm (#496) the result says what changed, and Marlie's line is now true.
-  const resultSaid = (beat: CheckBeat) => (beat === "storm" ? (starter.run.second ? STARTER_WORDS.storm2.after : STARTER_WORDS.checks.storm.after) : null);
-  const resultLine = (beat: CheckBeat) => (beat === "storm" && starter.run.second ? STARTER_WORDS.storm2.result : STARTER_WORDS.checks[beat].result);
-
-  // Beat 7 (#496): the why card opens by itself once the storm's result has gone. One row of chips at a time; the second chip
-  // pins the sheet. Escape puts it away; E at the tower, or the goal strip turned button, brings it back.
-  const [whyShut, setWhyShut] = useState(false);
-  const [whyResult, setWhyResult] = useState<"new" | "held" | null>(null);
-  const whyOpen =
-    inYard && whyWaiting(starter.run) && !whyShut && checkResult === null && yardDrawn && !bookOpen && !practicePlainOpen;
-  const whyChoices = useMemo(() => {
-    if (whyRow(starter.run) === "why") return WHY_CHIPS.map((id) => ({ id, label: STARTER_WORDS.why.chips[id], tried: false }));
-    return WRONG_CHIPS.map((id) => ({ id, label: STARTER_WORDS.why.wrongChips[id], tried: false }));
-  }, [starter.run]);
-  // Row 2's header is the half-written sheet ("Your why: Price below worth."), so the "wrong if" is picked beside its why.
-  const whyHeader = useMemo((): Line => {
-    const first = starter.run.picks.why?.[0];
-    if (whyRow(starter.run) === "why" || !first) return STARTER_WORDS.why.taught;
-    return { who: STARTER_WORDS.why.taught.who, text: `${STARTER_WORDS.plain.rows.why}: ${STARTER_WORDS.why.chips[first]}.` };
-  }, [starter.run]);
-  // Beat 8: with all five pages, once ever, the banner unrolls and the cheer plays after the why's result plate; then Barren.
-  const cheerDue = useRef(false);
-  const [yardCheerKey, setYardCheerKey] = useState<number | null>(null);
-  const [cheering, setCheering] = useState(false);
-  const pickWhyChip = useCallback(
-    (chip: string) => {
-      const { outcome } = pickWhy(starter, chip);
-      if (outcome.kind === "ignored") return;
-      updateStarter((s) => pickWhy(s, chip).saved);
-      if (outcome.kind === "pinned") {
-        cheerDue.current = outcome.banner;
-        setWhyResult(outcome.page);
-        document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-      }
-    },
-    [starter, updateStarter],
-  );
-  const shutWhy = useCallback(() => {
-    setWhyShut(true);
-    document.querySelector<HTMLCanvasElement>("canvas")?.focus();
-  }, []);
-  useEffect(() => {
-    if (whyResult === null) return;
-    const t = setTimeout(() => setWhyResult(null), RESULT_MS);
-    return () => clearTimeout(t);
-  }, [whyResult]);
-  useEffect(() => {
-    if (whyResult !== null || !cheerDue.current) return;
-    cheerDue.current = false;
-    setYardCheerKey(Date.now());
-    setCheering(true);
-    const t = setTimeout(() => setCheering(false), prefersReducedMotion() ? CHEER_REDUCED_MS : CHEER_MS);
-    return () => clearTimeout(t);
-  }, [whyResult]);
-  // Once per visit, when the why card (or the end, after a reload) first shows, the hero is put where the door is in view.
-  const [doorViewKey, setDoorViewKey] = useState<number | null>(null);
-  const doorViewed = useRef(false);
-  const endShown = inYard && atEnd(starter.run) && whyResult === null && !cheering && !bookOpen && !practicePlainOpen;
-  useEffect(() => {
-    if (!(whyOpen || endShown) || doorViewed.current) return;
-    doorViewed.current = true;
-    setDoorViewKey(Date.now());
-  }, [whyOpen, endShown]);
-  const endLine = bookFull(starter) ? STARTER_WORDS.end.line : STARTER_WORDS.end.notFull;
-  const whyPageLine = (page: "new" | "held") => (page === "new" ? STARTER_WORDS.book.newPage(STARTER_WORDS.book.pages.why.title) : STARTER_WORDS.book.held);
-  // What a screen reader hears, once, when it changes: the arrival lines, then each result line, then the goal. With the speaker.
-  const said = (l: { who: keyof typeof SPEAKERS; text: string }) => `${SPEAKERS[l.who]}: ${l.text}`;
-  const starterLiveText = arrivalShown
-    ? STARTER_WORDS.arrival.map(said).join(" ")
-    : pickedLine !== null
-      ? said(STARTER_WORDS.picked[pickedLine])
-      : checkResult !== null
-        ? [resultLine(checkResult.beat), resultSaid(checkResult.beat) ? said(resultSaid(checkResult.beat)!) : "", pageLine(checkResult)].filter(Boolean).join(" ")
-        : whyResult !== null
-          ? [STARTER_WORDS.why.result, said(STARTER_WORDS.why.after), whyPageLine(whyResult)].join(" ")
-        : cheering
-          ? STARTER_WORDS.end.banner
-        : endShown
-          ? `${said(endLine)}`
-        : whyOpen
-          ? `${said(whyHeader)} ${STARTER_WORDS.why.rows[whyRow(starter.run)]}`
-        : stormWaits && stormStep === "falling" && starter.run.second
-          ? `${STARTER_WORDS.storm2.fridge} ${STARTER_WORDS.scale.priceAfter.replace("→", "to")}.`
-        : stormWaits && stormStep === "coming"
-          ? STARTER_WORDS.storm.coming
-          : stormWaits && stormStep === "falling"
-            ? // Spoken, so "to", not the sign's arrow.
-              `${STARTER_WORDS.storm.fell}. ${STARTER_WORDS.scale.priceAfter.replace("→", "to")}.`
-        : checkOpen && waitingCheck && checkLine
-          ? // The card's header, read once: the taught line when it opens, Marlie's hint after a miss; then the question.
-            `${said(checkLine)}${missed ? "" : ` ${STARTER_WORDS.checks[waitingCheck].title}`}`
-          : STARTER_WORDS.goal[goalOf(starter.run)];
-  useEffect(() => {
-    if (!inYard) {
-      setPracticePlainOpen(false);
-      setPickedLine(null);
-      // The yard leads: coming back while the pick still waits opens Sal's card by itself again.
-      setCounterShut(false);
-      setCheckShut(false);
-      setCheckResult(null);
-      setStormStep(null);
-      stormFromPrice.current = false;
-      setWhyShut(false);
-      setWhyResult(null);
-      setCheering(false);
-      cheerDue.current = false;
-      doorViewed.current = false;
-    }
-  }, [inYard]);
-  // A card you click needs the mouse free, as the other panels do.
-  useEffect(() => {
-    if ((counterOpen || checkOpen || whyOpen || endShown) && document.pointerLockElement) document.exitPointerLock();
-  }, [counterOpen, checkOpen, whyOpen, endShown]);
-  // While a starter card or the Book is open, its own keys act and the page's hotkeys (E, T, Q, G, P) stay quiet.
-  const starterCardOpen = useRef(false);
-  starterCardOpen.current = counterOpen || checkOpen || whyOpen || bookOpen;
 
   // The address follows the place (replace, not push, so the browser's Back leaves the page instead of re-walking your steps).
   useEffect(() => {
@@ -1465,29 +1152,11 @@ export default function Game3DPage() {
       press: (at) => openStore(at.id),
     },
     // The practice yard: E at Sal's counter opens the card while the pick is waiting (and ends the arrival plate early).
-    counter: {
-      prompt: () => (counterWaiting(starter.run) && !counterOpen ? STARTER_WORDS.counter.prompt : null),
-      press: () => {
-        if (!counterWaiting(starter.run)) return;
-        updateStarter(arrived);
-        setCounterShut(false);
-      },
-    },
+    counter: { prompt: () => yard.counterPrompt, press: yard.pressCounter },
     // The practice yard (#494): E round the tower opens the check card that is waiting, if it was put away.
-    station: {
-      prompt: () =>
-        waitingCheck && !checkOpen && pickedLine === null && checkResult === null && !stormNoteShown && (!stormWaits || stormStep === "in")
-          ? STARTER_WORDS.checks[waitingCheck].prompt
-          : inYard && whyWaiting(starter.run) && !whyOpen && checkResult === null
-            ? STARTER_WORDS.why.prompt
-            : null,
-      press: () => {
-        if (waitingCheck) setCheckShut(false);
-        else if (whyWaiting(starter.run)) setWhyShut(false);
-      },
-    },
+    station: { prompt: () => yard.stationPrompt, press: yard.pressStation },
     // The Book's lectern by the yard's gate.
-    lectern: { prompt: () => (bookOpen ? null : STARTER_WORDS.book.prompt), press: openBook },
+    lectern: { prompt: () => (yard.bookOpen ? null : STARTER_WORDS.book.prompt), press: yard.openBook },
     // The way back out, whichever place you are in.
     leave: {
       prompt: () =>
@@ -1514,7 +1183,7 @@ export default function Game3DPage() {
   const spotAct =
     atSpot.kind === "none" ? null : inPast && !openInThePast(atSpot.kind) ? shutAct : (acts[atSpot.kind] as SpotAct<AtSpot>);
   // E waits while something covers the world: a page over a room or a field, the report in a holding's land.
-  const eBlocked = boothOpen !== null || lampOpen || counterOpen || checkOpen || bookOpen || isMoving(areaState) || (area.id === "holding" ? !!report || !room : area.id !== "courtyard" && whereOpen);
+  const eBlocked = boothOpen !== null || lampOpen || yard.counterOpen || yard.checkOpen || yard.bookOpen || isMoving(areaState) || (area.id === "holding" ? !!report || !room : area.id !== "courtyard" && whereOpen);
   const pressSpot = useRef<(() => void) | null>(null);
   pressSpot.current = spotAct && !eBlocked ? () => spotAct.press(atSpot) : null;
 
@@ -1527,7 +1196,7 @@ export default function Game3DPage() {
     };
     window.addEventListener("keydown", onE);
     return () => window.removeEventListener("keydown", onE);
-  }, []);
+  }, [starterCardOpen]);
 
   useEffect(() => {
     const onPanelKey = (e: KeyboardEvent) => {
@@ -1539,7 +1208,7 @@ export default function Game3DPage() {
     };
     window.addEventListener("keydown", onPanelKey);
     return () => window.removeEventListener("keydown", onPanelKey);
-  }, [flip]);
+  }, [flip, starterCardOpen]);
 
   useEffect(() => {
     const onSoundKey = (e: KeyboardEvent) => {
@@ -1562,7 +1231,7 @@ export default function Game3DPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [starterCardOpen]);
 
   // B walks back out of the place you are in: the same call each room's own door makes.
   const goBack = leaveArea;
@@ -1617,7 +1286,7 @@ export default function Game3DPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [toggleWhere, closeWhere, goBack, layerKey, areaState, area.id, setSpotPanel]);
+  }, [starterCardOpen, toggleWhere, closeWhere, goBack, layerKey, areaState, area.id, setSpotPanel]);
 
   // The marks (#412 step 2): one pure mapping from the stored facts. A source that did not report gives no mark, never calm.
   const nowMs = useMemo(() => Date.now(), [watchlist, nightWatch, state]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1721,7 +1390,7 @@ export default function Game3DPage() {
       realmLevel,
       // The practice yard's sky is its own (sunny until the storm beat), never the real fortress's weather. The storm's clouds
       // are the courtyard's darkest ones; they clear once the storm card is answered (#495).
-      siegeLevel: inYard ? (stormShown && stormOverhead(starter.run) ? "besieged" : "calm") : (viewState?.siege?.level ?? null),
+      siegeLevel: inYard ? (yard.look.stormy ? "besieged" : "calm") : (viewState?.siege?.level ?? null),
       drillOpen,
       questMarks: inPast ? [] : questMarks,
       talking,
@@ -1736,35 +1405,9 @@ export default function Game3DPage() {
       archLit: archLit(lit),
       noticeSheets: inPast ? 0 : sheets,
       mint: mint.view,
-      practice: {
-        standing: towerStands(starter.run),
-        counterWaiting: counterWaiting(starter.run),
-        riseKey,
-        // Until the second storm has fallen in this visit, the walls are granite (the change is the first thing seen, #496).
-        wall: stormShown ? wallsOf(starter.run) : wallsOf({ ...starter.run, beat: "price" }),
-        moat: moatOf(starter.run),
-        factCards: factCardsShown(starter.run),
-        gauge: gaugeOf(starter.run),
-        scale: scaleOf(starter.run),
-        price: stormShown ? priceOf(starter.run) : priceOf({ ...starter.run, beat: "price" }),
-        pointAt: factPointedAt(starter.run),
-        shakeKey,
-        stormy: stormShown && stormOverhead(starter.run),
-        owes: stormShown ? owesShown(starter.run) : owesShown({ ...starter.run, beat: "price" }),
-        worth: stormShown && owesShown(starter.run) !== PIP.owes ? "second" : "calm",
-        sheet: sheetPinned(starter.run) && starter.run.picks.why?.length === 2
-          ? [
-              `${STARTER_WORDS.why.sheet.why} ${STARTER_WORDS.why.chips[starter.run.picks.why[0]]}`,
-              `${STARTER_WORDS.why.sheet.wrong} ${STARTER_WORDS.why.wrongChips[starter.run.picks.why[1]]}`,
-            ]
-          : null,
-        flag: flagOf(starter.run),
-        banner: bannerUp(starter) && whyResult === null,
-        cheerKey: yardCheerKey,
-        doorViewKey,
-      },
+      practice: yard.look,
     }),
-    [starter, whyResult, yardCheerKey, doorViewKey, riseKey, stormShown, shakeKey, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, questMarks, talking, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
+    [yard.look, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, questMarks, talking, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
   );
 
   if (!supported) return <Unavailable />;
@@ -1784,7 +1427,7 @@ export default function Game3DPage() {
   const backOutside = roomView || inHall || inRecords || area.id === "weather" || area.id === "mint" || area.id === "quarter" || inYard ? leaveArea : null;
   // Any panel or dialog on screen: the hint line steps aside for it.
   const anyPanelOpen =
-    panels.quests || panels.towers || whereOpen || vaultOpen || realmOpen || watchOpen || perchOpen || hourglassOpen || deskOpen || drillOpen || lampOpen || boothOpen !== null || report !== null || counterOpen || practicePlainOpen || arrivalShown || pickedLine !== null || checkOpen || bookOpen || checkResult !== null || stormNoteShown || whyOpen || whyResult !== null || cheering || endShown;
+    panels.quests || panels.towers || whereOpen || vaultOpen || realmOpen || watchOpen || perchOpen || hourglassOpen || deskOpen || drillOpen || lampOpen || boothOpen !== null || report !== null || yard.covering;
 
   return (
     // On a touch screen the 480 px floor goes: a phone held sideways is about 390 px tall, and the floor pushed the stick and
@@ -1830,7 +1473,7 @@ export default function Game3DPage() {
           open the log steps aside; it comes back as you left it when the menu shuts. */}
       {panels.quests && !inPast && !inYard && !whereOpen && <QuestLog
           // Opening the Book from Quests puts the Quests panel away, so its words do not show through the Book.
-          book={bookOffered(starter) ? { onOpen: () => { flip("quests"); openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={newcomerHidden ? undefined : standingText} wires={!newcomerHidden && standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={guideAbsorbed ? undefined : { status: guide, saved: guideSaved, onReplay: replayGuideNow }} realSteps={realStepsShown(starter, guideAbsorbed) ? realSteps(guideFacts) : undefined} round={newcomerHidden ? undefined : round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
+          book={bookOffered(starter) ? { onOpen: () => { flip("quests"); yard.openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={newcomerHidden ? undefined : standingText} wires={!newcomerHidden && standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={guideAbsorbed ? undefined : { status: guide, saved: guideSaved, onReplay: replayGuideNow }} realSteps={realStepsShown(starter, guideAbsorbed) ? realSteps(guideFacts) : undefined} round={newcomerHidden ? undefined : round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
       {vaultOpen && state && <VaultPanel state={state} onChanged={load} onClose={() => setSpotPanel("vault", false)} />}
       {realmOpen && viewState && <RealmPanel state={viewState} onClose={() => setSpotPanel("realm", false)} />}
       {inPast && past && (
@@ -1920,8 +1563,8 @@ export default function Game3DPage() {
         <button
           type="button"
           title={STARTER_WORDS.plain.title}
-          aria-pressed={practicePlainOpen}
-          onClick={() => setPracticePlainOpen((v) => !v)}
+          aria-pressed={yard.plainOpen}
+          onClick={yard.togglePlain}
           // Below md the toolbar can reach the top-left corner, so the Plain view sits under it there (#536).
           className="g3d-plain absolute left-3 top-[4.5rem] z-30 md:top-3 rounded border border-border bg-surface/90 px-3 py-1.5 text-sm text-ink hover:opacity-80"
         >
@@ -1937,106 +1580,9 @@ export default function Game3DPage() {
           {PLAIN_VIEW}
         </Link>
       )}
-      {inYard && (
-        <>
-          <StarterGoal
-            goal={STARTER_WORDS.goal[goalOf(starter.run)]}
-            onSkip={newcomerHidden ? skipNow : undefined}
-            // While a check card is open its title says the goal: the strip steps aside rather than say it twice.
-            hidden={plate !== null || checkOpen || whyOpen}
-            reopen={
-              counterShut && starter.run.beat === "pick"
-                ? { label: STARTER_WORDS.counter.reopen, onPress: () => setCounterShut(false) }
-                : waitingCheck && checkShut && pickedLine === null && checkResult === null
-                  ? { label: STARTER_WORDS.goal[goalOf(starter.run)], onPress: () => setCheckShut(false) }
-                  : whyWaiting(starter.run) && whyShut && checkResult === null
-                    ? { label: STARTER_WORDS.goal.why, onPress: () => setWhyShut(false) }
-                    : undefined
-            }
-          />
-          <StarterLive text={starterLiveText} />
-          {arrivalShown && <StarterPlate lines={STARTER_WORDS.arrival} label={STARTER_WORDS.place} />}
-          {pickedLine !== null && !counterOpen && <StarterPlate lines={[STARTER_WORDS.picked[pickedLine]]} label={STARTER_WORDS.counter.company.name} />}
-          {counterOpen && <PracticeCounterCard onPick={pickPractice} onClose={shutCounter} />}
-          {checkOpen && waitingCheck && checkLine && (
-            <StarterCheckCard title={STARTER_WORDS.checks[waitingCheck].title} line={checkLine} missed={missed !== null} choices={checkChoices} onPick={pickCheck} onClose={shutCheck} />
-          )}
-          {checkResult && (
-            <StarterResult
-              label={pageTitle(checkResult.beat)}
-              result={resultLine(checkResult.beat)}
-              said={resultSaid(checkResult.beat)}
-              page={pageLine(checkResult)}
-              isNew={checkResult.page === "new"}
-            />
-          )}
-          {/* Beat 6's plates before its card: the storm is coming; then, under reduced motion (no shake), what it did. */}
-          {stormWaits && stormStep === "coming" && <StarterNote text={STARTER_WORDS.storm.coming} />}
-          {/* Beat 6b (#496): while the price falls, what changed in the business, with its number (with or without the shake). */}
-          {stormWaits && stormStep === "falling" && starter.run.second && <StarterNote text={STARTER_WORDS.storm2.fridge} />}
-          {stormWaits && stormStep === "falling" && !starter.run.second && prefersReducedMotion() && <StarterNote text={STARTER_WORDS.storm.fell} />}
-          {/* Beat 7 (#496): the why card, one row of chips at a time (keyed by row, so focus starts at Barren's line again). */}
-          {whyOpen && (
-            <StarterCheckCard
-              key={whyRow(starter.run)}
-              title={STARTER_WORDS.why.rows[whyRow(starter.run)]}
-              line={whyHeader}
-              missed={false}
-              choices={whyChoices}
-              onPick={pickWhyChip}
-              onClose={shutWhy}
-            />
-          )}
-          {whyResult !== null && (
-            <StarterResult
-              label={STARTER_WORDS.book.pages.why.title}
-              result={STARTER_WORDS.why.result}
-              said={STARTER_WORDS.why.after}
-              page={whyPageLine(whyResult)}
-              isNew={whyResult === "new"}
-            />
-          )}
-          {/* Beat 8: Barren's line and the two ways on. Play again keeps the Book; the next storm is the second storm. */}
-          {endShown && (
-            <StarterEnd
-              line={endLine}
-              realLabel={STARTER_WORDS.end.real}
-              againLabel={STARTER_WORDS.end.again}
-              onReal={leaveArea}
-              onAgain={() => {
-                updateStarter(playAgain);
-                doorViewed.current = false;
-                setCounterShut(false);
-                setRiseKey(null);
-              }}
-            />
-          )}
-          {practicePlainOpen && (
-            <PracticePlainPanel
-              seen={{
-                company: plainSeen(starter.run).company ? STARTER_WORDS.plain.company : undefined,
-                pieces: plainSeen(starter.run).pieces ? STARTER_WORDS.plain.pieces : undefined,
-                leftOver: plainSeen(starter.run).leftOver ? STARTER_WORDS.plain.leftOver : undefined,
-                owes: plainSeen(starter.run).owes ? (owesShown(starter.run) === PIP.owes ? STARTER_WORDS.plain.owes : STARTER_WORDS.plain.owes2) : undefined,
-                walls: plainSeen(starter.run).walls ? (wallsOf(starter.run) === "brick" ? STARTER_WORDS.plain.walls2 : STARTER_WORDS.plain.walls) : undefined,
-                moat: plainSeen(starter.run).moat ? STARTER_WORDS.plain.moat : undefined,
-                worth: plainSeen(starter.run).worth ? (owesShown(starter.run) === PIP.owes ? STARTER_WORDS.plain.worth : STARTER_WORDS.plain.worth2) : undefined,
-                price: plainSeen(starter.run).price ? STARTER_WORDS.plain.price : undefined,
-                room: plainSeen(starter.run).room ? STARTER_WORDS.plain.room : undefined,
-                storm: plainSeen(starter.run).storm ? (starter.run.second ? STARTER_WORDS.plain.storm2 : STARTER_WORDS.plain.storm) : undefined,
-                why: plainSeen(starter.run).why
-                  ? starter.run.picks.why?.length === 2
-                    ? `${STARTER_WORDS.why.sheet.why} ${STARTER_WORDS.why.chips[starter.run.picks.why[0]]}. ${STARTER_WORDS.why.sheet.wrong} ${STARTER_WORDS.why.wrongChips[starter.run.picks.why[1]]}.`
-                    : STARTER_WORDS.plain.why
-                  : undefined,
-              }}
-              onClose={closePracticePlain}
-            />
-          )}
-        </>
-      )}
+      {inYard && <PracticeYardHud yard={yard} plateUp={plate !== null} onSkip={newcomerHidden ? skipNow : undefined} onReal={leaveArea} />}
       {/* The Book of Wisdom: from the lectern in the yard, or the first Quests card outside (#494). */}
-      {bookOpen && <BookOfWisdom pages={starter.pages} blocked={starterUnkept} onClose={closeBook} />}
+      {yard.bookOpen && <BookOfWisdom pages={starter.pages} blocked={yard.unkept} onClose={yard.closeBook} />}
       {backOutside && (
         <button
           type="button"
