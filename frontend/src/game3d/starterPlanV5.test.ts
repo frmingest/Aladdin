@@ -182,7 +182,8 @@ describe("starter plan v5 (#549): the bell and Check your why", () => {
       }
       s = throughChecks(s);
       expect(bellRings(s.run), `${wrong} in ${stormOf(s.run)}`).toBe(rings);
-      expect(flagOf(s.run)).toBe(rings ? "review" : "intact");
+      // The flag does not turn before the pick: the bell is the reveal, not a clue.
+      expect(flagOf(s.run)).toBe("intact");
       expect(goalOf(s.run)).toBe("look");
     }
   });

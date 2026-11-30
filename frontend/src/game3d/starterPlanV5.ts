@@ -13,11 +13,11 @@
  *   from Pip's numbers before and after (`stormChange`), never typed in.
  * - **"Play again" keeps your why.** The why you pinned is carried into the next run (`run.carried`) and hangs on the tower
  *   door as soon as the tower stands.
- * - **The bell.** After a replay's storm, a bell by the tower rings if the storm is the very thing your "I'm wrong if" named
- *   (owing more for "It starts owing a lot", fewer customers for "Customers stop coming"). The flag turns to review, the same
- *   look as a real tower whose why is due a look.
- * - **Check your why.** One card, two choices: "Look again" or "It still stands". Look again when the bell rang; it still
- *   stands when it did not. Right on the first try earns the Book page "Check your why", once. Look again takes the sheet down
+ * - **Check your why.** After a replay's storm, one card reads your own "I'm wrong if" back and asks if it happened. Two
+ *   choices: "Look again" or "It still stands". Look again when the storm is the very thing your "wrong if" named (owing
+ *   more for "It starts owing a lot", fewer customers for "Customers stop coming"); it still stands otherwise.
+ * - **The bell.** It is the reveal, after the pick: it rings by the tower when the "wrong if" came true, and the flag turns
+ *   to review, the same look as a real tower whose why is due a look. It never rings before the pick, so it is no clue. Right on the first try earns the Book page "Check your why", once. Look again takes the sheet down
  *   and you pin a fresh why (two chips); it still stands keeps the sheet and ends the run.
  *
  * The saved shape is V4's under the same key (`aladdin.game3d.starter.v1`), with `run.second` read as the fridge storm and
@@ -460,11 +460,12 @@ export function sheetPinned(run: StarterRun): boolean {
 }
 
 /**
- * The tower's flag. Up and whole while a why hangs on the door. When the bell has rung it turns to review (the same look as
- * a real tower whose why is due a look) until a fresh why is pinned.
+ * The tower's flag. Up and whole while a why hangs on the door. Once "Check your why" is answered and the bell has rung, it
+ * turns to review (the same look as a real tower whose why is due a look) until a fresh why is pinned. Not before the pick:
+ * the bell is the answer's reveal, never a clue (game-designer review).
  */
 export function flagOf(run: StarterRun): "none" | "intact" | "review" {
-  if (bellRings(run) && run.picks.why?.length !== 2) return "review";
+  if (bellRings(run) && lookDone(run) && run.picks.why?.length !== 2) return "review";
   return sheetPinned(run) ? "intact" : "none";
 }
 

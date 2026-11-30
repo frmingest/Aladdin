@@ -342,13 +342,14 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await page.keyboard.press("2"); // It owes more now
     await expect(storm2).toHaveCount(0);
     await expectResult(page, "Storms", "It owes more now. The walls cracked.", "Already in your book.");
-    // #549: owing more is what run 1's "wrong if" named, so the bell rings, then "Check your why" opens with that line.
-    await expectNote(page, "Ding! What proves you wrong just happened.");
+    // #549: "Check your why" reads run 1's "wrong if" back. Owing more is what it named, so Look again is right, and only
+    // then does the bell ring (it is the reveal, never a clue), before the result plate.
     const look = page.getByRole("dialog", { name: "Check your why" });
     await expect(look).toBeVisible({ timeout: 30_000 });
     await expect(look.getByText("Wrong if: It starts owing a lot. Did that happen?")).toBeFocused();
     await page.keyboard.press("1"); // Look again
     await expect(look).toHaveCount(0);
+    await expectNote(page, "Ding! What proves you wrong just happened.");
     await expectResult(page, "Check your why", "Sheet down. Write a fresh why.", "New page: Check your why", "Write it, wait, look again.");
     await pinWhyByKeyboard(page, ["3", "2"], "Already in your book.");
     await expect(end).toBeVisible({ timeout: 30_000 });
@@ -567,10 +568,13 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
     await expect(storm).toBeVisible({ timeout: 30_000 });
     await expect(storm.getByText("Look at the cards, then the price.")).toBeFocused();
+    // In the rain the first choice reads "It made less this year": rain did not change the lemonade.
+    await expect(storm.getByRole("button", { name: /It made less this year/ })).toBeVisible();
+    await expect(storm).not.toContainText("The lemonade got worse");
     await page.keyboard.press("3"); // Only the price: wrong in the rain
     await expect(storm).toContainText("Made 4, not 10. Look again.");
     await settle(page);
-    await page.keyboard.press("1"); // The lemonade got worse
+    await page.keyboard.press("1"); // It made less this year
     await expectResult(page, "Storms", "Rain kept customers away. The walls cracked.", "Already in your book.", "Fewer customers is news.");
     // "Someone copies the recipe" is not what rain does: no bell, straight to the card.
     const look = page.getByRole("dialog", { name: "Check your why" });

@@ -82,7 +82,9 @@ export default function PracticeYardHud({
     }
     if (waitingCheck === "storm") {
       const left = choicesLeft(run, "storm");
-      return STORM_CHOICES.map((id) => ({ id, label: STARTER_WORDS.checks.storm.choices[id], tried: !left.includes(id) }));
+      // In the rain, "worse" reads "It made less this year": rain did not change the lemonade (#549 review).
+      const label = (id: (typeof STORM_CHOICES)[number]) => (id === "worse" && stormOf(run) === "rainy" ? STARTER_WORDS.rainy.worse : STARTER_WORDS.checks.storm.choices[id]);
+      return STORM_CHOICES.map((id) => ({ id, label: label(id), tried: !left.includes(id) }));
     }
     return [];
   }, [waitingCheck, run]);
@@ -98,7 +100,10 @@ export default function PracticeYardHud({
 
   // #549 "Check your why": Barren reads your own "wrong if" back; after a miss, Marlie's hint.
   const lookMissed = lookMiss(run);
-  const lookLine: Line | null = run.carried ? (lookMissed ? STARTER_WORDS.look.hints[lookMissed] : STARTER_WORDS.look.line(run.carried[1])) : null;
+  // After a miss Marlie points at the facts: what your "wrong if" said and what the storm did (never at the bell, still silent).
+  const lookHint = (miss: "again" | "stands"): Line =>
+    miss === "again" ? STARTER_WORDS.look.hints.again : STARTER_WORDS.look.hints.stands[storm === "rainy" ? "rainy" : "fridge"];
+  const lookLine: Line | null = run.carried ? (lookMissed ? lookHint(lookMissed) : STARTER_WORDS.look.line(run.carried[1])) : null;
   const lookChoices = useMemo(() => {
     const left = lookLeft(run);
     return LOOK_CHOICES.map((id) => ({ id, label: STARTER_WORDS.look.choices[id], tried: !left.includes(id) }));

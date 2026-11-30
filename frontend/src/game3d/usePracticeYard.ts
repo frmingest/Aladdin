@@ -194,33 +194,42 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
 
   // Beat 7 (#496): the why card opens by itself once the storm's result has gone. One row of chips at a time; the second chip
   // pins the sheet. Escape puts it away; E at the tower, or the goal strip turned button, brings it back.
-  // #549, in a replay: the bell by the tower rings first if the storm was the "wrong if" (its plate, then the card), and the
-  // "Check your why" card opens once the storm's result has gone. Escape puts it away; E at the tower brings it back.
+  // #549, in a replay: the "Check your why" card opens once the storm's result has gone. Escape puts it away; E at the tower
+  // brings it back. The bell is the answer's reveal, never a clue (game-designer review): once the card is answered, if the
+  // storm was what your "wrong if" named, the bell swings and its plate shows; then the card's result plate.
   const lookNow = inYard && lookWaiting(starter.run);
-  const rings = lookNow && bellRings(starter.run);
-  const [bellStep, setBellStep] = useState<"ringing" | "rung" | null>(null);
+  const [bellStep, setBellStep] = useState<"ringing" | null>(null);
   const [ringKey, setRingKey] = useState<number | null>(null);
-  useEffect(() => {
-    if (!rings || bellStep !== null || checkResult !== null || !yardDrawn) return;
-    setBellStep("ringing");
-    setRingKey(Date.now());
-  }, [rings, bellStep, checkResult, yardDrawn]);
+  const [lookShut, setLookShut] = useState(false);
+  const [lookResult, setLookResult] = useState<LookResult | null>(null);
+  const afterRing = useRef<LookResult | null>(null);
   useEffect(() => {
     if (bellStep !== "ringing") return;
-    const t = setTimeout(() => setBellStep("rung"), BELL_MS);
+    const t = setTimeout(() => {
+      setBellStep(null);
+      // The key goes once the ring is over, so the bell never swings again if it is drawn anew (feel review).
+      setRingKey(null);
+      if (afterRing.current) setLookResult(afterRing.current);
+      afterRing.current = null;
+    }, BELL_MS);
     return () => clearTimeout(t);
   }, [bellStep]);
   const bellNoteShown = bellStep === "ringing";
-  const [lookShut, setLookShut] = useState(false);
-  const [lookResult, setLookResult] = useState<LookResult | null>(null);
-  const lookOpen = lookNow && !lookShut && checkResult === null && (!rings || bellStep === "rung") && yardDrawn && !bookOpen && !plainOpen;
+  const lookOpen = lookNow && !lookShut && checkResult === null && yardDrawn && !bookOpen && !plainOpen;
   const pickLook = useCallback(
     (choice: string) => {
       const { outcome } = answerLook(starter, choice);
       if (outcome.kind === "ignored") return;
       updateStarter((s) => answerLook(s, choice).saved);
       if (outcome.kind === "done") {
-        setLookResult({ choice: outcome.choice, page: outcome.page });
+        const result = { choice: outcome.choice, page: outcome.page };
+        if (bellRings(starter.run)) {
+          afterRing.current = result;
+          setBellStep("ringing");
+          setRingKey(Date.now());
+        } else {
+          setLookResult(result);
+        }
         focusWorld();
       }
     },
@@ -238,7 +247,7 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
 
   const [whyShut, setWhyShut] = useState(false);
   const [whyResult, setWhyResult] = useState<"new" | "held" | null>(null);
-  const whyOpen = inYard && whyWaiting(starter.run) && !whyShut && checkResult === null && lookResult === null && yardDrawn && !bookOpen && !plainOpen;
+  const whyOpen = inYard && whyWaiting(starter.run) && !whyShut && checkResult === null && !bellNoteShown && lookResult === null && yardDrawn && !bookOpen && !plainOpen;
   // Beat 8: with all five pages, once ever, the banner unrolls and the cheer plays after the why's result plate; then Barren.
   const cheerDue = useRef(false);
   const [cheerKey, setCheerKey] = useState<number | null>(null);
@@ -276,7 +285,7 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
   // Once per visit, when the why card (or the end, after a reload) first shows, the hero is put where the door is in view.
   const [doorViewKey, setDoorViewKey] = useState<number | null>(null);
   const doorViewed = useRef(false);
-  const endShown = inYard && atEnd(starter.run) && whyResult === null && lookResult === null && !cheering && !bookOpen && !plainOpen;
+  const endShown = inYard && atEnd(starter.run) && whyResult === null && !bellNoteShown && lookResult === null && !cheering && !bookOpen && !plainOpen;
   useEffect(() => {
     if (!(whyOpen || endShown || lookOpen || bellNoteShown) || doorViewed.current) return;
     doorViewed.current = true;
@@ -290,6 +299,7 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
     setRiseKey(null);
     setBellStep(null);
     setRingKey(null);
+    afterRing.current = null;
     setLookShut(false);
   }, [updateStarter]);
   useEffect(() => {
@@ -306,6 +316,7 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
       setWhyResult(null);
       setBellStep(null);
       setRingKey(null);
+      afterRing.current = null;
       setLookShut(false);
       setLookResult(null);
       setCheering(false);
@@ -332,9 +343,9 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
   const stationPrompt =
     waitingCheck && !checkOpen && pickedLine === null && checkResult === null && !stormNoteShown && (!stormWaits || stormStep === "in")
       ? STARTER_WORDS.checks[waitingCheck].prompt
-      : lookNow && !lookOpen && checkResult === null && !bellNoteShown
+      : lookNow && !lookOpen && checkResult === null
         ? STARTER_WORDS.look.prompt
-        : inYard && whyWaiting(starter.run) && !whyOpen && checkResult === null && lookResult === null
+        : inYard && whyWaiting(starter.run) && !whyOpen && checkResult === null && !bellNoteShown && lookResult === null
           ? STARTER_WORDS.why.prompt
           : null;
   const pressStation = useCallback(() => {
@@ -348,9 +359,9 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
       ? { label: STARTER_WORDS.counter.reopen, onPress: () => setCounterShut(false) }
       : waitingCheck && checkShut && pickedLine === null && checkResult === null
         ? { label: STARTER_WORDS.goal[goalOf(starter.run)], onPress: () => setCheckShut(false) }
-        : lookNow && lookShut && checkResult === null && !bellNoteShown
+        : lookNow && lookShut && checkResult === null
           ? { label: STARTER_WORDS.goal.look, onPress: () => setLookShut(false) }
-          : whyWaiting(starter.run) && whyShut && checkResult === null && lookResult === null
+          : whyWaiting(starter.run) && whyShut && checkResult === null && !bellNoteShown && lookResult === null
             ? { label: STARTER_WORDS.goal.why, onPress: () => setWhyShut(false) }
             : undefined;
 
@@ -374,8 +385,8 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
       earned: stormShown ? earnedShown(starter.run) : earnedShown({ ...starter.run, beat: "price" }),
       worth: stormShown ? worthOf(starter.run) : "calm",
       sheet: sheetLines(sheetOf(starter.run)),
-      // The flag turns to review with the bell's ring, not before it (the storm's result plate is still up until then).
-      flag: lookNow && rings && bellStep === null ? "intact" : flagOf(starter.run),
+      // The flag turns to review with the bell's ring, after "Check your why" is answered (the rules say when).
+      flag: flagOf(starter.run),
       // #549: the bell stands by the tower in a replay (a why was carried in), and swings once when it rings.
       bell: towerStands(starter.run) && !!starter.run.carried,
       ringKey,
@@ -383,7 +394,7 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
       cheerKey,
       doorViewKey,
     }),
-    [starter, whyResult, cheerKey, doorViewKey, riseKey, stormShown, shakeKey, lookNow, rings, bellStep, ringKey],
+    [starter, whyResult, cheerKey, doorViewKey, riseKey, stormShown, shakeKey, ringKey],
   );
 
   // Anything of the yard's on screen over the world: the hint line steps aside for it.

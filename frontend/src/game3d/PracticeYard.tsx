@@ -305,7 +305,8 @@ const RING_SWING = 0.55;
 
 /**
  * #549: the "Check your why" bell by the practice tower. The courtyard's own review bell (post, arm and bronze bell from
- * `markRig`), one of it, with a sign. It hangs plumb; when the storm is what your "wrong if" named it swings once, for about
+ * `markRig`), one of it, with no sign (its words are the card's and the plate's: one idea once). It hangs plumb; after "Check
+ * your why", when the storm was what your "wrong if" named, it swings once, for about
  * two seconds, and stops. No collider, so it never blocks the door spot. Under reduced motion it does not move: the page's
  * plate says it rang.
  */
@@ -331,21 +332,22 @@ function WhyBell({ ringKey }: { ringKey: number | null }) {
       return;
     }
     left.current = Math.max(0, left.current - Math.min(dt, 0.05));
-    const k = left.current / RING_SECONDS;
+    // Smoothstep, so the swing settles instead of stopping with a tick (feel review).
+    const k0 = left.current / RING_SECONDS;
+    const k = k0 * k0 * (3 - 2 * k0);
     swing.current.rotation.z = Math.sin((RING_SECONDS - left.current) * 9) * RING_SWING * k;
   });
   return (
-    <group position={[BELL_AT.x, 0, BELL_AT.z]} rotation={[0, BELL_AT.yaw, 0]}>
-      <mesh geometry={post} castShadow>
+    // 1.3 times the courtyard's bell, so it reads from the door spot; no shadow (a tiny caster costs a shadow-pass draw).
+    <group position={[BELL_AT.x, 0, BELL_AT.z]} rotation={[0, BELL_AT.yaw, 0]} scale={1.3}>
+      <mesh geometry={post}>
         <meshStandardMaterial color={PAL.timberDark} flatShading />
       </mesh>
       <group ref={swing} position={[...BELL_PIVOT]}>
-        <mesh geometry={bell} castShadow>
+        <mesh geometry={bell}>
           <meshStandardMaterial color={BRONZE_COLOUR} flatShading />
         </mesh>
       </group>
-      {/* Low on the post, under the bell, so it never covers the sheet on the door from the door spot. */}
-      <WorldSign spec={{ kind: "plank", lines: [STARTER_WORDS.bell.sign] }} position={[0, 0.75, 0.12]} width={1.5} />
     </group>
   );
 }

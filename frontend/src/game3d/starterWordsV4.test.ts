@@ -16,7 +16,7 @@ describe("starter words v4 (#549): game voice over every string, the new ones in
     const all = allStarterStrings();
     for (const s of [STARTER_WORDS.rainy.plate, STARTER_WORDS.bell.rang, STARTER_WORDS.look.choices.again, STARTER_WORDS.book.pages.check.fact!]) expect(all).toContain(s);
     expect(plainStrings()).toContain(STARTER_WORDS.plain.storm3);
-    expect(screensOfBeats().map((s) => s.beat)).toEqual(expect.arrayContaining(["rainy-plate", "bell-rang", "look-card-owing", "look-miss-stands", "look-result-again-1"]));
+    expect(screensOfBeats().map((s) => s.beat)).toEqual(expect.arrayContaining(["rainy-plate", "rainy-card", "bell-rang", "look-card-owing", "look-miss-1", "look-result-again-1"]));
   });
 
   it("every sentence is under 12 words (cards, plates, labels, Book and Plain view)", () => {

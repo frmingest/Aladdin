@@ -169,9 +169,10 @@ export function doorFace(out: number): { x: number; z: number; yaw: number } {
  */
 export const BELL_AT = (() => {
   const face = doorFace(3.6);
-  // One step sideways of the door line (to the right as you face the tower), so it never covers the sheet.
+  // Two steps sideways of the door line (to the left as you face the tower), so it never covers the sheet, and clear of the
+  // walls-and-moat plate on the other side (feel review).
   const side = { x: Math.cos(face.yaw), z: -Math.sin(face.yaw) };
-  return { x: face.x + side.x * 2.2, z: face.z + side.z * 2.2, yaw: face.yaw } as const;
+  return { x: face.x - side.x * 2.0, z: face.z - side.z * 2.0, yaw: face.yaw } as const;
 })();
 
 /** What the page tells the yard: whether the tower stands, and a new number when it has just been raised (so it rises once). */

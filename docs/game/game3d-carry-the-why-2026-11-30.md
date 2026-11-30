@@ -1,13 +1,13 @@
 # 3D starter: carry the why (2026-11-30)
 
 Issue #549, "Close the loop" step 2. Plan: `docs/game/game3d-next-phase-contest-2026-11-28.md` (sprint 2).
-Status: **written, PR open.** Not deployed.
+Status: **written, not yet deployed.** The PR that adds it is linked from the issue.
 
 ## In plain words
 
-"Play again" now teaches coming back. Your why stays on the tower door. Each replay brings a new storm. If the storm is
-the thing you said would prove you wrong, a bell rings and the flag turns to review. You then choose "Look again" or "It
-still stands". Choosing right the first time earns a sixth Book page, "Check your why".
+"Play again" now teaches coming back. Your why stays on the tower door. Each replay brings a new storm. Then a card reads
+your own "I'm wrong if" back and asks: did that happen? You choose "Look again" or "It still stands". If it did happen, a
+bell rings and the flag turns to review. Choosing right the first time earns a sixth Book page, "Check your why".
 
 **Visual verb + scene:** *ring the bell*, practice tower door.
 
@@ -17,24 +17,27 @@ still stands". Choosing right the first time earns a sixth Book page, "Check you
 |---|---|---|---|---|
 | 1 | Price only | Every price fell 30% | Only the price | never (no why yet) |
 | 2 | The fridge | Borrowed 10, owes 15, walls brick | It owes more now | "It starts owing a lot" |
-| 3 | Rainy summer | Made 4, not 10, walls brick | The lemonade got worse | "Customers stop coming" |
+| 3 | Rainy summer | Made 4, not 10, walls brick | It made less this year (the "worse" slot, relabelled in the rain) | "Customers stop coming" |
 | 4 | Price only again, then round | Every price fell 30% | Only the price | never |
 
 "Someone copies the recipe" is never what a practice storm does, so its bell never rings.
 
 After a replay's storm:
 
-1. The bell rings (one swing of about 2 s; under reduced motion it does not move and a plate says it rang). The flag
-   turns to review. If the bell stays quiet, nothing happens here.
-2. The "Check your why" card opens. Barren reads your own "wrong if" back: "Wrong if: It starts owing a lot. Did that
-   happen?" Two choices: **Look again** and **It still stands**.
-3. Right on the first try earns the "Check your why" page. A miss shows Marlie's hint ("The bell rang. It did happen." or
-   "No bell. It did not happen.") and leaves only the other choice; the page then stays locked for a later run.
+1. The "Check your why" card opens by itself. Barren reads your own "wrong if" back: "Wrong if: It starts owing a lot.
+   Did that happen?" Two choices: **Look again** and **It still stands**. The bell is silent so far: it is the reveal,
+   never a clue (game-designer review).
+2. Right on the first try earns the "Check your why" page. A miss shows Marlie's hint, which points at the facts ("You
+   wrote owing. It owes 15 now.", "You wrote customers. Rain kept them away." or "Read your wrong if, then the cards.")
+   and leaves only the other choice; the page then stays locked for a later run.
+3. If the storm was what your "wrong if" named, the bell now rings (one swing of about 2 s; under reduced motion it does
+   not move) with the plate "Ding! What proves you wrong just happened.", and the flag turns to review. Then the result.
 4. "Look again" takes the sheet down; you pin a fresh why (two chips) and the flag goes back up whole. "It still stands"
    keeps the sheet and ends the run.
 
-Taps per storm beat: 1 for the storm card and 1 for "Check your why" when right first time; 2 more to pin a fresh why
-after "Look again". No step only unlocks the next one: each card opens by itself.
+Taps per storm beat, counted by the headless browser test (`practice.spec.ts`, keyboard and seeded runs): 1 for the storm
+card and 1 for "Check your why" when right first time; 2 more to pin a fresh why after "Look again". No step only unlocks
+the next one: each card opens by itself.
 
 ## The numbers (deterministic, in code)
 
@@ -67,6 +70,11 @@ step 3 will be `starterWordsV5`.
 
 ## Not done here
 
-- "Look again" read aloud by a person (the issue's risk). The banned-word test checks it never says sell, leave or hold,
-  and that no new string says leave, exit or drop. Faiz: read the two choices aloud once.
+- "Look again" read aloud by a person (the issue's risk). The banned-word test checks it never says sell or hold; a
+  second test checks no new string says leave, exit or drop. Faiz: read the two choices aloud once.
+- Open from the game-designer review: re-pinning the very "wrong if" that just came true gets no reaction, and a player
+  who always picks "Someone copies the recipe" never hears the bell (no practice storm copies the recipe). Both are
+  small; left for after the playtest (#492).
+- Open from the UX review: on a phone the check card covers the sheet on the door (the card shows the "wrong if" itself).
+  The card is shared by every check; a smaller card on touch is its own change.
 - A real-GPU look and a phone check (headless only so far).

@@ -38,6 +38,11 @@ export const STARTER_WORDS = {
 
   /** The third storm, the rainy summer. The card is beat 6's own: same title, same three choices. */
   rainy: {
+    /**
+     * The card's "worse" choice, in the rain only: rain did not make the lemonade worse, it made Pip's make less (game-designer
+     * review). Same slot and id; the other two choices are beat 6's own.
+     */
+    worse: "It made less this year",
     /** The plate while the price falls: what changed in the business, with its number. */
     plate: `Rain all summer. Pip's made ${RAINY.earnings} coins, not ${EARNED}.`,
     result: "Rain kept customers away. The walls cracked.",
@@ -48,11 +53,9 @@ export const STARTER_WORDS = {
     },
   },
 
-  /** The bell by the practice tower. It rings when the storm is what your "wrong if" named. */
+  /** The bell by the practice tower: after "Check your why", it rings when the storm was what your "wrong if" named. */
   bell: {
     rang: "Ding! What proves you wrong just happened.",
-    /** The bell's sign, always on show once it stands. */
-    sign: "Check your why",
   },
 
   /** "Check your why": after a replay's storm, before the end. Two choices; Barren reads your "wrong if" back to you. */
@@ -61,11 +64,15 @@ export const STARTER_WORDS = {
     /** Barren's line on the card: your own "wrong if", then the question. */
     line: (wrong: WrongChip): Line => ({ who: "barren", text: `Wrong if: ${V3.why.wrongChips[wrong]}. Did that happen?` }),
     choices: { again: "Look again", stands: "It still stands" },
+    /** After a miss, Marlie points at the facts, never at the bell (it has not rung yet). */
     hints: {
-      /** Picked "It still stands" when the bell rang. */
-      stands: { who: "marlie", text: "The bell rang. It did happen." } as Line,
-      /** Picked "Look again" when the bell was quiet. */
-      again: { who: "marlie", text: "No bell. It did not happen." } as Line,
+      /** Picked "It still stands" when the "wrong if" did happen: what happened, by storm. */
+      stands: {
+        fridge: { who: "marlie", text: "You wrote owing. It owes 15 now." } as Line,
+        rainy: { who: "marlie", text: "You wrote customers. Rain kept them away." } as Line,
+      },
+      /** Picked "Look again" when it did not happen. */
+      again: { who: "marlie", text: "Read your wrong if, then the cards." } as Line,
     },
     result: { again: "Sheet down. Write a fresh why.", stands: "Your why still stands." },
     after: {
@@ -118,6 +125,7 @@ function addedStrings(): string[] {
   return [
     w.goal.look,
     ...w.factsRainy.flat(),
+    w.rainy.worse,
     w.rainy.plate,
     w.rainy.result,
     ...lines([w.rainy.after, ...Object.values(w.rainy.hints)]),
@@ -125,7 +133,7 @@ function addedStrings(): string[] {
     w.look.title,
     ...lines(WRONGS.map(w.look.line)),
     ...Object.values(w.look.choices),
-    ...lines(Object.values(w.look.hints)),
+    ...lines([...Object.values(w.look.hints.stands), w.look.hints.again]),
     ...Object.values(w.look.result),
     ...lines(Object.values(w.look.after)),
     w.look.prompt,
@@ -151,23 +159,24 @@ export function screensOfBeats(): { beat: string; strings: string[] }[] {
   const choices = Object.entries(storm.choices) as [string, string][];
   const rainy = [
     { beat: "rainy-plate", strings: [w.goal.storm, w.tag, w.rainy.plate] },
+    { beat: "rainy-card", strings: [w.tag, ...said([storm.taught]), storm.title, ...choices.map(([k, t]) => (k === "worse" ? w.rainy.worse : t))] },
     ...(Object.entries(w.rainy.hints) as [string, Line][]).map(([id, hint]) => ({
       beat: `rainy-miss-${id}`,
-      strings: [w.tag, ...said([hint]), storm.title, ...choices.filter(([k]) => k !== id).map(([, t]) => t), storm.lookHere],
+      strings: [w.tag, ...said([hint]), storm.title, ...choices.filter(([k]) => k !== id).map(([k, t]) => (k === "worse" ? w.rainy.worse : t)), storm.lookHere],
     })),
     ...[w.book.newPage(w.book.pages.storms.title), w.book.held, w.book.earnLater].map((line, i) => ({
       beat: `rainy-result-${i + 1}`,
       strings: [w.goal.look, w.tag, w.rainy.result, ...said([w.rainy.after]), line],
     })),
   ];
-  // The bell's plate, with the bell's sign in view; the goal strip says what is next.
-  const bell = [{ beat: "bell-rang", strings: [w.goal.look, w.tag, w.bell.sign, w.bell.rang] }];
+  // The bell's plate, after the pick (the result plate follows it); the goal strip says what is next.
+  const bell = [{ beat: "bell-rang", strings: [w.goal.why, w.tag, w.bell.rang] }];
   // The card: Barren's line (your own "wrong if"), its title and two choices. The goal strip steps aside, as on every card.
   const look = [
     ...WRONGS.map((wrong) => ({ beat: `look-card-${wrong}`, strings: [w.tag, ...said([w.look.line(wrong)]), w.look.title, ...Object.values(w.look.choices)] })),
-    ...(["again", "stands"] as const).map((id) => ({
-      beat: `look-miss-${id}`,
-      strings: [w.tag, ...said([w.look.hints[id]]), w.look.title, w.look.choices[id === "again" ? "stands" : "again"]],
+    ...[...Object.values(w.look.hints.stands), w.look.hints.again].map((hint, i) => ({
+      beat: `look-miss-${i + 1}`,
+      strings: [w.tag, ...said([hint]), w.look.title, w.look.choices.again],
     })),
     ...(["again", "stands"] as const).flatMap((id) =>
       [w.book.newPage(w.book.pages.check.title), w.book.held, w.book.earnLater].map((line, i) => ({
