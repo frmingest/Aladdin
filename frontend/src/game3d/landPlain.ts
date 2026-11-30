@@ -44,6 +44,9 @@ export function landPlainRows(t: PlainTower): PlainRow[] {
   const inputs = Object.entries(t.wall_inputs ?? {}).map(([k, v]) => formatWallInput(k, v));
   const edges = (t.wall_margins ?? []).map((m) => m.text).filter(Boolean);
   const shock = pctOfFraction(t.siege_shock_pct);
+  // Already a percent (18.3 = 18.3%), stored unrounded: one decimal for show (numbers review).
+  const mosN = t.margin_of_safety_pct === null ? NaN : Number(t.margin_of_safety_pct);
+  const mos = Number.isFinite(mosN) ? mosN.toFixed(1) : null;
   return [
     { key: "walls", label: W.rows.walls, values: [W.wall[t.wall] ?? t.wall, t.wall_reason] },
     { key: "wallNumbers", label: W.rows.wallNumbers, values: inputs.length > 0 ? inputs : [W.none] },
@@ -53,7 +56,7 @@ export function landPlainRows(t: PlainTower): PlainRow[] {
     {
       key: "price",
       label: W.rows.price,
-      values: [LAND_WORDS[t.land], ...(t.margin_of_safety_pct !== null ? [W.mos(t.margin_of_safety_pct)] : []), t.land_reason],
+      values: [LAND_WORDS[t.land], ...(mos !== null ? [W.mos(mos)] : []), t.land_reason],
     },
     { key: "why", label: W.rows.why, values: [WHY_WORDS[t.thesis]] },
     { key: "storm", label: W.rows.storm, values: [STORM_WORDS[t.siege_exposure], ...(shock !== null ? [W.shock(shock)] : [])] },

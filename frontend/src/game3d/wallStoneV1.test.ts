@@ -9,6 +9,7 @@ import {
   WALL_STONE_RANGE,
   cardWaits,
   choicesLeft,
+  earnsPage,
   factLines,
   loadRealRead,
   saveRealRead,
@@ -79,12 +80,12 @@ describe("wall stone", () => {
     expect(v).toMatchObject({ look: "known", tier: "brick", title: "Brick walls", moss: 0, age: "Looked at 10 days ago" });
     expect(v.lines).toEqual(["Owes 1.4 years of its yearly money"]);
     expect(factLines(BANK)).toEqual(["Own money: 8.0% of everything it has"]);
-    expect(factLines(tower({ wall: "basalt", wall_inputs: { net_debt: "-50" } }))).toEqual(["More cash than debt"]);
+    expect(factLines(tower({ wall: "basalt", wall_inputs: { net_debt: "-50" } }))).toEqual(["Cash covers all its debt"]);
     expect(factLines(tower({ wall: "rotted", wall_inputs: { net_debt: "50", ebitda: "-3" } }))).toEqual(["Owes money, made no money last year"]);
   });
 
   it("says when weak interest cover pulled the walls one tier down", () => {
-    expect(factLines(PULLED)).toEqual(["Owes 1.4 years of its yearly money", "Its money covers interest 2.1 times. Too few: one tier weaker"]);
+    expect(factLines(PULLED)).toEqual(["Owes 1.4 years of its yearly money", "Covers its interest only 2.10 times"]);
   });
 
   it("keeps unknown in mist and never draws a weak stone for it", () => {
@@ -112,20 +113,48 @@ describe("Which walls? card", () => {
       right: "brick",
       fact: "Owes 1.4 years of its yearly money",
       rows: [
-        { tier: "granite", line: "Granite: up to 1.0 years" },
-        { tier: "brick", line: "Brick: 1.0 to 2.5 years" },
-        { tier: "timber", line: "Timber: over 2.5 years" },
+        { tier: "granite", line: "Granite: 1.0 years or less" },
+        { tier: "brick", line: "Brick: over 1.0, up to 2.5 years" },
+        { tier: "timber", line: "Timber or weaker: over 2.5 years" },
       ],
     });
-    expect(wallsCardFor(GRANITE)?.rows.map((r) => r.line)).toEqual(["Basalt: more cash than debt", "Granite: up to 1.0 years", "Brick: over 1.0 years"]);
-    expect(wallsCardFor(ROTTED)?.rows.map((r) => r.line)).toEqual(["Timber: up to 4.0 years", "Rotted: over 4.0 years"]);
-    expect(wallsCardFor(BANK)?.rows.map((r) => r.line)).toEqual(["Granite: 10.0% or more", "Brick: 7.0% to 10.0%", "Timber: under 7.0%"]);
+    expect(wallsCardFor(GRANITE)?.rows.map((r) => r.line)).toEqual(["Basalt: cash covers all its debt", "Granite: 1.0 years or less", "Brick or weaker: over 1.0 years"]);
+    expect(wallsCardFor(ROTTED)?.rows.map((r) => r.line)).toEqual(["Timber or stronger: 4.0 years or less", "Rotted: over 4.0 years"]);
+    const TIMBER = tower({
+      wall: "timber",
+      wall_inputs: { net_debt_to_ebitda: "3.1" },
+      wall_margins: [m("net_debt_to_ebitda", "weaker", "4.0", "rotted", "3.1"), m("net_debt_to_ebitda", "stronger", "2.5", "brick", "3.1")],
+    });
+    expect(wallsCardFor(TIMBER)?.rows.map((r) => r.line)).toEqual(["Brick or stronger: 2.5 years or less", "Timber: over 2.5, up to 4.0 years", "Rotted: over 4.0 years"]);
+  });
+
+  it("does not ask where the shown number rounds onto an edge, so a right read is never marked wrong", () => {
+    // 1.04 is stored as brick but shows "1.0"; 2.46 is brick but shows "2.5"; 1.0 exactly sits on the edge.
+    for (const v of ["1.04", "2.46", "1.0"]) {
+      const t = tower({ ...BRICK, wall_inputs: { net_debt_to_ebitda: v }, wall_margins: BRICK.wall_margins!.map((x) => ({ ...x, value: v })) });
+      expect(wallsCardFor(t), v).toBeNull();
+    }
+    expect(wallsCardFor(tower({ ...BRICK, wall_inputs: { net_debt_to_ebitda: "1.06" } }))).not.toBeNull();
+  });
+
+  it("never asks about a bank: the yard taught owing against money made, not equity to assets", () => {
+    expect(wallsCardFor(BANK)).toBeNull();
+  });
+
+  it("earns the page only while there was still a real choice", () => {
+    const three = wallsCardFor(BRICK)!;
+    expect(earnsPage(three, [])).toBe(true);
+    expect(earnsPage(three, ["granite"])).toBe(true);
+    expect(earnsPage(three, ["granite", "timber"])).toBe(false);
+    const two = wallsCardFor(ROTTED)!;
+    expect(earnsPage(two, [])).toBe(true);
+    expect(earnsPage(two, ["timber"])).toBe(false);
   });
 
   it("every ruler row's number puts the stored ratio in the stored tier's row only", () => {
     // The ruler must agree with the backend: 1.4 sits in "1.0 to 2.5", not in "up to 1.0" or "over 2.5".
     const card = wallsCardFor(BRICK)!;
-    expect(card.rows.find((r) => r.tier === card.right)?.line).toContain("1.0 to 2.5");
+    expect(card.rows.find((r) => r.tier === card.right)?.line).toContain("over 1.0, up to 2.5");
   });
 
   it("does not ask where the stored numbers alone cannot decide", () => {
@@ -149,6 +178,7 @@ describe("Which walls? card", () => {
     expect(cardWaits(BRICK, { learnedWalls: true, read: true, sample: false })).toBe(false);
     expect(cardWaits(BRICK, { learnedWalls: true, read: false, sample: true })).toBe(false);
     expect(cardWaits(PULLED, { learnedWalls: true, read: false, sample: false })).toBe(false);
+    expect(cardWaits(BRICK, { learnedWalls: true, read: false, sample: false, shown: true })).toBe(false);
   });
 
   it("keeps the answer in this browser only, and a blocked store is not an error", () => {

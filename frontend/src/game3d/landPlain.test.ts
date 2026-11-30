@@ -16,7 +16,7 @@ const base: PlainTower = {
   moat: "narrow",
   land: "discount",
   land_reason: "price below the middle case",
-  margin_of_safety_pct: "18.3",
+  margin_of_safety_pct: "18.2702702702702702",
   thesis: "intact",
   siege_exposure: "exposed",
   siege_shock_pct: "-0.25",

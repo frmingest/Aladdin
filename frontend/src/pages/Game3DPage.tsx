@@ -139,7 +139,7 @@ import StarterCheckCard from "../game3d/StarterCheckCard";
 import { StarterLive, StarterNote } from "../game3d/StarterHud";
 import { handoverTarget } from "../game3d/handoverV1";
 import { RESULT_MS } from "../game3d/starterPlanV2";
-import { SHOW_OF_PAGE, cardWaits, loadRealRead, saveRealRead, wallStoneFor, wallsCardFor } from "../game3d/wallStoneV1";
+import { SHOW_OF_PAGE, cardWaits, earnsPage, loadRealRead, saveRealRead, wallStoneFor, wallsCardFor } from "../game3d/wallStoneV1";
 import type { ShowSpot } from "../game3d/wallStoneV1";
 import { WALL_STONE_WORDS } from "../game3d/wallStoneWordsV1";
 import type { StoneTier } from "../game3d/wallStoneWordsV1";
@@ -663,15 +663,18 @@ export default function Game3DPage() {
   // The card while open: the choices already missed (null: closed). Then the result line for a moment.
   const [wallsMissed, setWallsMissed] = useState<StoneTier[] | null>(null);
   const [wallsNote, setWallsNote] = useState<string | null>(null);
+  // Stones whose walls a right pick already showed without earning the page (it came after the choices ran out): they say
+  // their walls from then on, and the card waits at another tower's stone. This visit only; nothing is saved.
+  const [wallsShown, setWallsShown] = useState<ReadonlySet<string>>(() => new Set());
   // The spot a Book page's "Show me" rang, on which land, until you reach it.
   const [showing, setShowing] = useState<{ holdingId: string; spot: ShowSpot } | null>(null);
   const landTower = useMemo(() => (room && state ? (state.towers.find((t) => t.holding_id === room) ?? null) : null), [room, state]);
   const wallsCard = useMemo(
     () =>
-      landTower && cardWaits(landTower, { learnedWalls: starter.pages.includes("walls"), read: realRead, sample: isSample })
+      landTower && cardWaits(landTower, { learnedWalls: starter.pages.includes("walls"), read: realRead, sample: isSample, shown: wallsShown.has(landTower.holding_id) })
         ? wallsCardFor(landTower)
         : null,
-    [landTower, starter.pages, realRead, isSample],
+    [landTower, starter.pages, realRead, isSample, wallsShown],
   );
   const stone = useMemo(() => (landTower ? wallStoneFor(landTower, { sample: isSample, knockFirst: wallsCard !== null }) : null), [landTower, isSample, wallsCard]);
   const clearShowing = useCallback(() => setShowing(null), []);
@@ -694,15 +697,20 @@ export default function Game3DPage() {
     (id: string) => {
       if (!wallsCard) return;
       if (id === wallsCard.right) {
-        saveRealRead(guideStorage());
-        setRealRead(true);
         setWallsMissed(null);
-        setWallsNote(`${WALL_STONE_WORDS.card.result(wallsCard.right)} ${WALL_STONE_WORDS.card.page}`);
+        if (earnsPage(wallsCard, wallsMissed ?? [])) {
+          saveRealRead(guideStorage());
+          setRealRead(true);
+          setWallsNote(`${WALL_STONE_WORDS.card.result(wallsCard.right)} ${WALL_STONE_WORDS.card.page}`);
+        } else {
+          if (room) setWallsShown((s) => new Set([...s, room]));
+          setWallsNote(WALL_STONE_WORDS.card.resultNoPage(wallsCard.right));
+        }
         return;
       }
       setWallsMissed((m) => (m && !m.includes(id as StoneTier) ? [...m, id as StoneTier] : m));
     },
-    [wallsCard],
+    [wallsCard, wallsMissed, room],
   );
 
   // While a starter card, the Book or the "Which walls?" card is open, its own keys act and the page's hotkeys (E, T, Q, G, P) stay quiet.
@@ -1707,7 +1715,19 @@ export default function Game3DPage() {
         />
       )}
       {wallsNote && <StarterNote text={wallsNote} />}
-      {roomView && <StarterLive text={wallsNote ?? (wallsCard && wallsMissed && wallsMissed.length > 0 ? WALL_STONE_WORDS.card.miss(wallsCard.fact).text : "")} />}
+      {/* Read once by a screen reader: the card's question as it opens, Marlie's line after a miss, then the result (UX review). */}
+      {roomView && (
+        <StarterLive
+          text={
+            wallsNote ??
+            (wallsCard && wallsMissed
+              ? wallsMissed.length > 0
+                ? WALL_STONE_WORDS.card.miss(wallsCard.fact).text
+                : `${wallsCard.fact}. ${WALL_STONE_WORDS.card.title}`
+              : "")
+          }
+        />
+      )}
       {roomView && plainOpen && landTower && <LandPlainPanel tower={landTower} sample={isSample} onClose={() => setPlainOpen(false)} />}
       {backOutside && (
         <button

@@ -1,15 +1,20 @@
 import { useRef, useSyncExternalStore } from "react";
 import type { MutableRefObject } from "react";
+import { MeshStandardMaterial } from "three";
 import type { Group } from "three";
 import { useFrame } from "@react-three/fiber";
 import { PAL } from "./Inked";
 import { prefersReducedMotion, subscribeReducedMotion } from "./motionPref";
 import { SHOW_SPOTS, showReached } from "./wallStoneV1";
+import { WALL_STONE_WORDS } from "./wallStoneWordsV1";
+import WorldLabel from "./WorldLabel";
 import type { ShowSpot } from "./wallStoneV1";
 
 /** The ring's size on the ground: round the moat it circles the whole tower. */
 const RING_RADIUS: Record<ShowSpot, number> = { wallStone: 1.3, moat: 4.6, price: 1.2 };
 const MARK_Y: Record<ShowSpot, number> = { wallStone: 3.2, moat: 13, price: 3.6 };
+/** One brass material for the ring and the arrow (feel review). */
+const BRASS = new MeshStandardMaterial({ color: PAL.brass, emissive: PAL.brass, emissiveIntensity: 0.6, flatShading: true });
 
 /**
  * The "Show me" mark (#550): a gold ring on the ground round the spot a Book page points at, and a gold arrow over it, so
@@ -44,16 +49,18 @@ export default function ShowMeRing({
   });
   return (
     <group position={[at.x, 0, at.z]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, 0]} material={BRASS}>
         <torusGeometry args={[RING_RADIUS[spot], 0.09, 6, 40]} />
-        <meshStandardMaterial color={PAL.brass} emissive={PAL.brass} emissiveIntensity={0.6} flatShading />
       </mesh>
       <group ref={arrow} position={[0, y, 0]}>
-        <mesh rotation={[Math.PI, 0, 0]}>
+        <mesh rotation={[Math.PI, 0, 0]} material={BRASS}>
           <coneGeometry args={[0.35, 0.7, 4]} />
-          <meshStandardMaterial color={PAL.brass} emissive={PAL.brass} emissiveIntensity={0.6} flatShading />
         </mesh>
       </group>
+      {/* A word as well as a gold ring: the mark never rests on colour alone (UX review). */}
+      <WorldLabel position={[0, y + 0.9, 0]} distanceFactor={9} now reveal="always">
+        {WALL_STONE_WORDS.showHere}
+      </WorldLabel>
     </group>
   );
 }

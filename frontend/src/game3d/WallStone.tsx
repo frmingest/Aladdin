@@ -1,4 +1,6 @@
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
+import { MeshStandardMaterial } from "three";
+import { WORLD_TOKENS } from "./gameTokens";
 import { PAL, Part } from "./Inked";
 import { WALL_STONE } from "./wallStoneV1";
 import type { WallStoneView } from "./wallStoneV1";
@@ -7,7 +9,8 @@ import { WALL_STONE_WORDS } from "./wallStoneWordsV1";
 import WorldLabel from "./WorldLabel";
 import WorldSign from "./WorldSign";
 
-const MIST = "#cfd6dc";
+/** One moss material for every patch, made once (feel review: no new material per patch). */
+const MOSS_MATERIAL = new MeshStandardMaterial({ color: PAL.moss, flatShading: true });
 
 /**
  * A chip of the wall itself, set on the stone's cap: what the walls are made of, as a thing you can see. Shape carries it
@@ -33,7 +36,7 @@ function TierChip({ tier }: { tier: StoneTier }) {
     return (
       <>
         {[0, 1].map((row) => (
-          <Part key={row} color="#a5523a" position={[row === 0 ? -0.08 : 0.08, 0.09 + row * 0.18, 0]} grow={1.08}>
+          <Part key={row} color={WORLD_TOKENS.brick} position={[row === 0 ? -0.08 : 0.08, 0.09 + row * 0.18, 0]} grow={1.08}>
             <boxGeometry args={[0.42, 0.16, 0.28]} />
           </Part>
         ))}
@@ -77,7 +80,7 @@ const MOSS_PATCHES: Record<1 | 2, readonly { p: [number, number, number]; s: [nu
 export default function WallStone({ view, active }: { view: WallStoneView; active: boolean }) {
   const fog = view.look === "fog";
   const lines = [view.title, ...view.lines, ...(view.look === "known" ? [view.age] : []), ...(view.sample ? [WALL_STONE_WORDS.sample] : [])];
-  const showChip = view.look === "known" && view.tier !== null && view.title !== WALL_STONE_WORDS.knock;
+  const showChip = view.look === "known" && view.tier !== null && !view.covered;
   return (
     <group position={[WALL_STONE.x, 0, WALL_STONE.z]}>
       <RigidBody type="fixed" colliders={false}>
@@ -96,16 +99,16 @@ export default function WallStone({ view, active }: { view: WallStoneView; activ
       )}
       {view.moss > 0 &&
         MOSS_PATCHES[view.moss as 1 | 2].map((m, i) => (
-          <mesh key={i} position={m.p}>
+          <mesh key={i} position={m.p} material={MOSS_MATERIAL}>
             <boxGeometry args={m.s} />
-            <meshStandardMaterial color={PAL.moss} flatShading />
           </mesh>
         ))}
       <WorldSign spec={{ kind: "stone", lines, fog }} position={[0, 0.95, 0.26]} width={1.3} both={false} />
       {fog && (
-        <mesh position={[0, 1.0, 0]}>
+        // Drawn after the carved sign, so the two see-through layers never sort the wrong way round (feel review).
+        <mesh position={[0, 1.0, 0]} renderOrder={1}>
           <sphereGeometry args={[1.3, 12, 10]} />
-          <meshStandardMaterial color={MIST} transparent opacity={0.3} depthWrite={false} />
+          <meshStandardMaterial color={WORLD_TOKENS.mist} transparent opacity={0.3} depthWrite={false} />
         </mesh>
       )}
       <WorldLabel position={[0, 2.5, 0]} distanceFactor={9} now={active} fog={fog}>

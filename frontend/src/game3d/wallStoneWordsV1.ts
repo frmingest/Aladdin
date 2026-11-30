@@ -36,10 +36,13 @@ export const WALL_STONE_WORDS = {
 
   /** The number that decided the tier, in the Book's words. */
   years: (n: number) => `Owes ${one(n)} years of its yearly money`,
-  netCash: "More cash than debt",
+  /** Basalt is net debt of zero or less: cash covers all of it (numbers review: "more cash" is untrue at exactly zero). */
+  netCash: "Cash covers all its debt",
   noMoney: "Owes money, made no money last year",
   ownMoney: (pct: number) => `Own money: ${one(pct)}% of everything it has`,
-  cover: (n: number) => `Its money covers interest ${one(n)} times. Too few: one tier weaker`,
+  /** One clause (UX review): why the tier is one weaker is the backend's reason, in the Plain view. */
+  // Two decimals: 2.96 must never show as "3.0", the threshold itself (numbers review).
+  cover: (n: number) => `Covers its interest only ${n.toFixed(2)} times`,
 
   /** How old the look is. Moss says it too; this says it in words. */
   age: (days: number) => (days === 1 ? "Looked at 1 day ago" : `Looked at ${days} days ago`),
@@ -58,19 +61,23 @@ export const WALL_STONE_WORDS = {
     close: "Close",
     miss: (fact: string): Line => ({ who: "marlie", text: `Look again. ${fact}.` }),
     result: (tier: StoneTier) => `${TIER_NAME[tier]} walls. You read a real tower.`,
+    /** A right pick after the choices ran out: the walls, and where the page can still be earned. */
+    resultNoPage: (tier: StoneTier) => `${TIER_NAME[tier]} walls. Another tower's stone earns the page.`,
     page: "New page: Read a real tower",
   },
 
   /** The ruler's lines, built from the backend's own tier edges. Each line is one choice on the card. */
   ruler: {
-    netCash: (tier: StoneTier) => `${TIER_NAME[tier]}: more cash than debt`,
-    upTo: (tier: StoneTier, n: number) => `${TIER_NAME[tier]}: up to ${one(n)} years`,
-    between: (tier: StoneTier, a: number, b: number) => `${TIER_NAME[tier]}: ${one(a)} to ${one(b)} years`,
+    netCash: (tier: StoneTier) => `${TIER_NAME[tier]}: cash covers all its debt`,
+    upTo: (tier: StoneTier, n: number) => `${TIER_NAME[tier]}: ${one(n)} years or less`,
+    upToOrStronger: (tier: StoneTier, n: number) => `${TIER_NAME[tier]} or stronger: ${one(n)} years or less`,
+    between: (tier: StoneTier, a: number, b: number) => `${TIER_NAME[tier]}: over ${one(a)}, up to ${one(b)} years`,
     over: (tier: StoneTier, n: number) => `${TIER_NAME[tier]}: over ${one(n)} years`,
-    atLeast: (tier: StoneTier, pct: number) => `${TIER_NAME[tier]}: ${one(pct)}% or more`,
-    pctBetween: (tier: StoneTier, a: number, b: number) => `${TIER_NAME[tier]}: ${one(a)}% to ${one(b)}%`,
-    under: (tier: StoneTier, pct: number) => `${TIER_NAME[tier]}: under ${one(pct)}%`,
+    overOrWeaker: (tier: StoneTier, n: number) => `${TIER_NAME[tier]} or weaker: over ${one(n)} years`,
   },
+
+  /** Over the "Show me" ring, so the mark is a word as well as a gold ring (UX review). */
+  showHere: "Look here",
 
   /** The Book page the card earns. */
   bookPage: {

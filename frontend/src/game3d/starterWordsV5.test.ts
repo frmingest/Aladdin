@@ -29,14 +29,15 @@ const stoneAndCard = [
   W.card.taught.text,
   W.card.miss(W.years(1.4)).text,
   W.card.result("granite"),
+  W.card.resultNoPage("granite"),
+  W.showHere,
   W.card.page,
   W.ruler.netCash("basalt"),
   W.ruler.upTo("granite", 1),
+  W.ruler.upToOrStronger("brick", 2.5),
   W.ruler.between("brick", 1, 2.5),
-  W.ruler.over("timber", 2.5),
-  W.ruler.atLeast("granite", 10),
-  W.ruler.pctBetween("brick", 7, 10),
-  W.ruler.under("timber", 7),
+  W.ruler.over("rotted", 4),
+  W.ruler.overOrWeaker("timber", 2.5),
 ];
 
 describe("starter words v5 (#550): the Book's real lines, Show me, and the stone", () => {
@@ -68,7 +69,7 @@ describe("starter words v5 (#550): the Book's real lines, Show me, and the stone
   });
 
   it("the card's screen stays under 35 words: tag, taught line, title, the number and the ruler (its rows are the choices)", () => {
-    const screen = [W.card.taught.text, W.card.title, W.years(1.4), W.ruler.upTo("granite", 1), W.ruler.between("brick", 1, 2.5), W.ruler.over("timber", 2.5)];
+    const screen = [W.card.taught.text, W.card.title, W.years(1.4), W.ruler.upToOrStronger("brick", 2.5), W.ruler.between("timber", 2.5, 4), W.ruler.over("rotted", 4)];
     expect(screen.reduce((a, s) => a + words(s), 0)).toBeLessThanOrEqual(35);
   });
 });

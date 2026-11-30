@@ -12,7 +12,7 @@
  */
 import type { GameMargin, GameTower } from "../lib/types";
 import { GATE_STONE, LAND_SPAWN, PRICE_POST, WORKPLACE } from "./holdingLandLogic";
-import { TIER_NAME, WALL_STONE_WORDS as W } from "./wallStoneWordsV1";
+import { TIER_NAME, WALL_STONE_WORDS as W, one } from "./wallStoneWordsV1";
 import type { StoneTier } from "./wallStoneWordsV1";
 
 export const WALL_STONE_VERSION = "v1";
@@ -38,6 +38,8 @@ export interface WallStoneView {
   tier: StoneTier | null;
   /** The carved title: "Granite walls", "?", "No walls to judge", or "Knock to read" while the card waits here. */
   title: string;
+  /** True while the "Which walls?" card waits here: the tier is carved over, and no chip of the wall is shown. */
+  covered: boolean;
   /** The deciding number (and the cover line when it pulled the tier down), in the Book's words. */
   lines: string[];
   moss: Moss;
@@ -84,9 +86,9 @@ export function factLines(t: StoneTower): string[] {
 export function wallStoneFor(t: StoneTower, opts: { sample: boolean; knockFirst: boolean }): WallStoneView {
   const age = t.analysis_age_days === null ? W.never : W.age(t.analysis_age_days);
   const moss = MOSS[t.freshness] ?? 0;
-  if (t.wall === "not_applicable") return { look: "none", tier: null, title: W.none, lines: [W.noneLine], moss: 0, age, sample: opts.sample };
-  if (!isTier(t.wall)) return { look: "fog", tier: null, title: W.fog, lines: [W.fogLine], moss: 0, age, sample: opts.sample };
-  return { look: "known", tier: t.wall, title: opts.knockFirst ? W.knock : W.walls(t.wall), lines: factLines(t), moss, age, sample: opts.sample };
+  if (t.wall === "not_applicable") return { look: "none", tier: null, title: W.none, covered: false, lines: [W.noneLine], moss: 0, age, sample: opts.sample };
+  if (!isTier(t.wall)) return { look: "fog", tier: null, title: W.fog, covered: false, lines: [W.fogLine], moss: 0, age, sample: opts.sample };
+  return { look: "known", tier: t.wall, title: opts.knockFirst ? W.knock : W.walls(t.wall), covered: opts.knockFirst, lines: factLines(t), moss, age, sample: opts.sample };
 }
 
 /** One choice on the card, with its line on the ruler. */
@@ -106,8 +108,10 @@ export interface WallsCard {
 const tierOf = (m: GameMargin | undefined): StoneTier | null => (m && isTier(m.to_tier) ? m.to_tier : null);
 
 /**
- * The card for this tower, or null when the stored numbers alone cannot decide the tier: unknown or no walls, net cash or
- * no money made (no edges stored), weak interest cover pulled it down, or an edge the ruler cannot read.
+ * The card for this tower, or null when the stored numbers alone cannot decide the tier, or the card could not be read
+ * fairly: unknown or no walls, net cash or no money made (no edges stored), weak interest cover pulled it down, an edge the
+ * ruler cannot read, a bank (equity to assets, an idea the yard never taught; design review), or a number that rounds onto
+ * an edge (1.04 shows "1.0" but is brick: a right read would be marked wrong; design review).
  */
 export function wallsCardFor(t: StoneTower): WallsCard | null {
   if (!isTier(t.wall)) return null;
@@ -115,39 +119,40 @@ export function wallsCardFor(t: StoneTower): WallsCard | null {
   if (coverPulledDown(margins)) return null;
   const T = t.wall;
   const i = t.wall_inputs ?? {};
+  if (num(i.equity_to_assets) !== null) return null;
   const years = num(i.net_debt_to_ebitda);
-  const equity = num(i.equity_to_assets);
-  const metric = equity !== null ? "equity_to_assets" : years !== null ? "net_debt_to_ebitda" : null;
-  if (!metric) return null;
+  if (years === null) return null;
+  const metric = "net_debt_to_ebitda";
   const stronger = margins.find((m) => m.metric === metric && m.direction === "stronger");
   const weaker = margins.find((m) => m.metric === metric && m.direction === "weaker");
   const S = tierOf(stronger);
   const Wk = tierOf(weaker);
   const bs = num(stronger?.boundary);
   const bw = num(weaker?.boundary);
-  if ((stronger && (S === null || bs === null)) || (weaker && (Wk === null || bw === null)) || (!stronger && !weaker)) return null;
+  if (!stronger || S === null || bs === null || (weaker && (Wk === null || bw === null))) return null;
+  // The number as the stone shows it must sit clearly inside one row, never on an edge.
+  const shown = one(years);
+  if ((S !== "basalt" && shown === one(bs)) || (bw !== null && shown === one(bw))) return null;
+  // Lower is stronger. Granite's stronger edge is net cash (basalt), which has no number of years. A first or last row that
+  // is not the end of the scale says "or stronger" / "or weaker", so no row claims a number it does not own (design review).
   const rows: RulerRow[] = [];
-  if (metric === "net_debt_to_ebitda") {
-    // Lower is stronger. The stronger edge of granite is net cash (basalt), which has no number of years.
-    if (S !== null && bs !== null) rows.push({ tier: S, line: S === "basalt" ? W.ruler.netCash(S) : W.ruler.upTo(S, bs) });
-    if (Wk !== null && bw !== null) {
-      rows.push({ tier: T, line: S === null || S === "basalt" || bs === null ? W.ruler.upTo(T, bw) : W.ruler.between(T, bs, bw) });
-      rows.push({ tier: Wk, line: W.ruler.over(Wk, bw) });
-    } else if (bs !== null) rows.push({ tier: T, line: W.ruler.over(T, bs) });
-  } else {
-    // Higher is stronger, shown as a percent.
-    const ps = bs === null ? null : bs * 100;
-    const pw = bw === null ? null : bw * 100;
-    if (S !== null && ps !== null) rows.push({ tier: S, line: W.ruler.atLeast(S, ps) });
-    if (ps !== null && pw !== null) rows.push({ tier: T, line: W.ruler.pctBetween(T, pw, ps) });
-    else if (ps !== null) rows.push({ tier: T, line: W.ruler.under(T, ps) });
-    else if (pw !== null) rows.push({ tier: T, line: W.ruler.atLeast(T, pw) });
-    if (Wk !== null && pw !== null) rows.push({ tier: Wk, line: W.ruler.under(Wk, pw) });
-  }
-  if (!rows.some((r) => r.tier === T) || new Set(rows.map((r) => r.tier)).size !== rows.length) return null;
+  rows.push({ tier: S, line: S === "basalt" ? W.ruler.netCash(S) : S === "granite" ? W.ruler.upTo(S, bs) : W.ruler.upToOrStronger(S, bs) });
+  if (Wk !== null && bw !== null) {
+    rows.push({ tier: T, line: S === "basalt" ? W.ruler.upTo(T, bw) : W.ruler.between(T, bs, bw) });
+    rows.push({ tier: Wk, line: Wk === "rotted" ? W.ruler.over(Wk, bw) : W.ruler.overOrWeaker(Wk, bw) });
+  } else rows.push({ tier: T, line: W.ruler.over(T, bs) });
+  if (new Set(rows.map((r) => r.tier)).size !== rows.length) return null;
   const fact = factLines(t)[0];
   if (!fact) return null;
   return { right: T, rows, fact };
+}
+
+/**
+ * Whether a right pick earns the Book page: only while there was still a real choice. Each miss takes a choice off, so the
+ * last one left is no read (design review). A pick that does not earn it still shows the walls on that stone.
+ */
+export function earnsPage(card: WallsCard, missed: readonly StoneTier[]): boolean {
+  return missed.length < card.rows.length - 1;
 }
 
 /** The choices still on the card after these misses. One choice left is the right one. */
@@ -185,11 +190,11 @@ export function saveRealRead(storage: Pick<Storage, "setItem"> | null): boolean 
 }
 
 /**
- * Whether the card waits at this land's stone: you learned the Walls page, have not answered it yet, the land is yours (not
- * the sample), and its numbers alone decide the tier.
+ * Whether the card waits at this land's stone: you learned the Walls page, have not earned the page yet, the land is yours
+ * (not the sample), you have not already been shown this stone's walls, and its numbers alone decide the tier.
  */
-export function cardWaits(t: StoneTower, opts: { learnedWalls: boolean; read: boolean; sample: boolean }): boolean {
-  return opts.learnedWalls && !opts.read && !opts.sample && wallsCardFor(t) !== null;
+export function cardWaits(t: StoneTower, opts: { learnedWalls: boolean; read: boolean; sample: boolean; shown?: boolean }): boolean {
+  return opts.learnedWalls && !opts.read && !opts.sample && !opts.shown && wallsCardFor(t) !== null;
 }
 
 // --- "Show me": which spot on the land a Book page points at. ---------------------------------------------------------

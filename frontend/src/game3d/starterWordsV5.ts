@@ -26,7 +26,7 @@ export const STARTER_WORDS = {
       ...P,
       walls: { ...P.walls, real: "Each real tower has a wall stone by its gate." },
       moat: { ...P.moat, real: "The water round each real tower is its moat." },
-      storms: { ...P.storms, real: "The wall stone says if a business changed." },
+      storms: { ...P.storms, real: "The wall stone says how strong it is now." },
     } as Record<keyof typeof P, BookPage>,
     /** The page the "Which walls?" card earns, after V4's six. No fact line: it holds nothing about your holdings. */
     realPage: { title: WALL_STONE_WORDS.bookPage.title, lines: WALL_STONE_WORDS.bookPage.lines, grownUp: WALL_STONE_WORDS.bookPage.grownUp } as BookPage,
