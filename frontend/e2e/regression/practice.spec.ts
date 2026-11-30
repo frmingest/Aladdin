@@ -75,16 +75,61 @@ async function settle(page: Page) {
 }
 
 /**
- * The result plate shows for 3.5 s, and on a software-GL runner two separate checks can outlast it. So its result line and
- * its page line are checked in one assertion on the plate itself (a region named after the Book page).
+ * Every result plate, recorded the moment it appears (#563). A plate is up for 3.5 s, and on a software-GL CI runner a
+ * polling assertion can miss the whole window (#560 and #561's CI: the price plate, then the "Pin your why" strip under the
+ * storm plate). A MutationObserver set up before the page loads keeps each plate's label and text, so the check reads the
+ * record, however slow the runner. Only plates are recorded: a `section` with an `aria-label` and no `role` (the check cards
+ * are `role="dialog"`). Test-only: the page is not changed.
+ */
+function recordPlates() {
+  const w = window as unknown as { __plates?: { label: string; text: string }[] };
+  w.__plates = [];
+  const keep = (el: Element) => {
+    if (el.matches("section[aria-label]:not([role])")) w.__plates!.push({ label: el.getAttribute("aria-label") ?? "", text: el.textContent ?? "" });
+  };
+  new MutationObserver((changes) => {
+    for (const c of changes)
+      for (const n of c.addedNodes) {
+        if (!(n instanceof Element)) continue;
+        keep(n);
+        n.querySelectorAll("section[aria-label]:not([role])").forEach(keep);
+      }
+  }).observe(document, { childList: true, subtree: true });
+}
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(recordPlates);
+});
+
+/**
+ * A result plate showed with this result line, then (if given) the line said on it, then its page line. Plates are matched in
+ * order: each check uses the first matching plate after the last one matched, so a plate from an earlier beat with the same
+ * label ("Storms" in both storms) never answers for a later one.
  */
 async function expectResult(page: Page, label: string, result: string, pageLine: string, said?: string) {
   const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const plate = page.getByRole("region", { name: label, exact: true });
-  // A line said on the plate (the storm's Marlie line) is matched in the same assertion: a second one after it raced the
-  // plate's 3.5 s on a slow runner (#528's CI, twice).
   const middle = said ? `[\\s\\S]*${esc(said)}` : "";
-  await expect(plate).toHaveText(new RegExp(`^${esc(result)}${middle}[\\s\\S]*${esc(pageLine)}$`));
+  const source = `^${esc(result)}${middle}[\\s\\S]*${esc(pageLine)}$`;
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          ({ label, source }) => {
+            const w = window as unknown as { __plates?: { label: string; text: string }[]; __platesSeen?: number };
+            const list = w.__plates ?? [];
+            const re = new RegExp(source);
+            for (let i = w.__platesSeen ?? 0; i < list.length; i++) {
+              if (list[i].label === label && re.test(list[i].text.replace(/\s+/g, " ").trim())) {
+                w.__platesSeen = i + 1;
+                return true;
+              }
+            }
+            return false;
+          },
+          { label, source },
+        ),
+      { message: `a "${label}" plate: ${result} … ${pageLine}`, timeout: 30_000 },
+    )
+    .toBe(true);
 }
 
 /**
@@ -236,7 +281,9 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     // Beats 3 to 6, each with one wrong pick.
     await playChecksByKeyboard(page);
     await playPriceAndStormByKeyboard(page);
-    await expect(page.getByText("Pin your why", { exact: true }).first()).toBeVisible();
+    // The run has reached the why beat. (The "Pin your why" strip shows only while the storm's 3.5 s plate is up, then the why
+    // card opens and the strip steps aside, so on a slow runner the strip itself can be gone before it is checked, #563.)
+    await expect.poll(async () => JSON.parse((await storage(page))[STARTER_KEY]).run.beat).toBe("why");
     await page.getByRole("button", { name: /Plain view/ }).click();
     await expect(plain).toContainText("Owes 5. Made 10 last year. Half of one year: granite.");
     await expect(plain).toContainText("Narrow. Gran's secret recipe is hard to copy, not impossible.");
@@ -470,28 +517,60 @@ test.describe("practice yard: the whole starter and Play again make no write", (
         JSON.stringify({ pages: [], finished: true, skipped: false, run: { beat: "price", second: true, picks: { company: "pip", walls: ["granite"], moat: ["recipe"] } } }),
       );
     }, STARTER_KEY);
+    // Record when the plate comes and goes and when the storm card opens, in the page itself: a check by polling after a fixed
+    // wait raced the plate's 3 s on a slow machine (#563).
+    await page.addInitScript(() => {
+      const w = window as unknown as { __notes?: { text: string; at: number; gone?: number; motion: string }[]; __cardAt?: number };
+      w.__notes = [];
+      const NOTE = '[data-testid="starter-note"]';
+      const CARD = '[role="dialog"][aria-label^="Storm!"]';
+      const find = (n: Element, sel: string) => (n.matches(sel) ? n : n.querySelector(sel));
+      new MutationObserver((changes) => {
+        const now = performance.now();
+        for (const c of changes) {
+          for (const n of c.removedNodes) {
+            if (!(n instanceof Element) || !find(n, NOTE)) continue;
+            const open = w.__notes!.find((x) => x.gone === undefined);
+            if (open) open.gone = now;
+          }
+          for (const n of c.addedNodes) {
+            if (!(n instanceof Element)) continue;
+            const note = find(n, NOTE);
+            if (note) w.__notes!.push({ text: note.textContent ?? "", at: now, motion: getComputedStyle(note).animationName });
+            if (find(n, CARD) && w.__cardAt === undefined) w.__cardAt = now;
+          }
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const fridge = "The fridge broke. Pip's borrowed 10 coins.";
+    const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
+    /** The fridge plate as recorded in this load: when it came, when it went, its animation, and when the storm card opened. */
+    const fridgeRecord = () =>
+      page.evaluate((text) => {
+        const w = window as unknown as { __notes?: { text: string; at: number; gone?: number; motion: string }[]; __cardAt?: number };
+        const n = (w.__notes ?? []).find((x) => x.text === text);
+        return n ? { upMs: n.gone === undefined ? null : n.gone - n.at, motion: n.motion, cardAfterMs: w.__cardAt === undefined ? null : w.__cardAt - n.at } : null;
+      }, fridge);
+    /** The plate stayed up at least 2 s (the old fall was 1.4 s), with no animation, and the card opened only as it went. */
+    const expectFridgeHeld = async () => {
+      await expect(storm).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("starter-note")).toHaveCount(0);
+      const r = await fridgeRecord();
+      expect(r, "the fridge plate showed").not.toBeNull();
+      expect(r!.motion, "reduced motion: no fade or slide").toBe("none");
+      expect(r!.upMs, "the plate stayed up at least 2 s").toBeGreaterThanOrEqual(2_000);
+      expect(r!.cardAfterMs, "the card opened only once the plate went").toBeGreaterThanOrEqual(r!.upMs!);
+    };
+
     await openYard(page);
     const price = page.getByRole("dialog", { name: "Worth about 10. Price 7. How much room?" });
     await expect(price).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press("1"); // Lots of room
-    const note = page.getByTestId("starter-note");
-    const fridge = "The fridge broke. Pip's borrowed 10 coins.";
-    const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
-    await expect(note).toHaveText(fridge, { timeout: 30_000 });
-    // Reduced motion: the plate has no fade or slide.
-    expect(await note.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-    // Still up after 2 s (the old fall was 1.4 s), with no card over it; then the card opens by itself and the plate goes.
-    await page.waitForTimeout(2_000);
-    await expect(note).toHaveText(fridge);
-    await expect(storm).toHaveCount(0);
-    await expect(storm).toBeVisible({ timeout: 10_000 });
-    await expect(note).toHaveCount(0);
+    await expectFridgeHeld();
 
+    // A reload into the second storm shows the plate again before the card.
     await openYard(page);
-    await expect(note).toHaveText(fridge, { timeout: 30_000 });
-    await expect(storm).toHaveCount(0);
-    await expect(storm).toBeVisible({ timeout: 10_000 });
-    await expect(note).toHaveCount(0);
+    await expectFridgeHeld();
     await problems.assertNone();
   });
 });
