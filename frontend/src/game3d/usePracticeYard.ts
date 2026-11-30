@@ -4,6 +4,8 @@ import { prefersReducedMotion } from "./motionPref";
 import { PIP } from "./practiceCompanyV1";
 import type { PracticeLook } from "./practiceYardLogic";
 import { useSceneLoad } from "./sceneLoadStore";
+import { yardCues } from "./soundPlan";
+import type { CueStep } from "./soundPlan";
 import { fallMs, stormStart } from "./stormBeat";
 import type { StormStep } from "./stormBeat";
 import {
@@ -54,7 +56,21 @@ export type CheckResult = { beat: CheckBeat; page: Extract<CheckOutcome, { kind:
  * browser (`storage()` is asked each time, so storage the browser refuses is seen when it happens). It is written only when
  * the starter changes, never on load, so walking the courtyard leaves no key behind.
  */
-export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean; initial: StarterSaved; storage: () => Storage | null }) {
+/** The yard's one-shot cues are played through the page's sound (#498); without it the yard is silent. */
+const NO_CUES: (steps: CueStep[]) => void = () => {};
+
+export function usePracticeYard({
+  inYard,
+  initial,
+  storage,
+  playCues = NO_CUES,
+}: {
+  inYard: boolean;
+  initial: StarterSaved;
+  storage: () => Storage | null;
+  /** Plays the yard's one-shot cues (#498): silent unless sound is on; a stable function, so the pick handlers do not change. */
+  playCues?: (steps: CueStep[]) => void;
+}) {
   const [starter, setStarter] = useState<StarterSaved>(() => initial);
   // Storage this browser refuses: the starter still plays, and the Book says it will not be kept (#494).
   const [unkept, setUnkept] = useState(() => storage() === null);
@@ -91,10 +107,11 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
   const pickPractice = useCallback(() => {
     updateStarter(pickCompany);
     setRiseKey(Date.now());
+    playCues(yardCues({ kind: "rise" }));
     setPickedLine(0);
     // Focus goes back to the world when the card closes.
     focusWorld();
-  }, [updateStarter]);
+  }, [updateStarter, playCues]);
   const shutCounter = useCallback(() => {
     setCounterShut(true);
     focusWorld();
@@ -170,10 +187,11 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
         // The price is weighed: the storm that follows plays its own short sequence (beat 6).
         if (waitingCheck === "price") stormFromPrice.current = true;
         setCheckResult({ beat: waitingCheck, page: outcome.page });
+        playCues(yardCues({ kind: "check", beat: waitingCheck, right: outcome.right, page: outcome.page }));
         focusWorld();
       }
     },
-    [starter, waitingCheck, updateStarter],
+    [starter, waitingCheck, updateStarter, playCues],
   );
   const shutCheck = useCallback(() => {
     setCheckShut(true);
@@ -197,10 +215,11 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
       if (outcome.kind === "pinned") {
         cheerDue.current = outcome.banner;
         setWhyResult(outcome.page);
+        playCues(yardCues({ kind: "why", page: outcome.page }));
         focusWorld();
       }
     },
-    [starter, updateStarter],
+    [starter, updateStarter, playCues],
   );
   const shutWhy = useCallback(() => {
     setWhyShut(true);
@@ -320,6 +339,13 @@ export function usePracticeYard({ inYard, initial, storage }: { inYard: boolean;
     }),
     [starter, whyResult, cheerKey, doorViewKey, riseKey, stormShown, shakeKey],
   );
+  // Beat 6b (#498): the walls the yard shows turn granite to brick when the second storm hits. With sound on, a neutral thud.
+  const shownWall = look.wall;
+  const lastWall = useRef(shownWall);
+  useEffect(() => {
+    if (inYard && lastWall.current === "granite" && shownWall === "brick") playCues(yardCues({ kind: "brick" }));
+    lastWall.current = shownWall;
+  }, [inYard, shownWall, playCues]);
 
   // Anything of the yard's on screen over the world: the hint line steps aside for it.
   const covering =

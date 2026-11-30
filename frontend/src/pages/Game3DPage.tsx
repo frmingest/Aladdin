@@ -642,7 +642,8 @@ export default function Game3DPage() {
   // browser. It is written only when the starter changes, never on load, so walking the courtyard leaves no key behind.
   const inYard = area.id === "practice";
   // The yard's state, timers and actions live in `usePracticeYard`; its cards and plates in `PracticeYardHud` (#548).
-  const yard = usePracticeYard({ inYard, initial: boot.starter, storage: guideStorage });
+  // The yard's one-shot cues (#498) go through the page's sound: silent unless the player turned it on.
+  const yard = usePracticeYard({ inYard, initial: boot.starter, storage: guideStorage, playCues: sound.cue });
   const { starter, updateStarter } = yard;
   // While a starter card or the Book is open, its own keys act and the page's hotkeys (E, T, Q, G, P) stay quiet.
   const starterCardOpen = yard.cardOpenRef;
