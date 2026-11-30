@@ -65,6 +65,9 @@ V4 plan and V3 words are not edited (CLAUDE.md rule 3). `starterGateV1.ts` chang
 in it changed. The saved key is the same (`aladdin.game3d.starter.v1`); a V4 save with `second: true` reads as the fridge
 storm. Nothing about the practice goes to the server.
 
+Project mirror pending: this repo has no `claude/` folder and the cloud session that wrote this could not reach the Claude
+project.
+
 Note on naming: the issue for step 3 (#550) names `starterWordsV4` for its "Show me" words. This step used V4 first, so
 step 3 will be `starterWordsV5`.
 
