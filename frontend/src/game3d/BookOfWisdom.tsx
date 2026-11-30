@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { PAGES } from "./starterPlanV5";
 import type { PageId } from "./starterPlanV5";
-import { STARTER_WORDS } from "./starterWordsV4";
+import { STARTER_WORDS } from "./starterWordsV5";
+import { SHOW_OF_PAGE } from "./wallStoneV1";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
 
@@ -64,6 +65,17 @@ function PageDrawing({ id }: { id: PageId }) {
   return null;
 }
 
+/** "Read a real tower" (#550): the wall stone, with a ruler carved down its face. */
+function StoneDrawing() {
+  return (
+    <svg {...svg} aria-hidden>
+      <path d="M12 32 V8 Q22 3 32 8 V32 Z" />
+      <path d="M8 32 H36" />
+      <path d="M17 13 H22 M17 18 H27 M17 23 H22 M17 28 H27" />
+    </svg>
+  );
+}
+
 /** A closed clasp over a fogged page: shape and words say "not learned yet", never the fog alone. */
 function Clasp() {
   return (
@@ -91,7 +103,24 @@ function Ribbon() {
  * Opened as a dialog from the lectern in the yard, or from the Quests panel outside; the same keyboard path as the other
  * panels (focus moves in, Escape closes, focus goes back).
  */
-export default function BookOfWisdom({ pages, blocked, onClose }: { pages: readonly PageId[]; blocked: boolean; onClose: () => void }) {
+export default function BookOfWisdom({
+  pages,
+  blocked,
+  onClose,
+  realRead = false,
+  onShow,
+  noTowers = false,
+}: {
+  pages: readonly PageId[];
+  blocked: boolean;
+  onClose: () => void;
+  /** The "Which walls?" card was answered (#550): the page "Read a real tower" is learned. */
+  realRead?: boolean;
+  /** "Show me" (#550): walk to your largest tower's land and ring the spot. */
+  onShow?: (page: keyof typeof SHOW_OF_PAGE) => void;
+  /** No holdings at all: the page says your towers show this later, instead of a button. */
+  noTowers?: boolean;
+}) {
   const touch = useTouchScreen();
   const b = STARTER_WORDS.book;
   const close = useRef<HTMLButtonElement>(null);
@@ -159,6 +188,19 @@ export default function BookOfWisdom({ pages, blocked, onClose }: { pages: reado
                     {p.fact && <p className="g3d-muted mt-1">{p.fact}</p>}
                     {p.grownUp && <p className="g3d-muted italic">{p.grownUp}</p>}
                     {p.real && <p className="g3d-muted mt-1">{keyWords(p.real, touch)}</p>}
+                    {id in SHOW_OF_PAGE &&
+                      (onShow ? (
+                        <button
+                          type="button"
+                          onClick={() => onShow(id as keyof typeof SHOW_OF_PAGE)}
+                          className="g3d-btn mt-1 min-h-[44px] px-3 font-semibold"
+                          aria-label={`${b.show}: ${p.title}`}
+                        >
+                          {b.show}
+                        </button>
+                      ) : noTowers ? (
+                        <p className="g3d-muted mt-1 italic">{b.showNone}</p>
+                      ) : null)}
                   </>
                 ) : (
                   <p className="g3d-muted italic">{b.locked}</p>
@@ -172,6 +214,33 @@ export default function BookOfWisdom({ pages, blocked, onClose }: { pages: reado
             </li>
           );
         })}
+        {/* The page the "Which walls?" card earns (#550), after V4's six. Locked until the card is answered on a real land. */}
+        <li className="g3d-card relative flex gap-3">
+          <span className={`shrink-0 pt-1 text-[#fff1cf] ${realRead ? "" : "opacity-60"}`}>{realRead ? <StoneDrawing /> : <Clasp />}</span>
+          <div className="flex-1">
+            <h3 className="font-semibold">
+              {b.realPage.title}
+              {realRead && <span className="sr-only"> ({b.learned})</span>}
+            </h3>
+            {realRead ? (
+              <>
+                {b.realPage.lines?.map((l) => (
+                  <p key={l} className="leading-snug">
+                    {l}
+                  </p>
+                ))}
+                {b.realPage.grownUp && <p className="g3d-muted italic">{b.realPage.grownUp}</p>}
+              </>
+            ) : (
+              <p className="g3d-muted italic">{b.locked}</p>
+            )}
+          </div>
+          {realRead && (
+            <span className="absolute right-2 top-0 text-[#f2d27a]">
+              <Ribbon />
+            </span>
+          )}
+        </li>
       </ol>
     </section>
   );

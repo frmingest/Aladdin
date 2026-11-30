@@ -55,6 +55,7 @@ import type { Quarter } from "./quarterPlan";
 import Signpost from "./Signpost";
 import { PROPS } from "./props";
 import HoldingLand from "./HoldingLand";
+import type { ShowSpot, WallStoneView } from "./wallStoneV1";
 import PracticeYard from "./PracticeYard";
 import { DOOR_VIEW, NO_PRACTICE } from "./practiceYardLogic";
 import type { PracticeLook } from "./practiceYardLogic";
@@ -196,6 +197,11 @@ export interface RoomView {
   /** The ground radius for the holding's size class. */
   radius: number;
   shelves: Shelf[];
+  /** The wall stone's facts (#550); the page adds them once the starter's Book is read. */
+  stone?: WallStoneView;
+  /** The spot a Book page's "Show me" rang, and what to do once you reach it (#550). */
+  showing?: ShowSpot | null;
+  onShowReached?: () => void;
 }
 
 /**
@@ -282,11 +288,15 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
   }, [area, world.towers]);
 
   // Beat 7 in the practice yard (#496): the hero is put where the tower door is in view, once, when the why card opens.
+  // Only in the yard, and only once per key: "Bring your real fortress" goes straight from the yard to a land (#550), and
+  // the yard's spot there is inside the land's records house, facing the wrong way.
   const doorViewKey = look.practice.doorViewKey;
+  const doorViewDone = useRef<number | null>(null);
   useEffect(() => {
-    if (doorViewKey === null) return;
+    if (doorViewKey === null || doorViewKey === doorViewDone.current || area.id !== "practice") return;
+    doorViewDone.current = doorViewKey;
     setTeleport({ key: ++count.current, x: DOOR_VIEW.x, z: DOOR_VIEW.z, yaw: DOOR_VIEW.yaw });
-  }, [doorViewKey]);
+  }, [doorViewKey, area.id]);
 
   // Browser tests place the hero at an exact spot (a key press moves her several metres on a slow software-rendered frame, so
   // walking cannot aim). Development builds only: the production build drops this hook.
@@ -352,7 +362,7 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
             <Backdrop />
           </group>
           <group userData={{ perfGroup: "holding" }}>
-            <HoldingLand ticker={room.ticker} gap={room.gap} gate={room.gate} radius={room.radius} shelves={room.shelves} pos={pos} lanterns={room.lanterns} centre={room.centre} price={room.price} />
+            <HoldingLand ticker={room.ticker} gap={room.gap} gate={room.gate} radius={room.radius} shelves={room.shelves} pos={pos} lanterns={room.lanterns} centre={room.centre} price={room.price} stone={room.stone} showing={room.showing} onShowReached={room.onShowReached} />
           </group>
         </>
       ) : (

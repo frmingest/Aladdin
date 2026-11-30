@@ -134,6 +134,15 @@ import { wordsFor } from "../game3d/standingWordsV3";
 import { withGameStandingLabels } from "../game3d/standingLabelsWordsV1";
 import { webglSupported } from "../game3d/webgl";
 import BookOfWisdom from "../game3d/BookOfWisdom";
+import LandPlainPanel from "../game3d/LandPlainPanel";
+import StarterCheckCard from "../game3d/StarterCheckCard";
+import { StarterLive, StarterNote } from "../game3d/StarterHud";
+import { handoverTarget } from "../game3d/handoverV1";
+import { RESULT_MS } from "../game3d/starterPlanV2";
+import { SHOW_OF_PAGE, cardWaits, loadRealRead, saveRealRead, wallStoneFor, wallsCardFor } from "../game3d/wallStoneV1";
+import type { ShowSpot } from "../game3d/wallStoneV1";
+import { WALL_STONE_WORDS } from "../game3d/wallStoneWordsV1";
+import type { StoneTier } from "../game3d/wallStoneWordsV1";
 import PracticeYardHud from "../game3d/PracticeYardHud";
 import { usePracticeYard } from "../game3d/usePracticeYard";
 import {
@@ -645,8 +654,60 @@ export default function Game3DPage() {
   // The yard's one-shot cues (#498) go through the page's sound: silent unless the player turned it on.
   const yard = usePracticeYard({ inYard, initial: boot.starter, storage: guideStorage, playCues: sound.cue });
   const { starter, updateStarter } = yard;
-  // While a starter card or the Book is open, its own keys act and the page's hotkeys (E, T, Q, G, P) stay quiet.
-  const starterCardOpen = yard.cardOpenRef;
+
+  // --- Your first real tower (#550, "Close the loop" step 3) -----------------------------------------------------------
+  // "Bring your real fortress" and every "Show me" go to one land: your largest tower (`handoverV1`). The wall stone there
+  // carves the stored walls; the "Which walls?" card asks once ever, kept in this browser only.
+  const handover = useMemo(() => handoverTarget(state), [state]);
+  const [realRead, setRealRead] = useState(() => loadRealRead(guideStorage()));
+  // The card while open: the choices already missed (null: closed). Then the result line for a moment.
+  const [wallsMissed, setWallsMissed] = useState<StoneTier[] | null>(null);
+  const [wallsNote, setWallsNote] = useState<string | null>(null);
+  // The spot a Book page's "Show me" rang, on which land, until you reach it.
+  const [showing, setShowing] = useState<{ holdingId: string; spot: ShowSpot } | null>(null);
+  const landTower = useMemo(() => (room && state ? (state.towers.find((t) => t.holding_id === room) ?? null) : null), [room, state]);
+  const wallsCard = useMemo(
+    () =>
+      landTower && cardWaits(landTower, { learnedWalls: starter.pages.includes("walls"), read: realRead, sample: isSample })
+        ? wallsCardFor(landTower)
+        : null,
+    [landTower, starter.pages, realRead, isSample],
+  );
+  const stone = useMemo(() => (landTower ? wallStoneFor(landTower, { sample: isSample, knockFirst: wallsCard !== null }) : null), [landTower, isSample, wallsCard]);
+  const clearShowing = useCallback(() => setShowing(null), []);
+  const sceneRoom = useMemo<RoomView | null>(
+    () => (roomView ? { ...roomView, stone: stone ?? undefined, showing: showing && showing.holdingId === roomView.holdingId ? showing.spot : null, onShowReached: clearShowing } : null),
+    [roomView, stone, showing, clearShowing],
+  );
+  // A ring left on a land you walked out of is put away; the card closes when you leave its land.
+  useEffect(() => {
+    if (!areaSettled) return;
+    if (showing && room !== showing.holdingId) setShowing(null);
+    if (!wallsCard) setWallsMissed(null);
+  }, [areaSettled, room, showing, wallsCard]);
+  useEffect(() => {
+    if (!wallsNote) return;
+    const t = window.setTimeout(() => setWallsNote(null), RESULT_MS);
+    return () => window.clearTimeout(t);
+  }, [wallsNote]);
+  const pickWalls = useCallback(
+    (id: string) => {
+      if (!wallsCard) return;
+      if (id === wallsCard.right) {
+        saveRealRead(guideStorage());
+        setRealRead(true);
+        setWallsMissed(null);
+        setWallsNote(`${WALL_STONE_WORDS.card.result(wallsCard.right)} ${WALL_STONE_WORDS.card.page}`);
+        return;
+      }
+      setWallsMissed((m) => (m && !m.includes(id as StoneTier) ? [...m, id as StoneTier] : m));
+    },
+    [wallsCard],
+  );
+
+  // While a starter card, the Book or the "Which walls?" card is open, its own keys act and the page's hotkeys (E, T, Q, G, P) stay quiet.
+  const starterCardOpen = useRef(false);
+  starterCardOpen.current = yard.cardOpenRef.current || wallsMissed !== null;
   // A newcomer meets only the practice until it is finished or skipped (#497): three doors say "After practice", their
   // pages leave "Where to?", and the Standing and round cards wait.
   const newcomerHidden = expertHidden(starter);
@@ -898,6 +959,26 @@ export default function Game3DPage() {
     setPlainOpen(false);
     dispatchArea({ type: "leave" });
   }, [closeLand]);
+  // "Bring your real fortress" (#550): your largest tower's land in one go. No holdings: back to the courtyard, where Sal's
+  // counter opens (the Guide's first step). Before the towers load it is the courtyard, as before this step.
+  const goReal = useCallback(() => {
+    if (handover.kind === "land") {
+      if (areaState.current.id !== "holding" || areaState.current.holdingId !== handover.holdingId) enterArea({ id: "holding", holdingId: handover.holdingId });
+      return;
+    }
+    if (areaState.current.id !== "courtyard") leaveArea();
+    if (handover.kind === "sal") openBooth("sal");
+  }, [handover, areaState, enterArea, leaveArea, openBooth]);
+  // "Show me" on a Book page (#550): close the Book, go to that land, and ring the spot the page points at.
+  const showMe = useCallback(
+    (page: keyof typeof SHOW_OF_PAGE) => {
+      if (handover.kind !== "land") return;
+      setShowing({ holdingId: handover.holdingId, spot: SHOW_OF_PAGE[page] });
+      yard.closeBook();
+      goReal();
+    },
+    [handover, yard, goReal],
+  );
   // "Skip practice" (#497): one tap, no confirm. Everything shows; in the yard it also walks you out to the courtyard.
   const skipNow = useCallback(() => {
     updateStarter(skipPractice);
@@ -1110,6 +1191,16 @@ export default function Game3DPage() {
       },
     },
     table: { prompt: () => (report ? null : (tableNote ?? "Press E to open the latest report")), press: () => room && openReport(room) },
+    // The wall stone (#550): E knocks, and the "Which walls?" card opens, only while that card waits here. Otherwise the stone
+    // says its walls by itself and E has nothing to do.
+    wallStone: {
+      prompt: () => (wallsCard && wallsMissed === null ? WALL_STONE_WORDS.prompt : null),
+      press: () => {
+        if (!wallsCard || wallsMissed !== null) return;
+        if (document.pointerLockElement) document.exitPointerLock();
+        setWallsMissed([]);
+      },
+    },
     lantern: {
       prompt: (at) => {
         const lan = roomView?.lanterns.find((l) => l.check === at.id);
@@ -1436,7 +1527,7 @@ export default function Game3DPage() {
     <div ref={fitRef} style={{ height: fitStyle }} className={`relative ${touch ? "min-h-[160px]" : "min-h-[480px]"} w-full overflow-hidden bg-surface`}>
       <SceneBoundary fallback={<Unavailable />}>
         <Suspense fallback={null}>
-          <Scene world={shownWorld} area={area} room={roomView} hold={isMoving(areaState)} look={look} onFieldPresets={onFieldPresets} onLockChange={setLocked} onStats={setStats} statsDetail={showPerf} label={touch ? TOUCH_WORDS.canvas : undefined} />
+          <Scene world={shownWorld} area={area} room={sceneRoom} hold={isMoving(areaState)} look={look} onFieldPresets={onFieldPresets} onLockChange={setLocked} onStats={setStats} statsDetail={showPerf} label={touch ? TOUCH_WORDS.canvas : undefined} />
         </Suspense>
         {/* Until the world (or the place just entered) is drawn, say so (#479). Inside the boundary, so a crashed scene shows
             only the "unavailable" card, never a loading line that never ends. */}
@@ -1571,6 +1662,17 @@ export default function Game3DPage() {
         >
           {PLAIN_VIEW}
         </button>
+      ) : roomView ? (
+        // On a holding's land the Plain view is that land's own facts (#550), with a link on to the whole fortress.
+        <button
+          type="button"
+          title={PLAIN_VIEW_TITLE}
+          aria-pressed={plainOpen}
+          onClick={() => setPlainOpen((v) => !v)}
+          className="g3d-plain absolute left-3 top-[4.5rem] z-30 md:top-3 rounded border border-border bg-surface/90 px-3 py-1.5 text-sm text-ink hover:opacity-80"
+        >
+          {PLAIN_VIEW}
+        </button>
       ) : (
         <Link
           to="/fortress"
@@ -1581,9 +1683,32 @@ export default function Game3DPage() {
           {PLAIN_VIEW}
         </Link>
       )}
-      {inYard && <PracticeYardHud yard={yard} plateUp={plate !== null} onSkip={newcomerHidden ? skipNow : undefined} onReal={leaveArea} />}
+      {inYard && <PracticeYardHud yard={yard} plateUp={plate !== null} onSkip={newcomerHidden ? skipNow : undefined} onReal={goReal} />}
       {/* The Book of Wisdom: from the lectern in the yard, or the first Quests card outside (#494). */}
-      {yard.bookOpen && <BookOfWisdom pages={starter.pages} blocked={yard.unkept} onClose={yard.closeBook} />}
+      {yard.bookOpen && (
+        <BookOfWisdom
+          pages={starter.pages}
+          blocked={yard.unkept}
+          onClose={yard.closeBook}
+          realRead={realRead}
+          onShow={handover.kind === "land" ? showMe : undefined}
+          noTowers={handover.kind === "sal"}
+        />
+      )}
+      {/* The "Which walls?" card (#550): the practice yard's check card, here reading a real tower's stored walls. */}
+      {wallsCard && wallsMissed !== null && (
+        <StarterCheckCard
+          title={`${wallsCard.fact}. ${WALL_STONE_WORDS.card.title}`}
+          line={wallsMissed.length > 0 ? WALL_STONE_WORDS.card.miss(wallsCard.fact) : WALL_STONE_WORDS.card.taught}
+          missed={wallsMissed.length > 0}
+          choices={wallsCard.rows.map((r) => ({ id: r.tier, label: r.line, tried: wallsMissed.includes(r.tier) }))}
+          onPick={pickWalls}
+          onClose={() => setWallsMissed(null)}
+        />
+      )}
+      {wallsNote && <StarterNote text={wallsNote} />}
+      {roomView && <StarterLive text={wallsNote ?? (wallsCard && wallsMissed && wallsMissed.length > 0 ? WALL_STONE_WORDS.card.miss(wallsCard.fact).text : "")} />}
+      {roomView && plainOpen && landTower && <LandPlainPanel tower={landTower} sample={isSample} onClose={() => setPlainOpen(false)} />}
       {backOutside && (
         <button
           type="button"

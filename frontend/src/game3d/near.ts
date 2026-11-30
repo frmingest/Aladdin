@@ -78,6 +78,7 @@ import { PERCH, PERCH_LEAVE_RANGE, PERCH_RANGE, WATCH_LEAVE_RANGE, WATCH_POST, W
 import { VAULT, VAULT_LEAVE_RANGE, VAULT_RANGE } from "./vaultPlan";
 import { DIALS_LEAVE_RANGE, DIALS_RANGE, TOWER_DOOR_LEAVE_RANGE, TOWER_DOOR_RANGE, nearDials, nearTowerDoor } from "./weatherTowerRoomLogic";
 import type { SurveyCheckId } from "../lib/survey";
+import { WALL_STONE_LEAVE_RANGE, WALL_STONE_RANGE, nearWallStone } from "./wallStoneV1";
 
 export interface NearTarget<K> {
   id: K;
@@ -128,6 +129,8 @@ export interface Nears {
   table: boolean;
   /** Which survey lantern you stand at in a holding's land. */
   lantern: SurveyCheckId | null;
+  /** At the wall stone of a holding's land (#550). */
+  wallStone: boolean;
   /** At the gate of a holding's land. */
   landGate: boolean;
   building: BuildingId | null;
@@ -178,6 +181,7 @@ export const NO_NEARS: Nears = {
   shelf: null,
   table: false,
   lantern: null,
+  wallStone: false,
   landGate: false,
   building: null,
   board: null,
@@ -204,7 +208,7 @@ export const NO_NEARS: Nears = {
 /** The spots that are one of several: the answer carries which one. */
 type ManyKind = "npc" | "tower" | "booth" | "stall" | "shelf" | "lantern" | "building" | "fieldSpot" | "board" | "mintLever";
 /** The spots there is one of. */
-type OneKind = "desk" | "drill" | "quarterGate" | "lemonGate" | "sign" | "vault" | "watch" | "perch" | "realm" | "hourglass" | "table" | "shelves" | "dials" | "mintSpan" | "mintPress" | "mintBook" | "counter" | "station" | "lectern";
+type OneKind = "desk" | "drill" | "quarterGate" | "lemonGate" | "sign" | "vault" | "watch" | "perch" | "realm" | "hourglass" | "table" | "wallStone" | "shelves" | "dials" | "mintSpan" | "mintPress" | "mintBook" | "counter" | "station" | "lectern";
 
 export type Standing =
   | { kind: "none" }
@@ -311,6 +315,8 @@ export const SPOTS: readonly Spot[] = [
   }),
   spot({ key: "table", kind: "table", area: "holding", detect: ranged(nearLandTable, TABLE_RANGE, TABLE_LEAVE_RANGE) }),
   spot({ key: "lantern", kind: "lantern", area: "holding", detect: (pos, held, w) => nearestLantern(pos, w.lanterns, held) }),
+  // The wall stone (#550) stands a step from where you arrive, clear of every other spot on the land (test).
+  spot({ key: "wallStone", kind: "wallStone", area: "holding", detect: ranged(nearWallStone, WALL_STONE_RANGE, WALL_STONE_LEAVE_RANGE) }),
   spot({ key: "landGate", kind: "leave", area: "holding", detect: single(LAND_GATE, LAND_GATE_RANGE, LAND_GATE_LEAVE_RANGE) }),
 
   // The Town Hall.

@@ -28,6 +28,9 @@ import { LAND_WORDS } from "./holdingLandWordsV1";
 import type { Shelf } from "./libraryShelves";
 import WorldLabel from "./WorldLabel";
 import WorldSign from "./WorldSign";
+import WallStone from "./WallStone";
+import ShowMeRing from "./ShowMeRing";
+import type { ShowSpot, WallStoneView } from "./wallStoneV1";
 
 const GRASS = LAND_COLOURS.grass;
 const PADDOCK = LAND_COLOURS.paddock;
@@ -78,6 +81,11 @@ interface Props {
   /** The holding's own tower for the middle (`centreTowerFor`), and the price post's facts (`pricePostFor`). */
   centre: LandCentreSlot;
   price: PricePostData;
+  /** The wall stone's facts (`wallStoneFor`, #550). Unknown stays "?" in mist. */
+  stone?: WallStoneView;
+  /** The spot a Book page's "Show me" rang, until you reach it (#550). */
+  showing?: ShowSpot | null;
+  onShowReached?: () => void;
 }
 
 /**
@@ -86,10 +94,11 @@ interface Props {
  * Only the size of the ground follows the size class. Nothing here reads a verdict, and nothing is red or green.
  * The four survey lanterns stand in an arc across the land (PR 2); the holding's own tower and the price post stand in PR 3.
  */
-export default function HoldingLand({ ticker, gap = null, gate, radius, shelves, pos, lanterns, centre, price }: Props) {
+export default function HoldingLand({ ticker, gap = null, gate, radius, shelves, pos, lanterns, centre, price, stone, showing = null, onShowReached }: Props) {
   // The shelf and the lantern you stand at light up; the one watcher (near.ts) says which.
   const active = useNear("shelf");
   const activeLantern = useNear("lantern");
+  const atStone = useNear("wallStone");
   const byId = new Map(shelves.map((s) => [s.id, s]));
   const { x: hx0, z: hz0, hx, hz } = RECORDS_HOUSE;
   const west = hx0 - hx;
@@ -222,6 +231,10 @@ export default function HoldingLand({ ticker, gap = null, gate, radius, shelves,
       {/* The holding's own tower in the middle: its real wall, crown, cracks and moat, or a pale ghost when unknown. */}
       <LandCentre slot={centre} />
       <PricePost post={price} pos={pos} />
+
+      {/* The wall stone (#550) carries facts (tier, number, moss), so it sits outside the batch too. */}
+      {stone && <WallStone view={stone} active={atStone} />}
+      {showing && <ShowMeRing spot={showing} pos={pos} onReached={onShowReached} />}
 
       {/* The survey lanterns carry facts, so they sit outside the batch of still pieces. */}
       {lanterns.map((l) => (

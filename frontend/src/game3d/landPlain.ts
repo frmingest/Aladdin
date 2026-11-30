@@ -1,0 +1,61 @@
+/**
+ * The rows of a holding land's own Plain view (#550). Pure: every value is the backend's stored text or number, only
+ * formatted; nothing is worked out here.
+ */
+import { formatWallInput } from "../lib/fortress";
+import type { GameTower } from "../lib/types";
+import { FRESH_WORDS, LAND_WORDS, STORM_WORDS, WHY_WORDS } from "./shelfSignsV2";
+import { LAND_PLAIN_WORDS as W } from "./landPlainWordsV1";
+
+export type PlainTower = Pick<
+  GameTower,
+  | "name"
+  | "ticker"
+  | "wall"
+  | "wall_reason"
+  | "wall_inputs"
+  | "wall_margins"
+  | "freshness"
+  | "analysis_age_days"
+  | "moat"
+  | "land"
+  | "land_reason"
+  | "margin_of_safety_pct"
+  | "thesis"
+  | "siege_exposure"
+  | "siege_shock_pct"
+>;
+
+export interface PlainRow {
+  key: keyof typeof W.rows;
+  label: string;
+  values: string[];
+}
+
+/** One decimal of a stored fraction, as a percent, for show only. */
+function pctOfFraction(raw: string | null): string | null {
+  if (raw === null) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? (n * 100).toFixed(1) : null;
+}
+
+/** The land's facts as labelled lines. Every value is the backend's stored text or number, only formatted. */
+export function landPlainRows(t: PlainTower): PlainRow[] {
+  const inputs = Object.entries(t.wall_inputs ?? {}).map(([k, v]) => formatWallInput(k, v));
+  const edges = (t.wall_margins ?? []).map((m) => m.text).filter(Boolean);
+  const shock = pctOfFraction(t.siege_shock_pct);
+  return [
+    { key: "walls", label: W.rows.walls, values: [W.wall[t.wall] ?? t.wall, t.wall_reason] },
+    { key: "wallNumbers", label: W.rows.wallNumbers, values: inputs.length > 0 ? inputs : [W.none] },
+    { key: "edges", label: W.rows.edges, values: edges.length > 0 ? edges : [W.none] },
+    { key: "look", label: W.rows.look, values: [t.analysis_age_days === null ? W.never : W.age(t.analysis_age_days), FRESH_WORDS[t.freshness]] },
+    { key: "moat", label: W.rows.moat, values: [W.moat[t.moat] ?? t.moat] },
+    {
+      key: "price",
+      label: W.rows.price,
+      values: [LAND_WORDS[t.land], ...(t.margin_of_safety_pct !== null ? [W.mos(t.margin_of_safety_pct)] : []), t.land_reason],
+    },
+    { key: "why", label: W.rows.why, values: [WHY_WORDS[t.thesis]] },
+    { key: "storm", label: W.rows.storm, values: [STORM_WORDS[t.siege_exposure], ...(shock !== null ? [W.shock(shock)] : [])] },
+  ];
+}
