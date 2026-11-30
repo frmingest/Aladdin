@@ -521,4 +521,75 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await expect(page.getByTestId("starter-note")).toHaveCount(0);
     await problems.assertNone();
   });
+
+  // #547: the second storm's fridge plate stays up until its card opens (3 s, no tap added), with no fall under reduced
+  // motion. A reload into the second storm shows the plate again before the card, since the plate says why the debt grew.
+  test("second storm: the fridge plate holds until the card opens, also on a reload", async ({ page }) => {
+    test.setTimeout(180_000);
+    const problems = watch(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((key) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem(
+        key,
+        JSON.stringify({ pages: [], finished: true, skipped: false, run: { beat: "price", second: true, picks: { company: "pip", walls: ["granite"], moat: ["recipe"] } } }),
+      );
+    }, STARTER_KEY);
+    // Record when the plate comes and goes and when the storm card opens, in the page itself: a check by polling after a fixed
+    // wait raced the plate's 3 s on a slow machine (#563).
+    await page.addInitScript(() => {
+      const w = window as unknown as { __notes?: { text: string; at: number; gone?: number; motion: string }[]; __cardAt?: number };
+      w.__notes = [];
+      const NOTE = '[data-testid="starter-note"]';
+      const CARD = '[role="dialog"][aria-label^="Storm!"]';
+      const find = (n: Element, sel: string) => (n.matches(sel) ? n : n.querySelector(sel));
+      new MutationObserver((changes) => {
+        const now = performance.now();
+        for (const c of changes) {
+          for (const n of c.removedNodes) {
+            if (!(n instanceof Element) || !find(n, NOTE)) continue;
+            const open = w.__notes!.find((x) => x.gone === undefined);
+            if (open) open.gone = now;
+          }
+          for (const n of c.addedNodes) {
+            if (!(n instanceof Element)) continue;
+            const note = find(n, NOTE);
+            if (note) w.__notes!.push({ text: note.textContent ?? "", at: now, motion: getComputedStyle(note).animationName });
+            if (find(n, CARD) && w.__cardAt === undefined) w.__cardAt = now;
+          }
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const fridge = "The fridge broke. Pip's borrowed 10 coins.";
+    const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
+    /** The fridge plate as recorded in this load: when it came, when it went, its animation, and when the storm card opened. */
+    const fridgeRecord = () =>
+      page.evaluate((text) => {
+        const w = window as unknown as { __notes?: { text: string; at: number; gone?: number; motion: string }[]; __cardAt?: number };
+        const n = (w.__notes ?? []).find((x) => x.text === text);
+        return n ? { upMs: n.gone === undefined ? null : n.gone - n.at, motion: n.motion, cardAfterMs: w.__cardAt === undefined ? null : w.__cardAt - n.at } : null;
+      }, fridge);
+    /** The plate stayed up at least 2 s (the old fall was 1.4 s), with no animation, and the card opened only as it went. */
+    const expectFridgeHeld = async () => {
+      await expect(storm).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("starter-note")).toHaveCount(0);
+      const r = await fridgeRecord();
+      expect(r, "the fridge plate showed").not.toBeNull();
+      expect(r!.motion, "reduced motion: no fade or slide").toBe("none");
+      expect(r!.upMs, "the plate stayed up at least 2 s").toBeGreaterThanOrEqual(2_000);
+      expect(r!.cardAfterMs, "the card opened only once the plate went").toBeGreaterThanOrEqual(r!.upMs!);
+    };
+
+    await openYard(page);
+    const price = page.getByRole("dialog", { name: "Worth about 10. Price 7. How much room?" });
+    await expect(price).toBeVisible({ timeout: 30_000 });
+    await page.keyboard.press("1"); // Lots of room
+    await expectFridgeHeld();
+
+    // A reload into the second storm shows the plate again before the card.
+    await openYard(page);
+    await expectFridgeHeld();
+    await problems.assertNone();
+  });
 });
