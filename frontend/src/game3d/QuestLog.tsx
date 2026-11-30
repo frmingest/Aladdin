@@ -49,7 +49,7 @@ import WireList from "./WireList";
 import { fallPercent } from "./stormDrill";
 import type { DrillQuestState } from "./stormDrill";
 import { DRILL_GOAL, DRILL_TITLE } from "./stormDrillWordsV1";
-import { STARTER_WORDS } from "./starterWordsV3";
+import { STARTER_WORDS } from "./starterWordsV4";
 import { REAL_STEP_ORDER, REAL_WORDS } from "./guideWordsV3";
 import type { RealSteps } from "./starterGateV1";
 import { useTouchScreen } from "./useTouchScreen";

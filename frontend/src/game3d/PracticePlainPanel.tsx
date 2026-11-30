@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { STARTER_WORDS } from "./starterWordsV3";
+import { STARTER_WORDS } from "./starterWordsV4";
 
 type RowKey = keyof typeof STARTER_WORDS.plain.rows;
 

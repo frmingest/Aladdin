@@ -50,7 +50,7 @@ function recordApi(page: Page): () => { method: string; url: string; body: strin
   return () => seen;
 }
 
-type Run = { beat: string; picks: Record<string, unknown>; second?: true };
+type Run = { beat: string; picks: Record<string, unknown>; storm?: string; carried?: [string, string] };
 const AFTER_PICK: Run = { beat: "walls", picks: { company: "pip" } };
 
 async function assertNoWrite(page: Page, before: Record<string, string>, api: () => { method: string; url: string; body: string }[], run: Run = AFTER_PICK) {
@@ -259,15 +259,19 @@ async function playToStormByKeyboard(page: Page) {
   }
 }
 
-/** The end of a full run, then "Play again" with the second storm (beat 6b), then the end again: no banner the second time. */
+/**
+ * The end of a full run, then "Play again" with the fridge storm (#549): the why from run 1 ("It starts owing a lot") is
+ * carried in, the bell rings, "Look again" takes the sheet down and a fresh why is pinned. No banner the second time.
+ */
 const AFTER_PLAY_AGAIN: Run = {
   beat: "end",
-  picks: { company: "pip", walls: ["granite"], moat: ["recipe"], price: ["lots"], storm: ["price", "owes"], why: ["price", "owing"] },
-  second: true,
-} as Run;
+  picks: { company: "pip", walls: ["granite"], moat: ["recipe"], price: ["lots"], storm: ["price", "owes"], look: ["again"], why: ["price", "owing"] },
+  storm: "fridge",
+  carried: ["money", "owing"],
+};
 
 test.describe("practice yard: the whole starter and Play again make no write", () => {
-  test("keyboard: every beat with one miss at each check, the end, Play again with the second storm; the Book is full outside", async ({ page }) => {
+  test("keyboard: every beat with one miss at each check, the end, Play again with your why and the bell; the Book is full outside", async ({ page }) => {
     // Two runs, a walk out and the courtyard's load on CI's software WebGL take about three minutes.
     test.setTimeout(420_000);
     const problems = watch(page);
@@ -311,8 +315,9 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await plain.getByRole("button", { name: "Close" }).click();
     await assertNoWrite(page, before, api, AFTER_CHECKS);
 
-    // Beat 7 (#496): pin the why, two keys. All five pages: the banner and the cheer, then Barren and the two buttons.
-    await pinWhyByKeyboard(page, ["1", "1"], "New page: Write it down");
+    // Beat 7 (#496): pin the why, two keys ("It makes money every year", wrong if "It starts owing a lot"). All five pages:
+    // the banner and the cheer, then Barren and the two buttons.
+    await pinWhyByKeyboard(page, ["1", "2"], "New page: Write it down");
     const end = page.getByTestId("starter-end");
     await expect(end).toBeVisible({ timeout: 30_000 });
     await expect(end).toContainText("You can read a tower now. Next, real ones.");
@@ -322,7 +327,7 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     expect(saved.banner).toBe("now");
     expect([...saved.pages].sort()).toEqual(["moat", "room", "storms", "walls", "why"]);
 
-    // Play again: back at Sal's counter, the Book kept. The second storm: the fridge broke, owes 15, brick walls.
+    // Play again: back at Sal's counter, the Book and the why kept. The fridge storm: it broke, owes 15, brick walls.
     await end.getByRole("button", { name: "Play again" }).click();
     await expect(card).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press("1");
@@ -337,12 +342,22 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await page.keyboard.press("2"); // It owes more now
     await expect(storm2).toHaveCount(0);
     await expectResult(page, "Storms", "It owes more now. The walls cracked.", "Already in your book.");
+    // #549: owing more is what run 1's "wrong if" named, so the bell rings, then "Check your why" opens with that line.
+    await expectNote(page, "Ding! What proves you wrong just happened.");
+    const look = page.getByRole("dialog", { name: "Check your why" });
+    await expect(look).toBeVisible({ timeout: 30_000 });
+    await expect(look.getByText("Wrong if: It starts owing a lot. Did that happen?")).toBeFocused();
+    await page.keyboard.press("1"); // Look again
+    await expect(look).toHaveCount(0);
+    await expectResult(page, "Check your why", "Sheet down. Write a fresh why.", "New page: Check your why", "Write it, wait, look again.");
     await pinWhyByKeyboard(page, ["3", "2"], "Already in your book.");
     await expect(end).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: /Plain view/ }).click();
     await expect(plain).toContainText("Brick. Owes 15. Made 10 last year.");
     await expect(plain).toContainText("Every price fell 30%: 4.9 coins. Borrowed 10, so it owes 15.");
     await expect(plain).toContainText("Low 7, middle 9, high 11 coins.");
+    await expect(plain).toContainText("Rang: the storm was your wrong if.");
+    await expect(plain).toContainText("Why: Price below worth. Wrong if: It starts owing a lot.");
     await plain.getByRole("button", { name: "Close" }).click();
     saved = JSON.parse((await storage(page))[STARTER_KEY]);
     expect(saved.banner).toBe("done");
@@ -357,7 +372,7 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await expect(page.getByTestId("practice-tag")).toBeVisible();
 
     await assertNoWrite(page, before, api, AFTER_PLAY_AGAIN);
-    expect(JSON.parse((await storage(page))[STARTER_KEY]).pages).toEqual(["walls", "moat", "room", "storms", "why"]);
+    expect(JSON.parse((await storage(page))[STARTER_KEY]).pages).toEqual(["walls", "moat", "room", "storms", "why", "check"]);
 
     // The made-up company never reaches a real list: walk out and read the courtyard's Towers panel.
     await page.keyboard.press("b");
@@ -381,6 +396,7 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await expect(page_("Room to be wrong")).toContainText("That gap is room to be wrong.");
     await expect(page_("Storms")).toContainText("The price fell. The business did not.");
     await expect(page_("Write it down")).toContainText("Write why you own it, and what proves you wrong.");
+    await expect(page_("Check your why")).toContainText("When what proves you wrong happens, look again.");
     await expect(book).not.toContainText(/\d+\s*of\s*\d+/);
     await page.keyboard.press("Escape");
     await expect(book).toHaveCount(0);
@@ -519,6 +535,63 @@ test.describe("practice yard: the whole starter and Play again make no write", (
     await openYard(page);
     await expect(storm).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("starter-note")).toHaveCount(0);
+    await problems.assertNone();
+  });
+
+  // #549: the third storm is a rainy summer. With a carried "wrong if" that it does not name, the bell stays quiet and "It
+  // still stands" is right: the page is earned, the sheet stays and the run ends. Reduced motion: no swing, no fall.
+  test("rainy summer with a quiet bell: It still stands keeps the why and earns the page", async ({ page }) => {
+    test.setTimeout(180_000);
+    const problems = watch(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((key) => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          pages: ["walls", "moat", "room", "storms", "why"],
+          finished: true,
+          skipped: false,
+          banner: "done",
+          run: { beat: "price", storm: "rainy", carried: ["recipe", "copied"], picks: { company: "pip", walls: ["granite"], moat: ["recipe"] } },
+        }),
+      );
+    }, STARTER_KEY);
+    await openYard(page);
+    const price = page.getByRole("dialog", { name: "Worth about 10. Price 7. How much room?" });
+    await expect(price).toBeVisible({ timeout: 30_000 });
+    await expect(price.getByText("Worth 10, price 7. That gap is room to be wrong.")).toBeFocused();
+    await page.keyboard.press("1"); // Lots of room
+    await expectNote(page, "Rain all summer. Pip's made 4 coins, not 10.");
+    const storm = page.getByRole("dialog", { name: "Storm! Prices fell 30%. What changed?" });
+    await expect(storm).toBeVisible({ timeout: 30_000 });
+    await expect(storm.getByText("Look at the cards, then the price.")).toBeFocused();
+    await page.keyboard.press("3"); // Only the price: wrong in the rain
+    await expect(storm).toContainText("Made 4, not 10. Look again.");
+    await settle(page);
+    await page.keyboard.press("1"); // The lemonade got worse
+    await expectResult(page, "Storms", "Rain kept customers away. The walls cracked.", "Already in your book.", "Fewer customers is news.");
+    // "Someone copies the recipe" is not what rain does: no bell, straight to the card.
+    const look = page.getByRole("dialog", { name: "Check your why" });
+    await expect(look).toBeVisible({ timeout: 30_000 });
+    await expect(look.getByText("Wrong if: Someone copies the recipe. Did that happen?")).toBeFocused();
+    const notes = await page.evaluate(() => ((window as unknown as { __plates?: { label: string; text: string }[] }).__plates ?? []).filter((p) => p.label === "note").map((p) => p.text));
+    expect(notes).not.toContain("Ding! What proves you wrong just happened.");
+    await page.keyboard.press("2"); // It still stands
+    await expectResult(page, "Check your why", "Your why still stands.", "New page: Check your why", "Check it after the next storm.");
+    const end = page.getByTestId("starter-end");
+    await expect(end).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: /Plain view/ }).click();
+    const plain = page.getByRole("complementary", { name: "Practice yard, plain" });
+    await expect(plain).toContainText("Year 1: 6 coins. Year 2: 8. Year 3: 4.");
+    await expect(plain).toContainText("Brick. Owes 5. Made 4 last year. More than one year: brick.");
+    await expect(plain).toContainText("Every price fell 30%: 4.9 coins. Rain all summer: made 4.");
+    await expect(plain).toContainText("Quiet: the storm was not your wrong if.");
+    await expect(plain).toContainText("Why: People love the recipe. Wrong if: Someone copies the recipe.");
+    const saved = JSON.parse((await storage(page))[STARTER_KEY]);
+    expect(saved.pages).toEqual(["walls", "moat", "room", "storms", "why", "check"]);
+    expect(saved.run).toMatchObject({ beat: "end", storm: "rainy", picks: { look: ["stands"], why: ["recipe", "copied"] } });
     await problems.assertNone();
   });
 

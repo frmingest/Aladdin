@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { endKeyBlocked } from "./practiceYardLogic";
-import { SPEAKERS, STARTER_WORDS } from "./starterWordsV3";
+import { SPEAKERS, STARTER_WORDS } from "./starterWordsV4";
 import { GATE_WORDS } from "./guideWordsV3";
-import type { Line } from "./starterWordsV3";
+import type { Line } from "./starterWordsV4";
 
 /**
  * The practice yard's heads-up line (#493): the goal strip and the practice tag, under the toolbar (lower on a phone, clear of
