@@ -70,7 +70,8 @@ function Seal({ state, x, y, z }: { state: CapsuleState; x: number; y: number; z
 
 /** One book: the same box for every decision, leather from the flat Hall's own mapping, a ribbon when a review is owed. */
 /** How far a pulled book comes out of the shelf toward you (#551), and how fast it slides (about a quarter second). */
-const PULL_OUT = 0.32;
+// Most of a book's depth: far enough that the moved book shows from the shelf spot (UX review).
+const PULL_OUT = 0.55;
 const PULL_RATE = 12;
 
 function Book({ b, pulled = false }: { b: BookPlan; pulled?: boolean }) {

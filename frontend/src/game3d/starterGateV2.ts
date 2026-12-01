@@ -19,7 +19,7 @@
  */
 import { expertHidden } from "./starterGateV1";
 import type { PlaceId } from "./parity3d";
-import { bookFull } from "./starterPlanV5";
+import { PAGES as ALL_PAGES, bookFull } from "./starterPlanV5";
 import type { PageId, StarterSaved } from "./starterPlanV5";
 import type { BuildingId } from "./townPlan";
 
@@ -46,6 +46,8 @@ export const KEY_PAGE: Readonly<Record<KeyedPlace, PageId>> = { drill: "storms",
 /** The buildings that stay "Later" until the Book is full, and their "Where to?" places. */
 export const LATER_BUILDINGS: readonly BuildingId[] = ["townhall", "weather", "mint"];
 export const LATER_PLACES: readonly PlaceId[] = ["townhall", "mint"];
+/** The first five pages, which "Later" waits for (the banner's own test, `bookFull`). */
+const BANNER_PAGES = ALL_PAGES.filter((p) => p !== "check");
 
 /** A newcomer still learning: the gate called this browser new, and the player has not skipped. Finishing alone is not enough. */
 export function learning(s: StarterSaved): boolean {
@@ -53,7 +55,7 @@ export function learning(s: StarterSaved): boolean {
 }
 
 /** Why a door is shut, or null when it is open. */
-export type Lock = { kind: "practice" } | { kind: "page"; page: PageId } | { kind: "later" };
+export type Lock = { kind: "practice" } | { kind: "page"; page: PageId } | { kind: "later"; missing: readonly PageId[] };
 
 /** The lock on a place a Book page opens: "After practice" while the practice is on, then the page it waits for. */
 export function keyedLock(s: StarterSaved, place: KeyedPlace): Lock | null {
@@ -64,7 +66,8 @@ export function keyedLock(s: StarterSaved, place: KeyedPlace): Lock | null {
 /** The lock on the Town Hall, the Weather Tower and the Royal Mint: "After practice", then "Later" until the Book is full. */
 export function laterLock(s: StarterSaved): Lock | null {
   if (!learning(s) || bookFull(s)) return null;
-  return expertHidden(s) ? { kind: "practice" } : { kind: "later" };
+  // The door names what is missing: "the Book is full" would be untrue, the Book has a sixth page (game-designer review).
+  return expertHidden(s) ? { kind: "practice" } : { kind: "later", missing: BANNER_PAGES.filter((p) => !s.pages.includes(p)) };
 }
 
 /** The lock on a building's door in the Town, or null when it opens. Buildings that are not gated are always open. */

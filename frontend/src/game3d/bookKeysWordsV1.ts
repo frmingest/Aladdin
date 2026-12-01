@@ -16,7 +16,9 @@ export const BOOK_KEYS_WORDS = {
   pageNote: (page: keyof typeof STARTER_WORDS.book.pages) => `Earn "${titleOf(page)}" in the practice yard.`,
   /** The Town Hall, the Weather Tower and the Royal Mint, after the practice, until the Book is full. */
   later: "Later",
-  laterNote: "Opens when your Book is full.",
+  /** One first page missing: it is named. More: the line says the first five, never "full" (the Book has six). */
+  laterOne: (page: keyof typeof STARTER_WORDS.book.pages) => `Earn "${titleOf(page)}" to open.`,
+  laterMany: "Opens with your first five Book pages.",
   /** The one-tap way past every lock, under a shut door once the practice is over (before that it is "Skip practice"). */
   openAll: "Open every door",
   /** On a learned Book page that is a key: which door it opens (beside a key drawing). */
@@ -28,7 +30,10 @@ export const BOOK_KEYS_WORDS = {
 /** The plate and the line of a shut door. "After practice" keeps V1's words. */
 export function lockWords(lock: Lock): { plate: string; note: string } {
   if (lock.kind === "practice") return { plate: GATE_WORDS.afterPractice, note: GATE_WORDS.doorNote };
-  if (lock.kind === "later") return { plate: BOOK_KEYS_WORDS.later, note: BOOK_KEYS_WORDS.laterNote };
+  if (lock.kind === "later") {
+    const note = lock.missing.length === 1 ? BOOK_KEYS_WORDS.laterOne(lock.missing[0] as keyof typeof STARTER_WORDS.book.pages) : BOOK_KEYS_WORDS.laterMany;
+    return { plate: BOOK_KEYS_WORDS.later, note };
+  }
   return { plate: BOOK_KEYS_WORDS.needsPage, note: BOOK_KEYS_WORDS.pageNote(lock.page as keyof typeof STARTER_WORDS.book.pages) };
 }
 
@@ -41,7 +46,8 @@ export function bookKeysStrings(): string[] {
     w.pageNote("why"),
     w.pageNote("room"),
     w.later,
-    w.laterNote,
+    w.laterOne("moat"),
+    w.laterMany,
     w.openAll,
     ...Object.values(w.key),
     ...Object.values(w.rows).flatMap((r) => [r.title, r.blurb]),

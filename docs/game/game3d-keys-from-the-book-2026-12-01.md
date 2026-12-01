@@ -1,15 +1,19 @@
 # 3D: keys from the Book (2026-12-01)
 
 Issue #551, "Close the loop" step 4. Plan: `docs/game/game3d-next-phase-contest-2026-11-28.md` (sprint 4, decision 3).
-Status: **written, not yet deployed.** The PR that adds it is linked from the issue.
+Status: **written, not yet deployed.** A PR is open for it (linked from the issue once opened).
 
 ## In plain words
 
 For a new player, places now open because they understood something. Each Book page is a key to one door. The drill
-post moved onto the Siege Field. In the Hall of Records you can pull a book. It shows your old why next to today's flag on
-that tower. Nothing changes for a player who used the 3D game before.
+post moved onto the Siege Field. In the Hall of Records you can pull a book. It shows your old why next to that tower
+today. Nothing changes for a player who used the 3D game before.
 
 **Visual verb + scene:** *hang the key*, Book page and door; *pull a book*, Hall of Records shelves.
+
+**Fact to shape:** a held key page is a small iron key on the Book page; a shut door is its plate ("Needs a Book page",
+"Later") with the page named under it; today's flag is drawn by shape on the card (whole, half-way down, torn, a "?" on a
+bare pole, or a bare pole for an older book). **Identity (game-ux-designer):** Hall of Records 1 before, 2 after.
 
 ## Who sees what
 
@@ -19,9 +23,9 @@ no longer enough to open everything.
 | Place | Opens for a newcomer when | Before that, the door says |
 |---|---|---|
 | Storm Drill post | the Book holds **Storms** | "Needs a Book page" / Earn "Storms" in the practice yard. |
-| Hall of Records | the Book holds **Write it down** | the same, naming "Write it down" |
+| Hall of Records | the Book holds **Write it down** | the same, naming "Write it down" (in practice this page comes with the first pinned why, so after the practice the Hall is always open: writing it down is the act being taught) |
 | Market Quarter | the Book holds **Room to be wrong** | the same, naming "Room to be wrong" |
-| Town Hall, Weather Tower, Royal Mint | the Book holds all five first pages | "Later" / Opens when your Book is full. |
+| Town Hall, Weather Tower, Royal Mint | the Book holds the first five pages | "Later" / Earn "Moat" to open. (one page missing), else Opens with your first five Book pages. |
 
 - While the practice is on, every one of these doors keeps V1's "After practice" words.
 - Under every shut door there is one button: "Skip practice" during the practice, "Open every door" after it. It is the
@@ -41,7 +45,7 @@ everything at once. Faiz can change the rule in a `starterGateV3.ts`.
 - **Storm Drill** (under The Fortress): puts you in front of the drill post on the Siege Field, facing its board.
 - **Market Quarter** (under Market Street): walks you into the Quarter.
 
-Measured by the headless browser test `bookKeys.spec.ts`: G (or the button), then the row.
+Measured by the headless browser test `bookKeys.spec.ts`: the Where to? button, then the row.
 
 ## The drill post moved
 
@@ -57,9 +61,12 @@ E at the shelves pulls one book. It slides out of its slot (no slide under reduc
 
 - the company, and the date the decision was written;
 - **Your why then** and **Wrong if**: your own words from the journal, as written;
-- **Today's flag**: that holding's tower flag from the stored game state, drawn by shape (whole, half-way down, torn, or a
-  "?" on a bare pole) with the tower shelf's own words ("Your why still stands", "Something changed: read your why
-  again", "A wire rang"). A decision whose holding is no longer owned says "No tower now".
+- **Your tower today**: that holding's tower flag from the stored game state, drawn by shape (whole, half-way down, torn,
+  or a "?" on a bare pole) with the tower shelf's own words ("Your why still stands", "Something changed: read your why
+  again", "A wire rang"). Only the newest book for a holding shows it: the flag belongs to the tower's current why, so an
+  older book says "A newer why since <date>" on a bare pole (game-designer review). A decision whose holding is not in the
+  fortress today says "No tower now".
+- "Look-back owed" beside the date when the book wears a ribbon on the shelf.
 
 The first book pulled is the first that owes a look-back (it wears a ribbon), else the first on the shelves. "Next book"
 goes along the shelves. "Read the whole Hall" opens the Hall of Records page, which E used to open directly; with no book

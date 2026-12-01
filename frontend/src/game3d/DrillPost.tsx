@@ -16,8 +16,9 @@ export default function DrillPost() {
       <CuboidCollider args={[0.9, 1.2, 0.2]} position={[0, 1.2, 0]} />
       {/* The storm ground under the post: one flat disc, just above the meadow. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0.6]} receiveShadow>
-        <circleGeometry args={[2.6, 24]} />
-        <meshStandardMaterial color={STORM_GROUND.paddock} flatShading />
+        <circleGeometry args={[2.6, 32]} />
+        {/* Pulled toward the camera in depth, so it never flickers against the meadow (feel review). */}
+        <meshStandardMaterial color={STORM_GROUND.paddock} flatShading polygonOffset polygonOffsetFactor={-1} />
       </mesh>
       <StaticBatch>
         {([-0.8, 0.8] as const).map((x) => (

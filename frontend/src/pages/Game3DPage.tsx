@@ -1296,6 +1296,9 @@ export default function Game3DPage() {
         const first = firstPull(peek<Records>("records")?.records ?? []);
         if (!first) return openPage(RECORDS_ROUTE);
         if (document.pointerLockElement) document.exitPointerLock();
+        // The left panels step aside, so the card never stacks with them (on a phone the Quest log covered the shelves).
+        if (panels.quests) flip("quests");
+        if (panels.towers) flip("towers");
         setPulledId(first.id);
       },
     },
@@ -1736,7 +1739,7 @@ export default function Game3DPage() {
           return (
             <PullBookCard
               record={record}
-              flag={todayFlag(record, state?.towers ?? null)}
+              flag={todayFlag(record, state?.towers ?? null, list)}
               canNext={list.length > 1}
               onNext={() => setPulledId(nextPull(list, record.id)?.id ?? null)}
               onReadAll={() => {

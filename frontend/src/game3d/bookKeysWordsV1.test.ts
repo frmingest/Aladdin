@@ -23,6 +23,8 @@ describe("book keys words v1 (#551)", () => {
 
   it("during the practice the door keeps V1's words; after it, the expert doors say Later", () => {
     expect(lockWords({ kind: "practice" })).toEqual({ plate: GATE_WORDS.afterPractice, note: GATE_WORDS.doorNote });
-    expect(lockWords({ kind: "later" })).toEqual({ plate: BOOK_KEYS_WORDS.later, note: BOOK_KEYS_WORDS.laterNote });
+    expect(lockWords({ kind: "later", missing: ["moat"] })).toEqual({ plate: BOOK_KEYS_WORDS.later, note: 'Earn "Moat" to open.' });
+    // More than one missing: the first five, never "the Book is full" (it has a sixth page).
+    expect(lockWords({ kind: "later", missing: ["moat", "storms"] }).note).toBe("Opens with your first five Book pages.");
   });
 });

@@ -42,8 +42,8 @@ describe("starter gate v2 (#551): keys from the Book", () => {
 
   it("the Town Hall, the Weather Tower and the Mint stay Later until the Book is full, then open", () => {
     const four = s({ status: "new", finished: true, pages: ["walls", "moat", "room", "storms"] });
-    expect(laterLock(four)).toEqual({ kind: "later" });
-    for (const id of ["townhall", "weather", "mint"] as const) expect(buildingLock(four, id)).toEqual({ kind: "later" });
+    expect(laterLock(four)).toEqual({ kind: "later", missing: ["why"] });
+    for (const id of ["townhall", "weather", "mint"] as const) expect(buildingLock(four, id)).toEqual({ kind: "later", missing: ["why"] });
     expect(hiddenPlaces(four)).toEqual(["townhall", "mint"]);
     const full = s({ status: "new", finished: true, pages: FIVE });
     expect(laterLock(full)).toBeNull();

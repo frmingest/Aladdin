@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { DecisionRecord } from "../lib/types";
+import { lookBackOwed } from "./pullBook";
 import type { TodayFlag } from "./pullBook";
 import { PULL_BOOK_WORDS, flagWords } from "./pullBookWordsV1";
 
@@ -34,6 +35,14 @@ function FlagMark({ flag }: { flag: TodayFlag | null }) {
       </svg>
     );
   }
+  // An older book: the flag on the pole belongs to a newer why, so this pole is bare.
+  if (flag !== null && typeof flag === "object") {
+    return (
+      <svg {...svg} aria-hidden>
+        <path d="M6 28 V3" />
+      </svg>
+    );
+  }
   return (
     <svg {...svg} aria-hidden>
       <path d="M6 28 V3" />
@@ -65,6 +74,11 @@ export default function PullBookCard({
 }) {
   const w = PULL_BOOK_WORDS;
   const head = useRef<HTMLHeadingElement>(null);
+  // Focus moves in, and goes back to what had it (the world or a control) when the book is put back.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => opener?.focus();
+  }, []);
   useEffect(() => {
     head.current?.focus();
   }, [record.id]);
@@ -81,19 +95,24 @@ export default function PullBookCard({
   return (
     <section
       role="dialog"
+      aria-modal="false"
       aria-label={record.company_name}
       data-testid="pulled-book"
       className="g3d-panel g3d-slide absolute bottom-16 left-1/2 z-30 w-[28rem] max-w-[94%] -translate-x-1/2 space-y-2 p-3 text-sm"
     >
       <header className="g3d-head">
         <h2 ref={head} tabIndex={-1} className="outline-none">
-          📕 {record.company_name}
+          <span aria-hidden>📕 </span>
+          {record.company_name}
         </h2>
         <button type="button" className="g3d-x [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px]" aria-label={w.close} onClick={onClose}>
           ×
         </button>
       </header>
-      <p className="g3d-muted">{w.written(record.decided_on)}</p>
+      <p className="g3d-muted">
+        {w.written(record.decided_on)}
+        {lookBackOwed(record) && <span className="g3d-tag ml-2"><span aria-hidden>🎗 </span>{w.owed}</span>}
+      </p>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <div className="g3d-card">
           <p className="g3d-tag">{w.then}</p>
@@ -103,9 +122,7 @@ export default function PullBookCard({
         </div>
         <div className="g3d-card flex flex-col items-center text-center sm:w-36" data-testid="pulled-book-flag">
           <p className="g3d-tag">{w.today}</p>
-          <span className="text-[#fff1cf]">
-            <FlagMark flag={flag} />
-          </span>
+          <FlagMark flag={flag} />
           <p className="leading-snug">{flagWords(flag)}</p>
         </div>
       </div>

@@ -111,7 +111,7 @@ test.describe("keys from the Book: a veteran", () => {
 });
 
 test.describe("the Hall of Records: pull a book", () => {
-  test("E at the shelves pulls a book: your old why beside today's flag; Next book; Escape puts it back", async ({ page }) => {
+  test("E at the shelves pulls a book: your old why beside your tower today; Next book; Escape puts it back", async ({ page }) => {
     const problems = watch(page);
     await asVeteran(page);
     await page.goto("/game3d?at=records");
@@ -125,7 +125,7 @@ test.describe("the Hall of Records: pull a book", () => {
     const card = page.getByTestId("pulled-book");
     await expect(card).toBeVisible();
     await expect(card).toContainText("Your why then");
-    await expect(card).toContainText("Today's flag");
+    await expect(card).toContainText("Your tower today");
     // The demo's first book is Microsoft, whose tower's why still stands.
     await expect(page.getByRole("dialog", { name: "Microsoft Corporation" })).toBeVisible();
     await expect(page.getByTestId("pulled-book-flag")).toContainText("Your why still stands");
