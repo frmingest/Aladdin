@@ -15,6 +15,8 @@ import { useOrbit } from "./useOrbit";
 import { NPCS } from "./npcs";
 import type { NpcId } from "./npcs";
 import NpcMesh from "./NpcMesh";
+import { NO_DUEL, duelSpot } from "./duelLook";
+import type { DuelLook } from "./duelLook";
 import QuestMarks from "./QuestMarks";
 import type { GuideMark } from "./guideQuests";
 import PropMesh from "./PropMesh";
@@ -104,6 +106,8 @@ export interface SceneLook {
   questMarks: readonly GuideMark[];
   /** Whose dialogue is open (the Oracle casts while he talks). */
   talking: NpcId | null;
+  /** A trial by combat with Marlie (#566): swords out, the hero held in front of him. */
+  duel: DuelLook;
   /** A new number starts the quest-done cheer and confetti, once. */
   cheerKey: number | null;
   /** The Standing level (0 to 4); null when it could not be read. One Standing torch burns per level. */
@@ -141,6 +145,7 @@ const EMPTY_LOOK: SceneLook = {
   drillOpen: false,
   questMarks: [],
   talking: null,
+  duel: NO_DUEL,
   cheerKey: null,
   standingLevel: null,
   fieldTools: DEFAULT_TOOLS("local"),
@@ -223,13 +228,25 @@ function SpotWatch({ pos, area, world }: { pos: MutableRefObject<{ x: number; z:
 }
 
 /** The two advisors; the one in reach turns to you. */
-function Advisors({ pos, talking, cheerKey }: { pos: MutableRefObject<{ x: number; z: number }>; talking: NpcId | null; cheerKey: number | null }) {
+function Advisors({ pos, talking, cheerKey, duel }: { pos: MutableRefObject<{ x: number; z: number }>; talking: NpcId | null; cheerKey: number | null; duel: DuelLook }) {
   const near = useNear("npc");
   return (
     <>
-      {NPCS.map((n) => (
-        <NpcMesh key={n.id} npc={n} active={near === n.id} playerPos={pos} talking={talking === n.id} cheerKey={cheerKey} />
-      ))}
+      {NPCS.map((n) => {
+        // Marlie is the one you fight (#566): he faces you the whole duel.
+        const fighting = duel.active && n.id === "partner";
+        return (
+          <NpcMesh
+            key={n.id}
+            npc={n}
+            active={near === n.id || fighting}
+            playerPos={pos}
+            talking={talking === n.id}
+            cheerKey={fighting ? null : cheerKey}
+            duel={fighting ? duel.marlie : null}
+          />
+        );
+      })}
     </>
   );
 }
@@ -297,6 +314,18 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
     doorViewDone.current = doorViewKey;
     setTeleport({ key: ++count.current, x: DOOR_VIEW.x, z: DOOR_VIEW.z, yaw: DOOR_VIEW.yaw });
   }, [doorViewKey, area.id]);
+
+  // A trial by combat (#566): the hero steps in front of Marlie, facing him, once per duel.
+  const duelSpotKey = look.duel.spotKey;
+  const duelSpotDone = useRef<number | null>(null);
+  useEffect(() => {
+    if (duelSpotKey === null || duelSpotKey === duelSpotDone.current || area.id !== "courtyard") return;
+    duelSpotDone.current = duelSpotKey;
+    const marlie = NPCS.find((n) => n.id === "partner");
+    if (!marlie) return;
+    const spot = duelSpot(marlie);
+    setTeleport({ key: ++count.current, x: spot.x, z: spot.z, yaw: spot.yaw, face: spot.face });
+  }, [duelSpotKey, area.id]);
 
   // Browser tests place the hero at an exact spot (a key press moves her several metres on a slow software-rendered frame, so
   // walking cannot aim). Development builds only: the production build drops this hook.
@@ -431,7 +460,7 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
             <Weather level={look.siegeLevel} />
           </group>
           <group userData={{ perfGroup: "people" }}>
-            <Advisors pos={pos} talking={look.talking} cheerKey={cheerKey} />
+            <Advisors pos={pos} talking={look.talking} cheerKey={cheerKey} duel={look.duel} />
             <Townsfolk cheerKey={cheerKey} />
             <Workers />
           </group>
@@ -441,7 +470,7 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
       )}
       <SpotWatch pos={pos} area={area} world={spotWorld} />
       <group userData={{ perfGroup: "hero" }}>
-        <Player keys={keys} orbit={orbit} pos={pos} teleport={teleport} cheerKey={cheerKey} hold={hold} room={cameraRoomOf(area.id)} />
+        <Player keys={keys} orbit={orbit} pos={pos} teleport={teleport} cheerKey={cheerKey} hold={hold || look.duel.active} room={cameraRoomOf(area.id)} duel={look.duel.active ? look.duel.hero : null} />
       </group>
     </Physics>
   );

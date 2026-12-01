@@ -6,6 +6,8 @@ import type { Group } from "three";
 import Avatar from "./Avatar";
 import BlobShadow from "./BlobShadow";
 import { CLIP } from "./animClips";
+import { DUEL_CLIP_FILES, MARLIE_ARMS } from "./duelLook";
+import type { DuelFigure } from "./duelLook";
 import { OracleFigure, PartnerFigure } from "./Figures";
 import { shortestAngle } from "./movement";
 import { NPC_SOLID_RADIUS, yawToward } from "./npcs";
@@ -25,6 +27,7 @@ export default function NpcMesh({
   playerPos,
   talking = false,
   cheerKey = null,
+  duel = null,
 }: {
   npc: Npc;
   active: boolean;
@@ -32,6 +35,8 @@ export default function NpcMesh({
   talking?: boolean;
   cheerKey?: number | null;
   playerPos?: MutableRefObject<{ x: number; z: number }>;
+  /** In a trial by combat (#566): sword and shield out, his moves. Null in peace. */
+  duel?: DuelFigure | null;
 }) {
   const turn = useRef<Group>(null);
 
@@ -56,13 +61,19 @@ export default function NpcMesh({
           id={npc.art}
           height={npc.height}
           fallback={shape}
-          pose={talking && npc.id === "oracle" ? CLIP.cast : null}
+          pose={duel ? duel.pose : talking && npc.id === "oracle" ? CLIP.cast : null}
           cheerKey={cheerKey}
+          show={duel ? MARLIE_ARMS : undefined}
+          clipUrls={duel ? DUEL_CLIP_FILES : undefined}
+          act={duel?.act ?? null}
         />
       </group>
-      <WorldLabel position={[0, npc.height + 0.5, 0]} distanceFactor={14}>
-        {npc.name}
-      </WorldLabel>
+      {/* In a duel the HUD's cue stands where his name tag would: the tag steps aside. */}
+      {!duel && (
+        <WorldLabel position={[0, npc.height + 0.5, 0]} distanceFactor={14}>
+          {npc.name}
+        </WorldLabel>
+      )}
     </RigidBody>
   );
 }
