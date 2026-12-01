@@ -204,7 +204,7 @@ test.describe("things you can walk up to", () => {
     }).toPass({ timeout: 60_000, intervals: [50] });
   }
 
-  test("Hall of Records: the shelves open their page with E, and E at the door walks back out", async ({ page }) => {
+  test("Hall of Records: E at the shelves pulls a book, its card opens the page, and E at the door walks back out", async ({ page }) => {
     const problems = watch(page);
     await page.goto("/game3d?at=records");
     await expect(page.locator("canvas")).toHaveCount(1, { timeout: 60_000 });
@@ -212,8 +212,11 @@ test.describe("things you can walk up to", () => {
     // Nothing is in reach where you arrive.
     await expect(page.locator(".g3d-prompt")).toHaveCount(0);
 
-    await walkUntil(page, "w", /read the Hall of Records/i);
+    // #551: the demo shelves hold books, so E pulls one; its card's "Read the whole Hall" opens the page.
+    await walkUntil(page, "w", /Pull a book/i);
     await page.keyboard.press("e");
+    await expect(page.getByTestId("pulled-book")).toBeVisible();
+    await page.getByRole("button", { name: "Read the whole Hall" }).click();
     await expect(page.getByRole("complementary", { name: "Hall of Records" })).toBeVisible();
     // The prompt steps aside while its page is open, and E does nothing more.
     await expect(page.locator(".g3d-prompt")).toHaveCount(0);
@@ -353,7 +356,7 @@ test.describe("things you can walk up to", () => {
       await placeAt(page, 0, -4);
       const prompt = page.locator(".g3d-prompt");
       const hint = page.getByTestId("controls-hint");
-      await expect(prompt).toContainText(/read the Hall of Records/i);
+      await expect(prompt).toContainText(/Pull a book/i);
       await expect(hint).toBeVisible();
       const p = (await prompt.boundingBox())!;
       const h = (await hint.boundingBox())!;
