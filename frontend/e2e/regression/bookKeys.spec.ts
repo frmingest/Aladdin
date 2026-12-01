@@ -35,6 +35,8 @@ async function openWhereTo(page: Page) {
 
 test.describe("keys from the Book: a newcomer", () => {
   test("a missing page keeps its place shut: no row, the door names the page, E waits, Open every door opens it", async ({ page }) => {
+    // Out to the Siege Field wakes its engines and skeletons: on CI's software WebGL this took more than 90 s (PR #568).
+    test.setTimeout(240_000);
     const problems = watch(page);
     const writes: string[] = [];
     page.on("request", (r) => {
@@ -71,6 +73,8 @@ test.describe("keys from the Book: a newcomer", () => {
   });
 
   test("a full Book opens every place; Storm Drill is 2 taps and puts you at the post on the Siege Field", async ({ page }) => {
+    // The same walk out to the Siege Field as above.
+    test.setTimeout(240_000);
     const problems = watch(page);
     await asNewcomer(page, ["walls", "moat", "room", "storms", "why"]);
     await page.goto("/game3d?at=courtyard");
