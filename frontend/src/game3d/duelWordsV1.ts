@@ -34,7 +34,8 @@ export const DUEL_WORDS = {
   strikeKey: "J",
   block: "Block",
   blockKey: "K",
-  keysHint: "J strike · hold K block · Esc yield",
+  /** Under his angry words: how to fight, once, while he counts down. */
+  howTo: "Strike when he's open. Block his swing; block late, at the mark, to parry.",
   you: "You",
   him: "Marlie",
   /** The call over his head while he winds up: the cue to block. */
@@ -62,6 +63,7 @@ export const EVENT_CALL: Readonly<Record<DuelEvent, string | null>> = {
   blocked: "Blocked.",
   parried: "Parried! He's wide open.",
   hurt: "Ouch. He got you.",
+  bashed: "Too slow. Parry it!",
   won: "You win!",
   lost: "Marlie wins.",
 };

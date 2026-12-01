@@ -2,10 +2,10 @@
  * Trial by combat with Marlie Chunger (#566), rules version 1. Pure: no three.js, no React, no clock. The page steps it
  * with the time that passed and what you pressed, and it answers with the new state and what just happened.
  *
- * How a round goes. Marlie guards (your strikes clang off his shield), then winds up, then swings, then is open for a
- * moment while he recovers. Strike him while he winds up or recovers and the hit lands. Hold Block when his swing lands
- * and you take nothing; raise it just before the swing (a parry) and he staggers, wide open. The angrier he gets (the
- * fewer hearts he has left), the shorter his guard and wind-up.
+ * How a round goes. Marlie guards and winds up behind his shield (your strikes clang off), swings, then is open for a
+ * moment while he recovers. Hold Block when his swing lands and you take nothing; raise it just before the swing (a parry)
+ * and he staggers, wide open for longer. Hide behind plain blocks too long and his third one in a row bashes through.
+ * The angrier he gets (the fewer hearts he has left), the shorter his guard and wind-up.
  *
  * Game rules are a versioned file (CLAUDE.md rule 3): once shown to Faiz, a change is `duelV2.ts`, never an edit here.
  */
@@ -33,6 +33,8 @@ export const WINDUP_MIN = 0.62;
 /** His guard lasts between these two, picked by the seeded dice (shorter as he loses hearts). */
 export const GUARD_MIN = 0.9;
 export const GUARD_MAX = 1.7;
+/** Plain (late-less) blocks in a row before his swing bashes through anyway: holding Block is not a way to win. */
+export const BASH_AFTER = 3;
 
 export type DuelPhase = "countdown" | "fight" | "won" | "lost" | "yielded";
 /** What Marlie is doing during the fight. */
@@ -55,9 +57,11 @@ export interface DuelState {
   blockHeld: number | null;
   /** The dice: a small seeded generator, so the same seed and presses always give the same fight. */
   seed: number;
-  /** Hits landed on him and blows you blocked, for the end card. */
+  /** Hits landed on him and blows you parried, for the end card. */
   hitsLanded: number;
   parries: number;
+  /** Plain blocks in a row (a parry or a hit resets it). */
+  plainBlocks: number;
 }
 
 /** What you pressed since the last step. `strike` is a press (once), `block` is held. */
@@ -75,6 +79,7 @@ export type DuelEvent =
   | "blocked" // his swing hits your raised sword
   | "parried" // ...and you raised it just in time: he staggers
   | "hurt" // his swing gets you
+  | "bashed" // his swing breaks through a block you have hidden behind too long (you lose a heart)
   | "won"
   | "lost";
 
@@ -119,6 +124,7 @@ export function startDuel(seed = 1): DuelState {
     seed: seed | 0,
     hitsLanded: 0,
     parries: 0,
+    plainBlocks: 0,
   };
 }
 
@@ -129,8 +135,10 @@ export function yieldDuel(s: DuelState): DuelState {
 
 /** True when his swing is coming: the moment to raise Block. The HUD shouts it, the screen reader hears it. */
 export const isWindingUp = (s: DuelState): boolean => s.phase === "fight" && s.stance === "windup";
-/** True when a strike would land right now (he is not guarding). */
-export const isOpen = (s: DuelState): boolean => s.phase === "fight" && s.stance !== "guard";
+/** True when a strike would land right now: he is recovering or staggered, not behind his shield. */
+export const isOpen = (s: DuelState): boolean => s.phase === "fight" && (s.stance === "recover" || s.stance === "stagger");
+/** Where the parry window starts on the wind-up fuse, 0 to 1 (the HUD marks it). */
+export const parryMark = (s: DuelState): number => (s.stanceLength > 0 ? Math.max(0, 1 - PARRY_WINDOW / s.stanceLength) : 1);
 /** How far his wind-up has come, 0 to 1 (0 when he is not winding up). */
 export const windupProgress = (s: DuelState): number =>
   isWindingUp(s) && s.stanceLength > 0 ? Math.min(1, Math.max(0, 1 - s.timer / s.stanceLength)) : 0;
@@ -188,7 +196,7 @@ function stepSlice(s: DuelState, dt: number, input: DuelInput, events: DuelEvent
     s.swingLands -= dt;
     if (s.swingLands <= 0) {
       s.swingLands = null;
-      if (s.stance === "guard") events.push("clang");
+      if (!isOpen(s)) events.push("clang");
       else {
         s.marlieHearts -= 1;
         s.hitsLanded += 1;
@@ -216,17 +224,21 @@ function stepSlice(s: DuelState, dt: number, input: DuelInput, events: DuelEvent
       // His swing lands now.
       if (s.blockHeld !== null && s.blockHeld <= PARRY_WINDOW) {
         s.parries += 1;
+        s.plainBlocks = 0;
         events.push("parried");
         s.stance = "stagger";
         s.timer = s.stanceLength = STAGGER_SECONDS;
-      } else if (s.blockHeld !== null) {
+      } else if (s.blockHeld !== null && s.plainBlocks + 1 < BASH_AFTER) {
+        s.plainBlocks += 1;
         events.push("blocked");
         s.stance = "recover";
         s.timer = s.stanceLength = RECOVER_SECONDS;
       } else {
+        const bashed = s.blockHeld !== null;
+        s.plainBlocks = 0;
         s.playerHearts -= 1;
         s.swingLands = null; // knocked out of your own swing
-        events.push("hurt");
+        events.push(bashed ? "bashed" : "hurt");
         if (s.playerHearts <= 0) {
           s.playerHearts = 0;
           s.phase = "lost";

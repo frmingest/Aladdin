@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { MARLIE_HEARTS, PLAYER_HEARTS, isOpen, isWindingUp, startDuel, stepDuel, windupProgress, yieldDuel } from "./duelV1";
+import { MARLIE_HEARTS, PLAYER_HEARTS, isOpen, isWindingUp, parryMark, startDuel, stepDuel, windupProgress, yieldDuel } from "./duelV1";
 import type { DuelState } from "./duelV1";
 import { nextLook, openLook } from "./duelLook";
 import type { DuelLook } from "./duelLook";
@@ -39,6 +39,15 @@ function Hearts({ who, left, of }: { who: string; left: number; of: number }) {
   );
 }
 
+/**
+ * What the HUD draws of the fight. The frame loop re-renders only when this changes (a heart, a stance, the countdown's
+ * word, the fuse in 5 % steps), not 60 times a second.
+ */
+function shownKey(s: DuelState): string {
+  const fuse = Math.round(windupProgress(s) * 20);
+  return [s.phase, s.stance, s.playerHearts, s.marlieHearts, Math.ceil(s.timer), s.blockHeld !== null, fuse, s.hitsLanded, s.parries].join("|");
+}
+
 const newSeed = () => (Math.floor(Math.random() * 0x7fffffff) | 0) || 1;
 
 /**
@@ -55,6 +64,7 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
   const look = useRef<DuelLook>(openLook(spotKey));
   const key = useRef(0);
   const endButton = useRef<HTMLButtonElement>(null);
+  const backDownButton = useRef<HTMLButtonElement>(null);
 
   // The world draws the duel from the first frame: swords out, the hero on the spot.
   useEffect(() => {
@@ -84,7 +94,7 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
           if (said) setCall(said);
           if (step.events.includes("hit")) setGrowl(MARLIE_GROWLS[(MARLIE_HEARTS - step.state.marlieHearts - 1) % MARLIE_GROWLS.length]);
         }
-        setFight(step.state);
+        if (shownKey(step.state) !== shownKey(prev)) setFight(step.state);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -151,6 +161,11 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
   useEffect(() => {
     if (over) endButton.current?.focus();
   }, [over]);
+  // While he shouts, Back down has focus: Enter backs down, as Esc does.
+  const counting = fight.phase === "countdown";
+  useEffect(() => {
+    if (counting) backDownButton.current?.focus();
+  }, [counting]);
 
   const blockDown = (e: ReactPointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -162,10 +177,14 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
 
   const winding = isWindingUp(fight);
   const open = isOpen(fight) && !winding;
+  // One live region for the whole duel: it is the first child of every phase's fragment, so React keeps the same node and a
+  // screen reader hears "Fight!" and every call after it (a region mounted already holding its text is often not read).
   const live = <p className="sr-only" role="status" aria-live="assertive">{over ? "" : call}</p>;
 
   if (fight.phase === "countdown") {
     return (
+      <>
+      {live}
       <section role="dialog" aria-label={DUEL_WORDS.angryTitle} className="g3d-panel g3d-slide g3d-duel-angry absolute bottom-16 left-1/2 z-20 w-[30rem] max-w-[92%] -translate-x-1/2 p-4 text-sm">
         <header className="flex items-center gap-3">
           <span aria-hidden className="g3d-portrait g3d-portrait-angry">M</span>
@@ -178,15 +197,16 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
           {DUEL_WORDS.angry.map((l) => (
             <p key={l}>{l}</p>
           ))}
+          <p className="g3d-muted pt-1">{DUEL_WORDS.howTo}</p>
         </div>
         <div className="mt-3 flex items-center justify-between gap-2">
           <span className="g3d-duel-count" aria-live="polite">{DUEL_WORDS.countdown(fight.timer)}</span>
-          <button type="button" onClick={yieldNow} className="g3d-btn">
+          <button ref={backDownButton} type="button" onClick={yieldNow} className="g3d-btn">
             {DUEL_WORDS.backDown}{touch ? "" : " (Esc)"}
           </button>
         </div>
-        {live}
       </section>
+      </>
     );
   }
 
@@ -194,6 +214,8 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
     const title = fight.phase === "won" ? DUEL_WORDS.wonTitle : fight.phase === "lost" ? DUEL_WORDS.lostTitle : DUEL_WORDS.yieldedTitle;
     const line = fight.phase === "won" ? DUEL_WORDS.won : fight.phase === "lost" ? DUEL_WORDS.lost : DUEL_WORDS.yielded;
     return (
+      <>
+      {live}
       <section role="dialog" aria-label={title} className="g3d-panel g3d-slide absolute bottom-16 left-1/2 z-20 w-[26rem] max-w-[92%] -translate-x-1/2 p-4 text-sm">
         <header className="flex items-center gap-3">
           <span aria-hidden className={fight.phase === "won" ? "g3d-seal-badge won" : "g3d-seal-badge"}>{fight.phase === "won" ? "★" : "⚔"}</span>
@@ -211,10 +233,13 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
           <button type="button" onClick={onClose} className="g3d-btn">{DUEL_WORDS.walkAway}{touch ? "" : " (Esc)"}</button>
         </div>
       </section>
+      </>
     );
   }
 
   return (
+    <>
+    {live}
     <div className="pointer-events-none absolute inset-0 z-20" data-testid="duel-hud">
       <div className="g3d-panel g3d-duel-score">
         <span className="g3d-duel-side">
@@ -234,6 +259,8 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
           {winding && (
             <span className="g3d-duel-fuse">
               <i style={{ width: `${Math.round(windupProgress(fight) * 100)}%` }} />
+              {/* The parry mark: block once the fuse passes it. */}
+              <b className="g3d-duel-notch" style={{ left: `${Math.round(parryMark(fight) * 100)}%` }} />
             </span>
           )}
         </div>
@@ -260,6 +287,17 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
             className={touch ? "g3d-duel-btn big" : "g3d-duel-btn"}
             aria-pressed={fight.blockHeld !== null}
             onPointerDown={blockDown}
+            onKeyDown={(e) => {
+              // Enter or Space held on the focused button holds the block, as K does.
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                block.current = true;
+              }
+            }}
+            onKeyUp={(e) => {
+              if (e.key === "Enter" || e.key === " ") block.current = false;
+            }}
+            onBlur={blockUp}
             onPointerUp={blockUp}
             onPointerCancel={blockUp}
             onLostPointerCapture={blockUp}
@@ -268,12 +306,11 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
             {DUEL_WORDS.block}
           </button>
           <button type="button" className="g3d-duel-btn quiet self-center" onClick={yieldNow}>
-            {DUEL_WORDS.backDown}
+            {DUEL_WORDS.backDown}{touch ? "" : " (Esc)"}
           </button>
         </div>
-        {!touch && <p className="g3d-duel-hint">{DUEL_WORDS.keysHint}</p>}
       </div>
-      {live}
     </div>
+    </>
   );
 }

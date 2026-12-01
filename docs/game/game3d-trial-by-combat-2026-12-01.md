@@ -14,11 +14,12 @@ It is a side game. It reads no holding data and gives no advice.
 
 ## How the fight works
 
-- He **guards** (your strike clangs off), **winds up** (a gold "Block!" plate fills over him), **swings**, then is
-  **open** for a moment.
-- **Strike** (J or Space, or the Strike button) lands while he winds up or is open.
-- **Block** (hold K, or hold the Block button) when his swing lands and you take nothing. Raise it in the last 0.3 s and
-  you **parry**: he staggers, wide open.
+- He **guards** and **winds up** behind his shield (your strikes clang off), **swings**, then is **open** for a moment.
+  While he winds up, a gold "Block!" plate fills over him; a dark mark on it shows where the parry window starts.
+- **Strike** (J or Space, or the Strike button) lands only while he is open: after his swing, or while he staggers.
+- **Block** (hold K, or hold the Block button) when his swing lands and you take nothing. Raise it in the last 0.3 s
+  (past the mark) and you **parry**: he staggers for 1.4 s instead of 0.7 s.
+- Hide behind plain blocks and his **third in a row bashes through** ("Too slow. Parry it!"): you lose a heart.
 - You have 3 hearts, he has 5. He gets faster as he loses hearts.
 - Esc backs down mid-fight and walks away at the end.
 
@@ -41,23 +42,29 @@ change after Faiz has seen them is a `V2` file (CLAUDE.md rule 3).
 | Item | Answer |
 |---|---|
 | Places touched | `/game3d` courtyard: Marlie's talk panel, a new duel HUD and end card. |
-| Identity | The courtyard keeps its score; the duel is a scene in the world, not a card over it. |
+| Identity | Duel scene (new): n/a before, 3 after, scored by `game-ux-designer` (live fight scene, hearts, cue, kit panels). Courtyard unchanged. |
 | Fact encoded | None on purpose: a side game with no holding data. His rules are character lines, not advice. |
 | Voice | "That's wrong!", "Trial by combat!", "Block!", "He's open!", "Rematch", "Walk away". |
-| Kit | `g3d-panel`, `g3d-btn`, `g3d-keycap`, parchment plate colours; new `g3d-duel-*` classes in `index.css`. |
+| Kit | `g3d-panel`, `g3d-btn`, `g3d-keycap`; new `g3d-duel-*` classes in `index.css` use the kit tokens as CSS variables (`--g3d-plate` and others), kept equal to `gameTokens.ts` by `duelTokensCss.test.ts`. |
 | Taps | E to talk, then 1 tap ("That's wrong!"): the fight starts by itself after the countdown. |
 | Colour | Hearts read by shape (filled or outline). Gold cue, cream plates, no red or green verdicts. |
 | Reduced motion | No swing animations (figures hold still, the loser still sits); the cue does not pulse; the fight still plays. |
 | Screen reader | Every call ("He winds up. Block!") goes to an assertive live region; hearts have text labels. |
 | Phone | Big Strike and Block buttons. On a short screen the cue moves into the call line and hearts go to the left. |
 | Cut line | Sound effects for clang and hit (not in this change). |
+| 3D place (item 10) | Draw calls not measured: headless software GL only. The duel adds a sword and shield on Marlie and a sword on the hero (with outlines). Text on cream and gold plates uses the tested token pairs. Plain view: the existing 3D toggle; the duel has no data to show in it. |
 
 ## Verified
 
-- Unit tests: `duelV1.test.ts` (16), `duelLook.test.ts` (6), including "can be won" and "can be lost".
-- Headless Chromium against the dev server (software GL, about 8 frames a second): a keyboard bot won; standing still
-  lost; Rematch then Esc backed down; the next talk showed a new rule; the phone layout fit. Headless only: the real-GPU
-  look is Faiz's.
+- Unit tests: `duelV1.test.ts`, `duelLook.test.ts`, `duelTokensCss.test.ts`, including "can be won", "can be lost" and
+  "bashes through the third plain block".
+- `e2e/regression/duel.spec.ts` (runs in CI's demo-stack job): talk, challenge, countdown, controls, back down, a new rule
+  next time; Barren has no challenge.
+- Played in this session, headless Chromium against a local dev server with no backend (software GL, 4 to 8 frames a
+  second), with a temporary script not kept in the repo: standing still lost, Rematch then Esc backed down, the phone
+  layout fit. A keyboard bot won under the first rules; after the review changes (wind-up clangs, bash-through) it lost
+  at 4 frames a second, where one frame is about the whole parry window. The unit tests show the fight can be won with
+  parries and without any. Headless only: the real-GPU look and feel are Faiz's.
 
 ## Not done
 

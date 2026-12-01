@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BASH_AFTER,
   COUNTDOWN_SECONDS,
   MARLIE_HEARTS,
   PARRY_WINDOW,
@@ -11,6 +12,7 @@ import {
   guardFor,
   isOpen,
   isWindingUp,
+  parryMark,
   startDuel,
   stepDuel,
   windupFor,
@@ -64,14 +66,37 @@ describe("trial by combat, rules v1", () => {
     expect(after.marlieHearts).toBe(MARLIE_HEARTS);
   });
 
-  it("lands a strike during his wind-up, and his swing still comes", () => {
+  it("clangs off his shield during his wind-up too: the cue says Block, and Strike does not pay there", () => {
     const w = toWindup(fightNow());
     const first = stepDuel(w, 1 / 60, { strike: true, block: false });
     const { s, events } = run(first.state, () => IDLE, (_, e) => e.includes("hurt") || e.includes("blocked"));
-    expect([...first.events, ...events]).toContain("hit");
-    expect(s.marlieHearts).toBe(MARLIE_HEARTS - 1);
+    const all = [...first.events, ...events];
+    expect(all).toContain("clang");
+    expect(all).not.toContain("hit");
+    expect(s.marlieHearts).toBe(MARLIE_HEARTS);
     expect(events).toContain("hurt");
     expect(s.playerHearts).toBe(PLAYER_HEARTS - 1);
+  });
+
+  it("lands a strike while he recovers", () => {
+    const { s: open } = run(fightNow(), () => IDLE, (_, e) => e.includes("hurt"));
+    expect(isOpen(open)).toBe(true);
+    const { events } = run(open, (x) => ({ strike: x === open, block: false }), (_, e) => e.includes("hit") || e.includes("clang"));
+    expect(events).toContain("hit");
+  });
+
+  it("bashes through the third plain block in a row: holding Block is not a way to win", () => {
+    const { s, events } = run(fightNow(), () => ({ strike: false, block: true }), (_, e) => e.includes("bashed") || e.includes("hurt"));
+    expect(events.filter((e) => e === "blocked")).toHaveLength(BASH_AFTER - 1);
+    expect(events).toContain("bashed");
+    expect(s.playerHearts).toBe(PLAYER_HEARTS - 1);
+    expect(s.plainBlocks).toBe(0);
+  });
+
+  it("marks where the parry window starts on the fuse", () => {
+    const w = toWindup(fightNow());
+    expect(parryMark(w)).toBeCloseTo(1 - PARRY_WINDOW / w.stanceLength);
+    expect(parryMark(w)).toBeGreaterThan(0.5);
   });
 
   it("takes a heart when you do nothing as his swing lands", () => {
@@ -102,7 +127,8 @@ describe("trial by combat, rules v1", () => {
   });
 
   it("lands the swing SWING_LANDS after the press, and not before", () => {
-    const w = toWindup(fightNow());
+    // Just after his swing has hit you: he is open for RECOVER_SECONDS, longer than a swing takes to land.
+    const w = run(fightNow(), () => IDLE, (_, e) => e.includes("hurt")).s;
     const a = stepDuel(w, 1 / 60, { strike: true, block: false });
     expect(a.events).toEqual(["swing"]);
     const b = stepDuel(a.state, SWING_LANDS - 2 / 60, IDLE);
@@ -124,7 +150,18 @@ describe("trial by combat, rules v1", () => {
     expect(s.hitsLanded).toBe(MARLIE_HEARTS);
   });
 
-  it("can be lost by standing still", () => {
+  it("can be won without a single parry: block his swings, strike when he is open", () => {
+    const play = (x: DuelState): DuelInput => ({
+      block: isWindingUp(x),
+      strike: isOpen(x) && x.cooldown === 0,
+    });
+    const { s } = run(fightNow(11), play, (x) => x.phase !== "fight", 120);
+    expect(s.phase).toBe("won");
+    expect(s.parries).toBe(0);
+    expect(s.playerHearts).toBeGreaterThan(0);
+  });
+
+    it("can be lost by standing still", () => {
     const { s, events } = run(fightNow(), () => IDLE, (x) => x.phase !== "fight", 120);
     expect(s.phase).toBe("lost");
     expect(events.filter((e) => e === "hurt")).toHaveLength(PLAYER_HEARTS);

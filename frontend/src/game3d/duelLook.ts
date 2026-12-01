@@ -83,6 +83,7 @@ export function nextLook(look: DuelLook, events: readonly DuelEvent[], state: Du
         marlie = { ...marlie, act: { clip: CLIP.hit, key, seconds: 0.7 } };
         break;
       case "hurt":
+      case "bashed":
         hero = { ...hero, act: { clip: CLIP.hit, key, seconds: 0.5 } };
         break;
       case "won":

@@ -44,6 +44,20 @@ function visibleBox(root: Object3D): Box3 {
   return box;
 }
 
+/** The extras (a borrowed sword, extra clips) failing to load must not cost the figure its model: they just stay away. */
+class ExtrasBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.warn("3D extras (clips or a borrowed piece) failed to load; the figure carries on without them:", error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 const NO_MOTION: Motion = { moving: false, running: false };
 
 /** One move played once (a sword swing): a new key plays it again; `seconds` is how long it should take. */
@@ -139,6 +153,9 @@ function RealModel({
   const onClips = useCallback((url: string, clips: AnimationClip[]) => setExtra((e) => ({ ...e, [url]: clips })), []);
   const actUntil = useRef(0);
   const lastAct = useRef<number | null>(null);
+  // Whether the move asked for last could play when it was asked (its clip loaded, motion allowed). A move whose clip
+  // arrives later is dropped, never played late.
+  const actPlays = useRef(false);
 
   const fitted = useMemo(() => {
     const object = clone(scene);
@@ -158,6 +175,9 @@ function RealModel({
 
   const extraKey = (clipUrls ?? []).join("|");
   const extraClips = useMemo(() => (extraKey ? extraKey.split("|").flatMap((u) => extra[u] ?? []) : []), [extra, extraKey]);
+  // The clips this figure can play, built once per change rather than every frame.
+  const all = useMemo(() => (extraClips.length ? [...animations, ...extraClips] : animations), [animations, extraClips]);
+  const names = useMemo(() => all.map((a) => a.name), [all]);
 
   useEffect(() => {
     const m = new AnimationMixer(fitted.object);
@@ -197,21 +217,20 @@ function RealModel({
   useFrame((state, delta) => {
     const m = mixer.current;
     if (!m) return;
-    const all = extraClips.length ? [...animations, ...extraClips] : animations;
-    const names = all.map((a) => a.name);
+
     // A new cheer key starts a short cheer, once; nothing here loops it.
     if (cheerKey != null && cheerKey !== lastCheer.current) {
       lastCheer.current = cheerKey;
       cheerUntil.current = state.clock.elapsedTime + CHEER_SECONDS;
     }
     // A new act key plays that move once. Reduced motion holds still, as for the cheer.
-    const playable = !!act && !reduced.current && names.includes(act.clip);
     if (act && act.key !== lastAct.current) {
       lastAct.current = act.key;
+      actPlays.current = !reduced.current && names.includes(act.clip);
       actUntil.current = state.clock.elapsedTime + act.seconds;
-      if (playable) currentName.current = null; // the same move twice in a row starts again from the top
+      if (actPlays.current) currentName.current = null; // the same move twice in a row starts again from the top
     }
-    const acting = playable && state.clock.elapsedTime < actUntil.current;
+    const acting = !!act && actPlays.current && state.clock.elapsedTime < actUntil.current;
     const cheering = state.clock.elapsedTime < cheerUntil.current;
     const wanted = acting && act ? act.clip : chooseClip(motion?.current ?? NO_MOTION, reduced.current, pose ?? null, cheering);
     const name = resolveClip(wanted, names);
@@ -250,10 +269,12 @@ function RealModel({
         <primitive object={fitted.object} />
       </group>
       {(clipUrls?.length || borrow) && (
+        <ExtrasBoundary>
         <Suspense fallback={null}>
           {clipUrls?.map((u) => <ExtraClips key={u} url={u} root={fitted.object} onClips={onClips} />)}
           {borrow && <Borrowed borrow={borrow} root={fitted.object} outline={OUTLINE_WORLD / fitted.scale} />}
         </Suspense>
+        </ExtrasBoundary>
       )}
     </group>
   );
