@@ -76,6 +76,16 @@ function StoneDrawing() {
   );
 }
 
+/** An iron key: a learned page that opens a door wears it (#551). Shape and words, never colour alone. */
+function KeyMark() {
+  return (
+    <svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+      <circle cx="5" cy="7" r="3.5" />
+      <path d="M8.5 7 H20 M16 7 V11 M19 7 V10" />
+    </svg>
+  );
+}
+
 /** A closed clasp over a fogged page: shape and words say "not learned yet", never the fog alone. */
 function Clasp() {
   return (
@@ -110,6 +120,7 @@ export default function BookOfWisdom({
   realRead = false,
   onShow,
   noTowers = false,
+  keys = {},
 }: {
   pages: readonly PageId[];
   blocked: boolean;
@@ -120,6 +131,8 @@ export default function BookOfWisdom({
   onShow?: (page: keyof typeof SHOW_OF_PAGE) => void;
   /** No holdings at all: the page says your towers show this later, instead of a button. */
   noTowers?: boolean;
+  /** Keys from the Book (#551), for a newcomer only: on a learned page that opens a door, which door (a key hangs by it). */
+  keys?: Partial<Record<PageId, string>>;
 }) {
   const touch = useTouchScreen();
   const b = STARTER_WORDS.book;
@@ -188,6 +201,12 @@ export default function BookOfWisdom({
                     {p.fact && <p className="g3d-muted mt-1">{p.fact}</p>}
                     {p.grownUp && <p className="g3d-muted italic">{p.grownUp}</p>}
                     {p.real && <p className="g3d-muted mt-1">{keyWords(p.real, touch)}</p>}
+                    {keys[id] && (
+                      <p className="g3d-tag mt-1 flex items-center gap-1" data-testid="book-key">
+                        <KeyMark />
+                        {keys[id]}
+                      </p>
+                    )}
                     {id in SHOW_OF_PAGE &&
                       (onShow ? (
                         <button
