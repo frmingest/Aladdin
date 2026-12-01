@@ -42,7 +42,6 @@ import Weather from "./Weather";
 import SkyDome from "./SkyDome";
 import { YARD_CLOUD_SLOTS, weatherLook } from "./weatherPlan";
 import type { RealmLevel } from "../lib/realmVerdict";
-import DrillCamp from "./DrillCamp";
 import DrillPost from "./DrillPost";
 import SiegeField from "./SiegeField";
 import { DEFAULT_TOOLS } from "./siegeFieldTools";
@@ -100,7 +99,11 @@ export interface SceneLook {
   realmLevel: RealmLevel | null;
   /** The backend's siege level: the weather. Decides the sky, the clouds and the weather plate. Null when it cannot be read (mist). */
   siegeLevel: FortressSiegeLevel | null;
-  /** A Storm Drill is open: the camp stands. */
+  /** A spot in the courtyard's ground "Where to?" puts the hero at (the drill post, #551); a new key moves her once. */
+  placeAt: { key: number; x: number; z: number; yaw: number } | null;
+  /** The book pulled out in the Hall of Records (#551), or null. */
+  pulledBook: string | null;
+  /** A Storm Drill is open. */
   drillOpen: boolean;
   /** The Guide's quest marks (over a giver's head or over the place a step leads to). */
   questMarks: readonly GuideMark[];
@@ -143,6 +146,8 @@ const EMPTY_LOOK: SceneLook = {
   realmLevel: null,
   siegeLevel: null,
   drillOpen: false,
+  placeAt: null,
+  pulledBook: null,
   questMarks: [],
   talking: null,
   duel: NO_DUEL,
@@ -327,6 +332,16 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
     setTeleport({ key: ++count.current, x: spot.x, z: spot.z, yaw: spot.yaw, face: spot.face });
   }, [duelSpotKey, area.id]);
 
+  // "Where to?" walks you to a spot in the courtyard's ground (the drill post on the Siege Field, #551): once per key, and
+  // after the door's own teleport when the pick also left a room (this effect runs after that one).
+  const placeAt = look.placeAt;
+  const placeDone = useRef<number | null>(null);
+  useEffect(() => {
+    if (!placeAt || placeAt.key === placeDone.current || area.id !== "courtyard") return;
+    placeDone.current = placeAt.key;
+    setTeleport({ key: ++count.current, x: placeAt.x, z: placeAt.z, yaw: placeAt.yaw });
+  }, [placeAt, area.id]);
+
   // Browser tests place the hero at an exact spot (a key press moves her several metres on a slow software-rendered frame, so
   // walking cannot aim). Development builds only: the production build drops this hook.
   useEffect(() => {
@@ -348,7 +363,7 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
     <Physics gravity={[0, -25, 0]} timeStep={PHYSICS_STEP} interpolate>
       {area.id === "records" ? (
         <group userData={{ perfGroup: "records" }}>
-          <RecordsHallRoom />
+          <RecordsHallRoom pulledId={look.pulledBook} />
         </group>
       ) : area.id === "weather" ? (
         <group userData={{ perfGroup: "weather" }}>
@@ -445,8 +460,8 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
             <RealmPost level={look.realmLevel} siege={look.siegeLevel} />
           </group>
           <group userData={{ perfGroup: "drill" }}>
+            {/* The drill post stands on the Siege Field (#551): the field's engines are its storm, so the old camp is gone. */}
             <DrillPost />
-            {look.drillOpen && <DrillCamp />}
             <QuarterArch counts={look.archCounts} lit={look.archLit} />
             <LemonGate />
           </group>

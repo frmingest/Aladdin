@@ -11,6 +11,8 @@ interface Props {
   onlyRoutes?: readonly string[] | null;
   /** Places a newcomer does not see yet (the Town Hall pages and the Mint, until the practice is done or skipped, #497). */
   hide?: readonly PlaceId[];
+  /** Rows of a place a newcomer has not opened yet (keys from the Book, #551): they wait with their door. */
+  hideDoor?: (d: Door) => boolean;
 }
 
 /**
@@ -18,7 +20,8 @@ interface Props {
  * opens it in the world panel (two taps from anywhere: G or the button, then the page). The list comes
  * from the parity register, so a page added to the app shows up here once it has a row.
  */
-export default function WhereToPanel({ onPick, onClose, only = null, onlyRoutes = null, hide = [] }: Props) {
+export default function WhereToPanel({ onPick, onClose, only = null, onlyRoutes = null, hide = [], hideDoor }: Props) {
+  const rowsOf = (id: PlaceId) => doorsAt(id).filter((d) => !onlyRoutes || (d.route !== null && onlyRoutes.includes(d.route))).filter((d) => !hideDoor?.(d));
   return (
     <aside
       aria-label={MENU_TITLE}
@@ -29,12 +32,12 @@ export default function WhereToPanel({ onPick, onClose, only = null, onlyRoutes 
         <button type="button" className="g3d-x" aria-label="Close the signpost" onClick={onClose}>×</button>
       </header>
       <p className="g3d-muted mt-1">{MENU_INTRO}</p>
-      {placesWithDoors().filter((p) => (!only || p.id === only) && !hide.includes(p.id)).map((place) => (
+      {placesWithDoors().filter((p) => (!only || p.id === only) && !hide.includes(p.id) && rowsOf(p.id).length > 0).map((place) => (
         <section key={place.id} className="g3d-card" aria-label={place.title}>
           <h3>{place.title}</h3>
           <p className="g3d-tag">{place.will}</p>
           <ul className="mt-1 space-y-1">
-            {doorsAt(place.id).filter((d) => !onlyRoutes || (d.route !== null && onlyRoutes.includes(d.route))).map((d) => (
+            {rowsOf(place.id).map((d) => (
               <li key={d.route ?? d.title}>
                 <button type="button" className="g3d-btn w-full text-left" title={d.plainName ? `Plain view name: ${d.plainName}` : undefined} onClick={() => onPick(d)}>
                   <strong>{d.title}</strong>
