@@ -41,7 +41,12 @@ import { leverReadout } from "../game3d/mintRoomLogic";
 import { MINT_WORDS } from "../game3d/mintWordsV1";
 import { useMint } from "../game3d/useMint";
 import { PLAIN_VIEW, PLAIN_VIEW_TITLE, SIGN_PROMPT } from "../game3d/worldWordsV2";
-import { drillBlock, stormDrillQuest } from "../game3d/stormDrill";
+import { DRILL_APPROACH, drillBlock, stormDrillQuest } from "../game3d/stormDrill";
+import PullBookCard from "../game3d/PullBookCard";
+import { firstPull, nextPull, todayFlag } from "../game3d/pullBook";
+import { PULL_BOOK_WORDS } from "../game3d/pullBookWordsV1";
+import { peek } from "../lib/queryCache";
+import type { Records } from "../lib/types";
 import { DRILL_PROMPT } from "../game3d/stormDrillWordsV1";
 import ShelfPanel from "../game3d/ShelfPanel";
 import { centreSlotFor } from "../game3d/landCentreLogic";
@@ -95,7 +100,26 @@ import HypeBoothDialog from "../components/marketplace/HypeBoothDialog";
 import { useDemoMode } from "../lib/demoMode";
 import { PANEL_KEYS, autoOpenQuests, loadPanels, savePanels, togglePanel } from "../game3d/hudPanels";
 import { HINT_TEXT, countVisit, hintWanted } from "../game3d/hintLine";
-import { buildingHidden, expertHidden, gateAtLoad, hiddenPlaces, keepsFirstSteps, opensInYard, realSteps, realStepsShown, skipPractice } from "../game3d/starterGateV1";
+import {
+  KEY_PAGE,
+  buildingLock,
+  expertHidden,
+  gateAtLoad,
+  hiddenPlaces,
+  keepsFirstSteps,
+  keyedLock,
+  learning,
+  opensInYard,
+  realSteps,
+  realStepsShown,
+  shutPlaces,
+  skipPractice,
+} from "../game3d/starterGateV2";
+import type { KeyedPlace, Lock } from "../game3d/starterGateV2";
+import { BOOK_KEYS_WORDS, lockWords } from "../game3d/bookKeysWordsV1";
+
+/** Keys from the Book (#551): the line a learned key page carries, by page. */
+const BOOK_KEY_LINES = Object.fromEntries((Object.keys(KEY_PAGE) as KeyedPlace[]).map((p) => [KEY_PAGE[p], BOOK_KEYS_WORDS.key[p]]));
 import { LEMON_GATE_WORDS } from "../game3d/lemonGateWordsV1";
 import { GATE_WORDS } from "../game3d/guideWordsV3";
 import { SOUND_KEY, ambienceLevel } from "../game3d/soundPlan";
@@ -719,6 +743,19 @@ export default function Game3DPage() {
   // A newcomer meets only the practice until it is finished or skipped (#497): three doors say "After practice", their
   // pages leave "Where to?", and the Standing and round cards wait.
   const newcomerHidden = expertHidden(starter);
+  // Keys from the Book (#551): the places a page opens, shut for a newcomer until that page is held.
+  const drillLock = keyedLock(starter, "drill");
+  const quarterLock = keyedLock(starter, "quarter");
+  const shutKeyed = shutPlaces(starter);
+  // A shut place's "Where to?" row waits with its door: the drill and Quarter rows, and the Hall of Records page.
+  const doorShut = useCallback(
+    (d: Door) => (d.world === "drill" || d.world === "quarter" ? shutKeyed.includes(d.world) : d.route === RECORDS_ROUTE && shutKeyed.includes("records")),
+    [shutKeyed],
+  );
+  // The book pulled out in the Hall of Records (#551): it goes back when you walk away from the shelves or leave the room.
+  const [pulledId, setPulledId] = useState<string | null>(null);
+  // "Where to?" can put the hero at a spot in the courtyard's ground (the drill post, #551): one request, keyed.
+  const [placeAt, setPlaceAt] = useState<{ key: number; x: number; z: number; yaw: number } | null>(null);
 
   // The address follows the place (replace, not push, so the browser's Back leaves the page instead of re-walking your steps).
   useEffect(() => {
@@ -995,6 +1032,13 @@ export default function Game3DPage() {
   // A world-only door (the Royal Mint) has no page: picking it walks you in and puts the menu away.
   const pickDoor = useCallback(
     (door: Door) => {
+      // The drill post (#551) stands on the Siege Field, in the courtyard's own ground: out to it, in front of its board.
+      if (door.world === "drill") {
+        closeWhere();
+        if (areaState.current.id !== "courtyard") enterArea(COURTYARD);
+        setPlaceAt({ key: Date.now(), ...DRILL_APPROACH });
+        return;
+      }
       if (door.world) {
         closeWhere();
         enterArea({ id: door.world });
@@ -1002,7 +1046,7 @@ export default function Game3DPage() {
       }
       setWorldPage(door);
     },
-    [closeWhere, enterArea],
+    [closeWhere, enterArea, areaState],
   );
   // E at the winch, a marker stone or a yardstick banner: the same what-if, a different fall or yardstick.
   const workFieldSpot = useCallback((id: FieldSpotId) => {
@@ -1093,8 +1137,8 @@ export default function Game3DPage() {
     if (!nears.table) setTableNote(null);
   }, [nears.table]);
 
-  // Walking away from the desk, the drill post, the vault, the Realm post, the watch post or the perch closes its panel
-  // (the drill's camp goes with it); so does starting a talk.
+  // Walking away from the desk, the drill post, the vault, the Realm post, the watch post or the perch closes its panel;
+  // so does starting a talk.
   useEffect(() => {
     setSpotPanels((p) => {
       const shut = PANEL_SPOTS.filter((id) => p[id] && (!nears[id] || talking));
@@ -1105,6 +1149,11 @@ export default function Game3DPage() {
   useEffect(() => {
     if (booksOpen && !deskOpen) setBooksOpen(false);
   }, [booksOpen, deskOpen]);
+
+  // Walking away from the Hall's shelves puts the pulled book back (#551).
+  useEffect(() => {
+    if (pulledId && !nears.shelves) setPulledId(null);
+  }, [nears.shelves, pulledId]);
 
   // Walking away ends the talk.
   useEffect(() => {
@@ -1138,8 +1187,21 @@ export default function Game3DPage() {
       press: (at) => enterArea({ id: "holding", holdingId: at.id }),
     },
     desk: { prompt: () => (deskOpen ? null : "Press E to write at the desk"), press: () => openSpotPanel("desk") },
-    drill: { prompt: () => (drillOpen ? null : DRILL_PROMPT), press: () => openSpotPanel("drill") },
-    quarterGate: { prompt: () => (whereOpen ? null : QUARTER_WORDS.gatePrompt), press: () => enterArea({ id: "quarter" }) },
+    // Keys from the Book (#551): a newcomer's drill post and Market Quarter gate say which page opens them; E waits.
+    drill: {
+      prompt: () => (drillOpen ? null : drillLock ? lockWords(drillLock).plate : DRILL_PROMPT),
+      note: () => (drillLock ? lockWords(drillLock).note : null),
+      press: () => {
+        if (!drillLock) openSpotPanel("drill");
+      },
+    },
+    quarterGate: {
+      prompt: () => (whereOpen ? null : quarterLock ? lockWords(quarterLock).plate : QUARTER_WORDS.gatePrompt),
+      note: () => (quarterLock ? lockWords(quarterLock).note : null),
+      press: () => {
+        if (!quarterLock) enterArea({ id: "quarter" });
+      },
+    },
     // The lemon gate (#545): the practice yard's door in the courtyard, open to everyone, newcomer or not.
     lemonGate: { prompt: () => (whereOpen ? null : LEMON_GATE_WORDS.prompt), press: () => enterArea({ id: "practice" }) },
     sign: { prompt: () => (whereOpen ? null : SIGN_PROMPT), press: toggleWhere },
@@ -1149,11 +1211,19 @@ export default function Game3DPage() {
       press: (at) => openBooth(at.id),
     },
     building: {
-      // A newcomer's expert door (#497) says "After practice" and E does nothing there: skipping is only the yard's mark.
-      prompt: (at) => (whereOpen ? null : buildingHidden(starter, at.id) ? GATE_WORDS.afterPractice : buildingPrompt(BUILDINGS.find((b) => b.id === at.id) ?? BUILDINGS[0])),
-      note: (at) => (buildingHidden(starter, at.id) ? GATE_WORDS.doorNote : null),
+      // A newcomer's shut door (#497, #551) says why ("After practice", the Book page it waits for, or "Later") and E does
+      // nothing there: the way past is its own button under the plate.
+      prompt: (at) => {
+        if (whereOpen) return null;
+        const lock = buildingLock(starter, at.id);
+        return lock ? lockWords(lock).plate : buildingPrompt(BUILDINGS.find((b) => b.id === at.id) ?? BUILDINGS[0]);
+      },
+      note: (at) => {
+        const lock = buildingLock(starter, at.id);
+        return lock ? lockWords(lock).note : null;
+      },
       press: (at) => {
-        if (!buildingHidden(starter, at.id)) openBuilding(at.id);
+        if (!buildingLock(starter, at.id)) openBuilding(at.id);
       },
     },
     vault: { prompt: () => (vaultOpen ? null : VAULT_PROMPT), press: () => openSpotPanel("vault") },
@@ -1217,7 +1287,18 @@ export default function Game3DPage() {
       press: (at) => setLanternOpen((v) => (v === at.id ? null : at.id)),
     },
     // The rooms and the fields.
-    shelves: { prompt: () => (whereOpen ? null : shelfPrompt), press: () => openPage(RECORDS_ROUTE) },
+    // The Hall of Records' one idea (#551): E pulls a book (your old why beside today's flag). With no book on the shelves
+    // yet (or before they are read), E opens the Hall's page, as before.
+    shelves: {
+      prompt: () => (whereOpen || pulledId ? null : firstPull(peek<Records>("records")?.records ?? []) ? PULL_BOOK_WORDS.prompt : shelfPrompt),
+      press: () => {
+        if (pulledId) return;
+        const first = firstPull(peek<Records>("records")?.records ?? []);
+        if (!first) return openPage(RECORDS_ROUTE);
+        if (document.pointerLockElement) document.exitPointerLock();
+        setPulledId(first.id);
+      },
+    },
     dials: { prompt: () => (whereOpen ? null : dialsPrompt), press: () => openPage(MACRO_ROUTE) },
     // The Royal Mint: a lever moves one notch, the span post flips 1 and 3 years, the press stamps, the lectern opens the plain list.
     mintLever: {
@@ -1492,6 +1573,8 @@ export default function Game3DPage() {
       // are the courtyard's darkest ones; they clear once the storm card is answered (#495).
       siegeLevel: inYard ? (yard.look.stormy ? "besieged" : "calm") : (viewState?.siege?.level ?? null),
       drillOpen,
+      placeAt,
+      pulledBook: pulledId,
       questMarks: inPast ? [] : questMarks,
       talking,
       cheerKey,
@@ -1507,7 +1590,7 @@ export default function Game3DPage() {
       mint: mint.view,
       practice: yard.look,
     }),
-    [yard.look, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, questMarks, talking, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
+    [yard.look, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, placeAt, pulledId, questMarks, talking, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
   );
 
   if (!supported) return <Unavailable />;
@@ -1520,14 +1603,17 @@ export default function Game3DPage() {
   const spotNote = spotPrompt && spotAct?.note ? spotAct.note(atSpot) : null;
   // At an "After practice" door a newcomer gets Skip as its own button under the plate: one tap away, as Faiz asked (#490,
   // answer 6), but never on E, so a player pressing E to see what the door is cannot drop the practice by habit.
-  const spotAside = spotPrompt && atSpot.kind === "building" && buildingHidden(starter, atSpot.id) ? { label: GATE_WORDS.skip, onPress: skipNow } : null;
+  // After the practice (#551) the same button opens every door: one tap past any lock, never on E.
+  const atLock: Lock | null =
+    atSpot.kind === "building" ? buildingLock(starter, atSpot.id) : atSpot.kind === "drill" ? drillLock : atSpot.kind === "quarterGate" ? quarterLock : null;
+  const spotAside = spotPrompt && atLock ? { label: atLock.kind === "practice" ? GATE_WORDS.skip : BOOK_KEYS_WORDS.openAll, onPress: skipNow } : null;
 
 
   // One Back button for every room (C2): the Town Hall, the Hall of Records, the Weather Tower and a holding's tower.
   const backOutside = roomView || inHall || inRecords || area.id === "weather" || area.id === "mint" || area.id === "quarter" || inYard ? leaveArea : null;
   // Any panel or dialog on screen: the hint line steps aside for it.
   const anyPanelOpen =
-    panels.quests || panels.towers || whereOpen || vaultOpen || realmOpen || watchOpen || perchOpen || hourglassOpen || deskOpen || drillOpen || lampOpen || boothOpen !== null || report !== null || yard.covering;
+    panels.quests || panels.towers || whereOpen || vaultOpen || realmOpen || watchOpen || perchOpen || hourglassOpen || deskOpen || drillOpen || lampOpen || boothOpen !== null || report !== null || pulledId !== null || yard.covering;
 
   return (
     // On a touch screen the 480 px floor goes: a phone held sideways is about 390 px tall, and the floor pushed the stick and
@@ -1566,7 +1652,9 @@ export default function Game3DPage() {
       {showPerf && <PerfBreakdown stats={stats} />}
       {area.id === "mint" && plainOpen && <MintPlainPanel result={mint.view.result} stale={mint.view.wall === "stale"} onClose={() => setPlainOpen(false)} />}
       {cheerStill && area.id === "courtyard" && <CheerNote text={CHEER_WORDS.still} />}
-      {whereOpen && !inPast && !worldPage && <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} />}
+      {whereOpen && !inPast && !worldPage && (
+        <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} hideDoor={doorShut} />
+      )}
       {whereOpen && !inPast && worldPage && <WorldPanel door={worldPage} onBack={() => setWorldPage(null)} onClose={closeWhere} />}
       {panels.towers && !inYard && <TowerPanel world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
       {/* "Where to?" and the Quest log share the left edge, and the log was drawn over the menu's rows. While the menu is
@@ -1639,6 +1727,26 @@ export default function Game3DPage() {
         />
       )}
       {lampOpen && <MagicLamp embedded onClose={() => setLampOpen(false)} />}
+      {pulledId &&
+        inRecords &&
+        (() => {
+          const list = peek<Records>("records")?.records ?? [];
+          const record = list.find((r) => r.id === pulledId);
+          if (!record) return null;
+          return (
+            <PullBookCard
+              record={record}
+              flag={todayFlag(record, state?.towers ?? null)}
+              canNext={list.length > 1}
+              onNext={() => setPulledId(nextPull(list, record.id)?.id ?? null)}
+              onReadAll={() => {
+                setPulledId(null);
+                openPage(RECORDS_ROUTE);
+              }}
+              onClose={() => setPulledId(null)}
+            />
+          );
+        })()}
       {drillOpen && (
         <DrillPanel
           count={drillQuest.count}
@@ -1701,6 +1809,7 @@ export default function Game3DPage() {
           realRead={realRead}
           onShow={handover.kind === "land" ? showMe : undefined}
           noTowers={handover.kind === "sal"}
+          keys={learning(starter) ? BOOK_KEY_LINES : undefined}
         />
       )}
       {/* The "Which walls?" card (#550): the practice yard's check card, here reading a real tower's stored walls. */}

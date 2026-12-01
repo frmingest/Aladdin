@@ -172,7 +172,8 @@ describe("the camp is fixed: it never carries a fact", () => {
   it("takes no input: the module imports no holding, theme, wall, moat, backend type or verdict", () => {
     const src = readFileSync(join(__dirname, "siegeFieldLogic.ts"), "utf8");
     const imports = [...src.matchAll(/^import .* from "(.+)";$/gm)].map((m) => m[1]);
-    expect(imports.sort()).toEqual(["./siegeYard", "./stormDrill"].sort());
+    // `./siegePlot` is the field's own position on the meadow, moved out for #551: pure maths, no imports.
+    expect([...new Set(imports)].sort()).toEqual(["./siegePlot", "./siegeYard", "./stormDrill"].sort());
     expect(src).not.toMatch(/HoldingTheme|WallTier|MoatTier|\.level\b/);
   });
 

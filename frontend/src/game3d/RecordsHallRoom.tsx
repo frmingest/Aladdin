@@ -1,5 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
+import type { Group } from "three";
+import { prefersReducedMotion } from "./motionPref";
 import { api } from "../lib/api";
 import { useCachedQuery } from "../lib/queryCache";
 import type { Records } from "../lib/types";
@@ -66,10 +69,24 @@ function Seal({ state, x, y, z }: { state: CapsuleState; x: number; y: number; z
 }
 
 /** One book: the same box for every decision, leather from the flat Hall's own mapping, a ribbon when a review is owed. */
-function Book({ b }: { b: BookPlan }) {
+/** How far a pulled book comes out of the shelf toward you (#551), and how fast it slides (about a quarter second). */
+const PULL_OUT = 0.32;
+const PULL_RATE = 12;
+
+function Book({ b, pulled = false }: { b: BookPlan; pulled?: boolean }) {
   const { w, h, d } = BOOK;
+  // #551: the pulled book slides out of its slot and back; under reduced motion it simply stands out. Idle: no write.
+  const g = useRef<Group>(null);
+  useFrame((_, dt) => {
+    const target = pulled ? PULL_OUT : 0;
+    const o = g.current;
+    if (!o || o.position.z === b.z + target) return;
+    const at = o.position.z - b.z;
+    const next = prefersReducedMotion() || Math.abs(target - at) < 0.005 ? target : at + (target - at) * Math.min(1, Math.min(dt, 0.05) * PULL_RATE);
+    o.position.z = b.z + next;
+  });
   return (
-    <group position={[b.x, b.y, b.z]}>
+    <group ref={g} position={[b.x, b.y, b.z]}>
       <Part color={b.tome.leather} grow={1.06}>
         <boxGeometry args={[w, h, d]} />
       </Part>
@@ -146,7 +163,7 @@ function DustSheet({ s }: { s: DustSheetPlan }) {
  * first read failed) the shelves wear dust sheets under a fog plate with no number, never bare and never a guess (#505). Code-built shapes with the same ink outline as the rest; walls are drawn from inside only so
  * the follow camera can sit outside them. The room is furniture and carries no fact beyond the books themselves.
  */
-export default function RecordsHallRoom() {
+export default function RecordsHallRoom({ pulledId = null }: { pulledId?: string | null }) {
   const records = useCachedQuery<Records>("records", () => api.getRecords());
   const list = records.data?.records;
   const books = useMemo(() => (list ? bookPlans(list) : []), [list]);
@@ -216,7 +233,7 @@ export default function RecordsHallRoom() {
         <Bookcase key={x} x={x} />
       ))}
       {books.map((b) => (
-        <Book key={b.id} b={b} />
+        <Book key={b.id} b={b} pulled={b.id === pulledId} />
       ))}
       {look === "fog" && dustSheets().map((s) => <DustSheet key={s.x} s={s} />)}
 

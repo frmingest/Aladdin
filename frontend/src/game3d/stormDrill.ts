@@ -1,16 +1,31 @@
 /**
  * Quest 3, Storm Drill (2026-11-01). Pure data and maths, no three.js and no React.
- * The drill post stands at the edge of the old siege-simulator ground. Press E there to start a drill:
+ * The drill post stands on the Siege Field (#551). Press E there to start a drill:
  * pick a market fall and write what you would do before it happens. The note goes to its own table
  * (never the journal), and nothing reads it to act. Quest state is worked out fresh from the stored
  * drills every render; nothing about "I just did it" is kept in the browser.
  */
 import type { StormDrillInput, StormDrills } from "../lib/types";
 import { yawToward } from "./npcs";
+import { fieldToWorld } from "./siegePlot";
 
-export const DRILL_POST = { x: -24.2, z: 12.5 } as const;
-/** The post faces the middle of the courtyard, like the desk. */
-export const DRILL_POST_FACING = yawToward(DRILL_POST, { x: 0, z: 0 });
+/**
+ * The drill post stands on the Siege Field (#551; it stood in the courtyard by the old camp until then): in the field's
+ * open south end, west of the storm stone, clear of the rocks, so the field's engines and skeletons are the storm behind
+ * it. In the field's own frame, then on the meadow.
+ */
+export const DRILL_POST_ON_FIELD = { x: -12.5, z: 13.5 } as const;
+export const DRILL_POST = fieldToWorld(DRILL_POST_ON_FIELD);
+/** The post faces out of the field's open end, toward the fortress: you read its board walking in. */
+export const DRILL_POST_FACING = yawToward(DRILL_POST, fieldToWorld({ x: DRILL_POST_ON_FIELD.x, z: DRILL_POST_ON_FIELD.z + 10 }));
+/**
+ * Where "Where to?" puts you: two steps in front of the board, the camera facing it. A camera yaw of 0 looks down -z, the
+ * opposite of `yawToward`'s +z front, hence the half turn.
+ */
+export const DRILL_APPROACH = (() => {
+  const front = fieldToWorld({ x: DRILL_POST_ON_FIELD.x, z: DRILL_POST_ON_FIELD.z + 2.4 });
+  return { x: front.x, z: front.z, yaw: yawToward(front, DRILL_POST) + Math.PI };
+})();
 
 export const DRILL_RANGE = 4.2;
 /** Wider to leave than to arrive, so standing on the edge does not flicker. */

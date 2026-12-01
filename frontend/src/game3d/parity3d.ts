@@ -14,6 +14,7 @@
  * Nothing here is a fact about the portfolio. The panel shows the flat page itself, so every number
  * comes from the same code that draws it on the flat route.
  */
+import { BOOK_KEYS_ROWS } from "./bookKeysRowsWordsV1";
 import { GATE_WORDS } from "./guideWordsV3";
 
 export type ParityLevel = "A" | "B" | "C" | "planned";
@@ -30,7 +31,7 @@ export interface Door {
    * A place that exists only in the world and has no flat page (the Royal Mint, the practice yard). Its door walks you into
    * that place; `route` stays null.
    */
-  world?: "mint" | "practice";
+  world?: "mint" | "practice" | "quarter" | "drill";
   /** For a route with a `:param`: the listed page you reach it from. It gets no door of its own. */
   via?: string;
   title: string;
@@ -75,9 +76,12 @@ export const REGISTER: readonly Door[] = [
   { route: null, world: "practice", title: GATE_WORDS.yardDoor.title, blurb: GATE_WORDS.yardDoor.blurb, place: "practice", level: "C", sprint: "#497" },
   // The Fortress
   { route: "/fortress", title: "Plain fortress", blurb: "Same towers, shown as a table.", place: "fortress", level: "C", sprint: "S16" },
+  // Keys from the Book (#551): world-only rows that walk you to the drill post on the Siege Field and into the Market Quarter.
+  { route: null, world: "drill", title: BOOK_KEYS_ROWS.drill.title, blurb: BOOK_KEYS_ROWS.drill.blurb, place: "fortress", level: "C", sprint: "#551" },
   { route: "/fortress/siege", title: "Siege Simulator", blurb: "What a big fall does to every holding.", place: "fortress", level: "A", sprint: "S17" },
   { route: "/holdings/:id", via: "/holdings", title: "A holding's page", blurb: "Pick a holding in Roll Call to read its page.", place: "fortress", level: "B", sprint: "S16" },
   // Market Street
+  { route: null, world: "quarter", title: BOOK_KEYS_ROWS.quarter.title, blurb: BOOK_KEYS_ROWS.quarter.blurb, place: "market", level: "C", sprint: "#551" },
   { route: "/fortress/marketplace", title: "Marketplace", blurb: "Which companies are near the price you named.", place: "market", level: "A", sprint: "S14" },
   { route: "/fortress/marketplace/:holdingId", via: "/fortress/marketplace", title: "A store", blurb: "Step into a store from the Marketplace.", place: "market", level: "A", sprint: "S14" },
   // The Town
