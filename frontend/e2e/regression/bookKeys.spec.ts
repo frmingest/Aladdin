@@ -34,15 +34,16 @@ async function openWhereTo(page: Page) {
 }
 
 test.describe("keys from the Book: a newcomer", () => {
-  test("a missing page keeps its place shut: no row, the door names the page, E waits, Open every door opens it", async ({ page }) => {
-    // Out to the Siege Field wakes its engines and skeletons: on CI's software WebGL this took more than 90 s (PR #568).
+  // One browser session for the whole path: the E2E job runs at its 20-minute cap, so every page load counts (PR #568).
+  test("a missing page keeps its place shut; Open every door; then Market Quarter and Storm Drill are 2 taps each", async ({ page }) => {
+    // Out to the Siege Field wakes its engines and skeletons: on CI's software WebGL this took more than 90 s.
     test.setTimeout(240_000);
     const problems = watch(page);
     const writes: string[] = [];
     page.on("request", (r) => {
       if (r.url().includes("/api/") && !READS.has(r.method())) writes.push(`${r.method()} ${r.url()}`);
     });
-    // Write it down is held; Storms and Room to be wrong are not. The Book is not full, so the expert places are Later.
+    // Write it down is held; Storms and Room to be wrong are not. The first five pages are not all held: the expert places are Later.
     await asNewcomer(page, ["walls", "moat", "why"]);
     await page.goto("/game3d?at=courtyard");
     await loaded(page);
@@ -62,54 +63,23 @@ test.describe("keys from the Book: a newcomer", () => {
     await page.keyboard.press("e");
     await page.waitForTimeout(1_000);
     await expect(page.getByRole("complementary", { name: "Storm Drill" })).toHaveCount(0);
-    // The one tap past every lock, under the shut door: Open every door. Then the post opens and the rows are back.
+    // The one tap past every lock, under the shut door: Open every door. Then the post opens and every row is there.
     await page.getByRole("button", { name: "Open every door" }).click();
     await expect(page.getByText("Start a drill", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
     menu = await openWhereTo(page);
-    await expect(menu.getByRole("button", { name: /Storm Drill/ })).toBeVisible();
-    await expect(menu.getByRole("region", { name: "Town Hall" })).toBeVisible();
-    expect(writes).toEqual([]);
-    await problems.assertNone();
-  });
-
-  test("a full Book opens every place; Storm Drill is 2 taps and puts you at the post on the Siege Field", async ({ page }) => {
-    // The same walk out to the Siege Field as above.
-    test.setTimeout(240_000);
-    const problems = watch(page);
-    await asNewcomer(page, ["walls", "moat", "room", "storms", "why"]);
-    await page.goto("/game3d?at=courtyard");
-    await loaded(page);
-    const menu = await openWhereTo(page);
-    await expect(menu.getByRole("region", { name: "Town Hall" })).toBeVisible();
-    await expect(menu.getByRole("button", { name: /Market Quarter/ })).toBeVisible();
-    // Tap 2: the row. The hero stands in front of the drill post: its own prompt shows.
-    await menu.getByRole("button", { name: /Storm Drill/ }).click();
-    await expect(menu).toHaveCount(0);
-    await expect(page.getByText("Start a drill", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
-    await problems.assertNone();
-  });
-
-  test("Market Quarter is 2 taps through Where to?", async ({ page }) => {
-    const problems = watch(page);
-    await asNewcomer(page, ["walls", "moat", "room", "storms", "why"]);
-    await page.goto("/game3d?at=courtyard");
-    await loaded(page);
-    const menu = await openWhereTo(page);
-    await menu.getByRole("button", { name: /Market Quarter/ }).click();
-    await expect(page).toHaveTitle(/Market Quarter/, { timeout: 30_000 });
-    await problems.assertNone();
-  });
-});
-
-test.describe("keys from the Book: a veteran", () => {
-  test("sees every row, the new ones included", async ({ page }) => {
-    const problems = watch(page);
-    await asVeteran(page);
-    await page.goto("/game3d?at=courtyard");
-    await loaded(page);
-    const menu = await openWhereTo(page);
     for (const name of [/Storm Drill/, /Market Quarter/, /Hall of Records/]) await expect(menu.getByRole("button", { name })).toBeVisible();
     await expect(menu.getByRole("region", { name: "Town Hall" })).toBeVisible();
+
+    // Market Quarter: the menu, then the row.
+    await menu.getByRole("button", { name: /Market Quarter/ }).click();
+    await expect(page).toHaveTitle(/Market Quarter/, { timeout: 30_000 });
+    // Storm Drill from inside the Quarter: the menu, then the row. Out to the courtyard and in front of the post.
+    menu = await openWhereTo(page);
+    await menu.getByRole("button", { name: /Storm Drill/ }).click();
+    await expect(menu).toHaveCount(0);
+    await expect(page).toHaveTitle(/3D courtyard/, { timeout: 30_000 });
+    await expect(page.getByText("Start a drill", { exact: true }).first()).toBeVisible({ timeout: 60_000 });
+    expect(writes).toEqual([]);
     await problems.assertNone();
   });
 });
