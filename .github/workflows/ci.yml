@@ -96,7 +96,9 @@ jobs:
   e2e:
     name: E2E (Playwright, demo stack)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 30, not 20 (#570, Faiz 2026-12-01): the suite reached 20 minutes on main itself, so every run was cancelled at the cap
+    # with no test failing. Split the job into parallel shards later rather than raise this again.
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write # only to post the postcards comment below
