@@ -1009,6 +1009,73 @@
 .g3d-name { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: 1.05rem; font-weight: 700; color: #f2d27a; }
 .g3d-portrait { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: 1.3rem; font-weight: 700; color: #2a1d0c; background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a653); box-shadow: 0 0 0 2px #3b2a16, 0 0 0 3px #a07b3a; }
 
+/* Trial by combat (#566). Colours are the kit's tokens (game3d/gameTokens.ts: LABEL_TOKENS, TOUCH_TOKENS) as CSS variables;
+   duelTokensCss.test.ts keeps the two the same. */
+:root {
+  --g3d-plate: #F6EFE0;
+  --g3d-ink: #2a1a06;
+  --g3d-rim: #8a6a32;
+  --g3d-gold: #f2d27a;
+  --g3d-outline: #26253B;
+  --g3d-wax: #7a1f14;
+  --g3d-wax-deep: #4e120b;
+  --g3d-wax-ink: #fbe9c2;
+  --g3d-brass: #c9a653;
+}
+/* Trial by combat (#566). Wax for his temper (ornament, the words say it), gold for the cue, hearts carried by their shape
+   (filled or outline), never by red or green. Nothing shakes or flashes with reduced motion. */
+.g3d-rule { margin-top: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 6px; font-style: italic; color: #fff1cf; background: rgb(255 255 255 / 0.045); box-shadow: inset 3px 0 0 #a07b3a; }
+.g3d-portrait-angry { color: var(--g3d-wax-ink); background: radial-gradient(circle at 35% 30%, #a83a26, var(--g3d-wax-deep)); }
+.g3d-duel-count { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: 0.04em; color: var(--g3d-gold); }
+.g3d-duel-score { position: absolute; left: 50%; top: 3.5rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.75rem; }
+.g3d-duel-side { display: inline-flex; align-items: center; gap: 0.45rem; }
+.g3d-duel-side.him { flex-direction: row-reverse; }
+.g3d-duel-who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--g3d-brass); }
+.g3d-duel-vs { color: #f3e4bf; }
+.g3d-duel-hearts { display: inline-flex; gap: 2px; }
+.g3d-heart path { fill: transparent; stroke: var(--g3d-brass); stroke-width: 2; }
+.g3d-heart.full path { fill: var(--g3d-gold); stroke: #3b2a16; }
+.g3d-duel-cue { position: absolute; left: 50%; top: 28%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.4rem 1.2rem; border-radius: 8px; font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.03em; border: 2px solid var(--g3d-rim); box-shadow: 0 0 0 1px var(--g3d-outline), 0 6px 16px rgb(0 0 0 / 0.45); }
+.g3d-duel-cue.warn { color: var(--g3d-ink); background: var(--g3d-gold); }
+.g3d-duel-cue.open { color: var(--g3d-ink); background: var(--g3d-plate); font-size: 1.15rem; }
+.g3d-duel-fuse { position: relative; display: block; width: 8rem; height: 0.45rem; overflow: hidden; border-radius: 999px; background: var(--g3d-ink); }
+.g3d-duel-fuse > i { display: block; height: 100%; background: var(--g3d-plate); }
+.g3d-duel-notch { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: var(--g3d-outline); box-shadow: 0 0 0 1px var(--g3d-plate); }
+.g3d-duel-growl { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.9rem; font-weight: 600; white-space: nowrap; color: var(--g3d-ink); background: var(--g3d-plate); border: 1.5px solid var(--g3d-rim); }
+.g3d-duel-controls { display: flex; flex-direction: column; align-items: center; padding-bottom: env(safe-area-inset-bottom); }
+/* On a tall screen the floating cue says "Block!": the call line keeps quiet while he winds up (one cue, not two). */
+.g3d-duel-call.warn { visibility: hidden; }
+.g3d-duel-call { min-height: 1.5rem; margin-bottom: 0.35rem; font-size: 1rem; font-weight: 700; color: var(--g3d-plate); text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.g3d-duel-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 1rem 0.4rem 0.45rem; border-radius: 8px; font-size: 1rem; font-weight: 700; color: var(--g3d-ink); background: var(--g3d-plate); border: 1.5px solid var(--g3d-rim); box-shadow: 0 0 0 1px var(--g3d-outline), 0 4px 12px rgb(0 0 0 / 0.4); touch-action: none; user-select: none; -webkit-user-select: none; }
+.g3d-duel-btn:hover { background: var(--g3d-gold); }
+.g3d-duel-btn[aria-pressed="true"] { background: var(--g3d-gold); box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.35), 0 0 0 1px var(--g3d-outline); }
+.g3d-duel-btn:focus-visible { outline: 3px solid var(--g3d-gold); outline-offset: 2px; }
+.g3d-duel-btn.quiet { min-height: 44px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 600; }
+.g3d-duel-btn.big { min-width: 6.5rem; min-height: 4rem; justify-content: center; padding: 0.5rem 1rem; font-size: 1.15rem; }
+.g3d-seal-badge { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; font-size: 1.3rem; color: var(--g3d-wax-ink); background: radial-gradient(circle at 35% 30%, var(--g3d-wax), var(--g3d-wax-deep)); box-shadow: 0 0 0 2px #3b2a16, 0 0 0 3px #a07b3a; }
+.g3d-seal-badge.won { color: #2a1d0c; background: radial-gradient(circle at 35% 30%, #ffe9a8, var(--g3d-brass)); }
+/* A phone held sideways: the floating cue would cover him, so the call line under the fighters carries it instead. */
+@media (max-height: 500px) {
+  .g3d-duel-cue, .g3d-duel-growl { display: none; }
+  .g3d-duel-call.warn { visibility: visible; padding: 0.1rem 0.8rem; border-radius: 6px; color: var(--g3d-ink); text-shadow: none; background: var(--g3d-gold); border: 1.5px solid var(--g3d-rim); }
+  /* Under the Plain view button, on the left: the taller touch toolbar would cover it in the middle. */
+  .g3d-duel-score { left: 0.75rem; top: 4.75rem; transform: none; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.35rem 0.6rem; }
+  .g3d-duel-side.him { flex-direction: row; }
+  .g3d-duel-vs { display: none; }
+}
+/* A phone held upright: the toolbar wraps over the middle of the top, so the hearts stack on the left under Plain view. */
+@media (max-width: 640px) and (min-height: 501px) {
+  .g3d-duel-score { left: 0.75rem; top: 8rem; transform: none; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.35rem 0.6rem; }
+  .g3d-duel-side.him { flex-direction: row; }
+  .g3d-duel-vs { display: none; }
+  .g3d-duel-cue { top: 34%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .g3d-duel-cue.warn { animation: g3d-duel-pulse 0.5s ease-in-out infinite alternate; }
+  .g3d-duel-growl { animation: g3d-in 0.18s ease-out; }
+  @keyframes g3d-duel-pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.06); } }
+}
+
 .g3d-toolbar { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 10px; background: linear-gradient(180deg, #20170e, #120d08); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #a07b3a, 0 8px 20px -8px rgb(0 0 0 / 0.9); }
 .g3d-tool { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border-radius: 7px; font-size: 0.8rem; font-weight: 600; color: #f3e4bf; white-space: nowrap; }
 .g3d-tool:hover { background: rgb(255 255 255 / 0.1); }

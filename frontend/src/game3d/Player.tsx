@@ -24,6 +24,8 @@ import {
 import type { Keys } from "./movement";
 import type { OrbitState } from "./useOrbit";
 import { touchStick } from "./touchInput";
+import { DUEL_CLIP_FILES, HERO_SWORD } from "./duelLook";
+import type { DuelFigure } from "./duelLook";
 
 const HALF_HEIGHT = 0.5;
 const RADIUS = 0.35;
@@ -51,6 +53,8 @@ interface Props {
   hold?: boolean;
   /** The room the hero is in, when it has walls: the camera stays inside it. Null on open ground. */
   room?: CameraRoom | null;
+  /** In a trial by combat (#566): a sword in hand and her moves. Null in peace. */
+  duel?: DuelFigure | null;
 }
 
 export interface Teleport {
@@ -59,13 +63,15 @@ export interface Teleport {
   z: number;
   /** Camera yaw to arrive with (the camera sits behind the hero). */
   yaw: number;
+  /** Which way she faces, when not straight away from the camera (the duel's over-the-shoulder view, #566). */
+  face?: number;
 }
 
 /**
  * The hero: a Rapier capsule driven by WASD, with a solid figure from simple shapes (a
  * rigged model can replace it later). Camera follows behind and above.
  */
-export default function Player({ keys, orbit, pos: posOut, teleport = null, cheerKey = null, hold = false, room = null }: Props) {
+export default function Player({ keys, orbit, pos: posOut, teleport = null, cheerKey = null, hold = false, room = null, duel = null }: Props) {
   const body = useRef<RapierRigidBody>(null);
   const model = useRef<THREE.Group>(null);
   const facing = useRef(0);
@@ -95,7 +101,7 @@ export default function Player({ keys, orbit, pos: posOut, teleport = null, chee
     posOut.current.x = teleport.x;
     posOut.current.z = teleport.z;
     orbit.current.yaw = teleport.yaw;
-    facing.current = teleport.yaw + Math.PI;
+    facing.current = teleport.face ?? teleport.yaw + Math.PI;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teleport?.key]);
 
@@ -196,7 +202,18 @@ export default function Player({ keys, orbit, pos: posOut, teleport = null, chee
     >
       <CapsuleCollider args={[HALF_HEIGHT, RADIUS]} friction={0} />
       <group ref={model} position={[0, -CENTRE_HEIGHT, 0]}>
-        <Avatar id="hero" height={HALF_HEIGHT * 2 + RADIUS * 2} fallback={<HeroFigure />} loadingFallback={null} motion={motion} cheerKey={cheerKey} />
+        <Avatar
+          id="hero"
+          height={HALF_HEIGHT * 2 + RADIUS * 2}
+          fallback={<HeroFigure />}
+          loadingFallback={null}
+          motion={motion}
+          cheerKey={cheerKey}
+          pose={duel?.pose ?? null}
+          borrow={duel ? HERO_SWORD : null}
+          clipUrls={duel ? DUEL_CLIP_FILES : undefined}
+          act={duel?.act ?? null}
+        />
       </group>
     </RigidBody>
   );

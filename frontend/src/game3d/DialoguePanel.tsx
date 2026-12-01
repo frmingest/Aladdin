@@ -6,6 +6,7 @@ import type { QuestState, ReviewQuestState } from "./quest";
 import type { DrillQuestState } from "./stormDrill";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
+import { DUEL_WORDS } from "./duelWordsV1";
 
 interface Props {
   npc: NpcId;
@@ -17,10 +18,12 @@ interface Props {
   guide?: GuideTalk | null;
   onClose: () => void;
   onRetry: () => void;
+  /** Marlie only (#566): the rule he states, and calling it wrong starts a trial by combat. */
+  challenge?: { rule: string; onChallenge: () => void } | null;
 }
 
 /** What the person you are talking to says. A speech scroll over the scene, not in it. */
-export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClose, onRetry }: Props) {
+export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClose, onRetry, challenge = null }: Props) {
   const touch = useTouchScreen();
   const who = NPCS.find((n) => n.id === npc);
   // While the Guide is speaking, the only button is the close one: the import and retry buttons belong to the journal talk.
@@ -43,7 +46,15 @@ export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClo
           <p key={i}>{p}</p>
         ))}
       </div>
-      <div className="mt-3 flex gap-2">
+      {challenge && (
+        <p className="g3d-rule">
+          <span className="g3d-muted not-italic">{DUEL_WORDS.rulePrefix} </span>“{challenge.rule}”
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {challenge && (
+          <button type="button" onClick={challenge.onChallenge} className="g3d-btn">⚔ {DUEL_WORDS.challenge}</button>
+        )}
         {!guided && pointsToImport(npc, quest) && (
           <a href={IMPORT_PATH} className="g3d-btn">Bring in my holdings</a>
         )}

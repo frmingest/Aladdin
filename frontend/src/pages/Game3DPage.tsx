@@ -10,6 +10,10 @@ import SceneBoundary from "../game3d/SceneBoundary";
 import TowerPanel from "../game3d/TowerPanel";
 import QuestLog from "../game3d/QuestLog";
 import DialoguePanel from "../game3d/DialoguePanel";
+import DuelHud from "../game3d/DuelHud";
+import { NO_DUEL } from "../game3d/duelLook";
+import type { DuelLook } from "../game3d/duelLook";
+import { ruleFor } from "../game3d/duelWordsV1";
 import DeskPanel from "../game3d/DeskPanel";
 import JournalBooksPanel from "../game3d/JournalBooksPanel";
 import VaultPanel from "../game3d/VaultPanel";
@@ -270,6 +274,23 @@ export default function Game3DPage() {
   // Where the hero stands: the scene's one watcher writes it and the page reads it (near.ts, #411).
   const nears = useNears();
   const [talking, setTalking] = useState<NpcId | null>(null);
+  // Trial by combat with Marlie (#566): the duel that is on (a new key each time), what the courtyard shows of it, and
+  // which of his rules he states next (a new one after each duel).
+  const [duelKey, setDuelKey] = useState<number | null>(null);
+  const [duelLook, setDuelLook] = useState<DuelLook>(NO_DUEL);
+  const [ruleTurn, setRuleTurn] = useState(0);
+  const duelCount = useRef(0);
+  const dueling = duelKey !== null;
+  const startDuel = useCallback(() => {
+    if (document.pointerLockElement) document.exitPointerLock();
+    setTalking(null);
+    setDuelKey(++duelCount.current);
+  }, []);
+  const endDuel = useCallback(() => {
+    setDuelKey(null);
+    setDuelLook(NO_DUEL);
+    setRuleTurn((t) => t + 1);
+  }, []);
   // The panels that open where you stand (the writing desk, the drill post whose camp stands while it is open, the vault
   // chest, the Realm post, the Night Watch post, the raven perch): which of them are open.
   const [spotPanels, setSpotPanels] = useState<SpotPanels>(NO_SPOT_PANELS);
@@ -1150,6 +1171,11 @@ export default function Game3DPage() {
     if (booksOpen && !deskOpen) setBooksOpen(false);
   }, [booksOpen, deskOpen]);
 
+  // Leaving the courtyard (the "Where to?" menu) ends a duel: it belongs to Marlie's corner.
+  useEffect(() => {
+    if (dueling && area.id !== "courtyard") endDuel();
+  }, [dueling, area.id, endDuel]);
+
   // Walking away from the Hall's shelves puts the pulled book back (#551).
   useEffect(() => {
     if (pulledId && !nears.shelves) setPulledId(null);
@@ -1367,7 +1393,7 @@ export default function Game3DPage() {
   const spotAct =
     atSpot.kind === "none" ? null : inPast && !openInThePast(atSpot.kind) ? shutAct : (acts[atSpot.kind] as SpotAct<AtSpot>);
   // E waits while something covers the world: a page over a room or a field, the report in a holding's land.
-  const eBlocked = boothOpen !== null || lampOpen || yard.counterOpen || yard.checkOpen || yard.bookOpen || isMoving(areaState) || (area.id === "holding" ? !!report || !room : area.id !== "courtyard" && whereOpen);
+  const eBlocked = dueling || boothOpen !== null || lampOpen || yard.counterOpen || yard.checkOpen || yard.bookOpen || isMoving(areaState) || (area.id === "holding" ? !!report || !room : area.id !== "courtyard" && whereOpen);
   const pressSpot = useRef<(() => void) | null>(null);
   pressSpot.current = spotAct && !eBlocked ? () => spotAct.press(atSpot) : null;
 
@@ -1580,6 +1606,7 @@ export default function Game3DPage() {
       pulledBook: pulledId,
       questMarks: inPast ? [] : questMarks,
       talking,
+      duel: duelLook,
       cheerKey,
       standingLevel: inPast ? null : standingText.lit,
       fieldTools,
@@ -1593,7 +1620,7 @@ export default function Game3DPage() {
       mint: mint.view,
       practice: yard.look,
     }),
-    [yard.look, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, placeAt, pulledId, questMarks, talking, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
+    [yard.look, inYard, inPast, viewState, mint.view, sheets, quest.written, nightWatch, unseenRavens, realmLevel, drillOpen, placeAt, pulledId, questMarks, talking, duelLook, cheerKey, standingText.lit, fieldTools, quarter, archCounts, placedMarks, lit],
   );
 
   if (!supported) return <Unavailable />;
@@ -1602,7 +1629,7 @@ export default function Game3DPage() {
   const pressE = () => document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE", bubbles: true }));
 
   // The prompt is the E key's own answer (`atSpot`), read from the same table, so it never promises something E does not do.
-  const spotPrompt = spotAct ? spotAct.prompt(atSpot) : null;
+  const spotPrompt = spotAct && !dueling ? spotAct.prompt(atSpot) : null;
   const spotNote = spotPrompt && spotAct?.note ? spotAct.note(atSpot) : null;
   // At an "After practice" door a newcomer gets Skip as its own button under the plate: one tap away, as Faiz asked (#490,
   // answer 6), but never on E, so a player pressing E to see what the door is cannot drop the practice by habit.
@@ -1616,7 +1643,7 @@ export default function Game3DPage() {
   const backOutside = roomView || inHall || inRecords || area.id === "weather" || area.id === "mint" || area.id === "quarter" || inYard ? leaveArea : null;
   // Any panel or dialog on screen: the hint line steps aside for it.
   const anyPanelOpen =
-    panels.quests || panels.towers || whereOpen || vaultOpen || realmOpen || watchOpen || perchOpen || hourglassOpen || deskOpen || drillOpen || lampOpen || boothOpen !== null || report !== null || pulledId !== null || yard.covering;
+    panels.quests || panels.towers || whereOpen || vaultOpen || realmOpen || watchOpen || perchOpen || hourglassOpen || deskOpen || drillOpen || lampOpen || boothOpen !== null || report !== null || pulledId !== null || yard.covering || dueling;
 
   return (
     // On a touch screen the 480 px floor goes: a phone held sideways is about 390 px tall, and the floor pushed the stick and
@@ -1767,7 +1794,19 @@ export default function Game3DPage() {
         />
       )}
       {report && <DocumentReader document={report} origin="50% 50%" onClosed={() => setReport(null)} />}
-      {talking && <DialoguePanel npc={talking} quest={quest} reviews={reviews} drill={drillQuest} guide={guideTalkSnap} onClose={() => setTalking(null)} onRetry={load} />}
+      {talking && (
+        <DialoguePanel
+          npc={talking}
+          quest={quest}
+          reviews={reviews}
+          drill={drillQuest}
+          guide={guideTalkSnap}
+          onClose={() => setTalking(null)}
+          onRetry={load}
+          challenge={talking === "partner" && area.id === "courtyard" ? { rule: ruleFor(ruleTurn), onChallenge: startDuel } : null}
+        />
+      )}
+      {dueling && <DuelHud key={duelKey} rule={ruleFor(ruleTurn)} spotKey={duelKey} touch={touch} onLook={setDuelLook} onClose={endDuel} />}
 
       {inYard ? (
         // In the yard the Plain view is the yard's own: the flat Fortress would show real data next to a made-up shop.

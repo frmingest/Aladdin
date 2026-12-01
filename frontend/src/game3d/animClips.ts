@@ -15,6 +15,12 @@ export const CLIP = { idle: "Idle", walk: "Walking_A", run: "Running_A", cheer: 
   sit: "Sit_Chair_Idle",
   interact: "Interact",
   useItem: "Use_Item",
+  // Trial by combat (#566). Not in the character files: bound by bone name from clips-work.glb (chop, sit on the floor)
+  // and clips-duel.glb (slice, hit), both animation-only files on the same 41-bone rig.
+  chop: "1H_Melee_Attack_Chop",
+  slice: "1H_Melee_Attack_Slice_Horizontal",
+  hit: "Hit_A",
+  sitFloor: "Sit_Floor_Idle",
 } as const;
 
 /** The clip we want for this motion. With reduced motion the character holds Idle. */
@@ -27,7 +33,7 @@ export function wantedClip(motion: Motion, reducedMotion: boolean): string {
  * Poses that stay on screen with reduced motion: a seated person must not stand up because the player asked for
  * less movement. Sitting is a slow breathing loop, not a gesture.
  */
-export const STILL_POSES: readonly string[] = [CLIP.sit];
+export const STILL_POSES: readonly string[] = [CLIP.sit, CLIP.sitFloor];
 
 /** The wanted clip if the file has it, else Idle, else the first clip, else null. */
 export function resolveClip(wanted: string, available: readonly string[]): string | null {
