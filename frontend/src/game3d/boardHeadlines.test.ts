@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatNok } from "../lib/format";
 import { metalsValueText, policyRateText, portfolioValueText, rankedCounts, thesisSummaryText, totalReturnText } from "../lib/headlines";
-import { boardHeadline } from "./boardHeadlines";
+import { boardFacts, boardHeadline, boardPins } from "./boardHeadlines";
 import { BOARDS } from "./townHallRoomLogic";
 import type { MacroIndicators, MarginOfSafetyBoard, PortfolioOverview, PortfolioPerformance, PreciousMetalsOverview, ThesisMonitor } from "../lib/types";
 
@@ -57,6 +57,20 @@ describe("boardHeadline", () => {
 
   it("says nothing extra while no number is known yet", () => {
     for (const b of BOARDS) expect(boardHeadline(b.id, {})).toBeNull();
+  });
+
+  it("paints the same facts the headline reads, split into name and number (#573)", () => {
+    expect(boardFacts("dashboard", { overview })).toEqual([{ label: "Portfolio value", value: portfolioValueText(overview) }]);
+    expect(boardFacts("roll", { holdingCount: 3 })).toEqual([{ label: null, value: "3 holdings" }]);
+    for (const b of BOARDS) expect(boardFacts(b.id, {})).toBeNull();
+  });
+
+  it("draws pins only from the same counts its number uses, and none while unknown (#573)", () => {
+    expect(boardPins("roll", { holdingCount: 5 })).toEqual({ filled: 5, hollow: 0 });
+    expect(boardPins("storm", { board: board(["below_bear", "unavailable", "above_bull"]) })).toEqual({ filled: 2, hollow: 1 });
+    expect(boardPins("roll", {})).toBeNull();
+    expect(boardPins("storm", {})).toBeNull();
+    for (const id of ["dashboard", "purse", "weather", "reasons"] as const) expect(boardPins(id, { overview, holdingCount: 4 })).toBeNull();
   });
 
   it("gives every board a number once its data is in", () => {

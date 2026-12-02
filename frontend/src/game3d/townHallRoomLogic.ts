@@ -73,6 +73,43 @@ export const BOARD_SLOTS: readonly BoardSlot[] = [
 
 /** Board width and height, for the drawn frame and the clearance test. */
 export const BOARD_SIZE = { w: 4.2, h: 3.4 } as const;
+/** The Big Board is bigger and hangs higher, so it reads as the main one from the door (#573). */
+export const BIG_BOARD_SIZE = { w: 5.4, h: 3.9 } as const;
+
+/** A board's frame size and the height of its centre. */
+export function boardShape(id: BoardId): { w: number; h: number; centreY: number } {
+  return id === "dashboard" ? { ...BIG_BOARD_SIZE, centreY: 2.45 } : { ...BOARD_SIZE, centreY: 2.2 };
+}
+
+/** A wall piece from scenery.glb (torches and banners): decoration only, it carries no fact (#573). */
+export interface HallDressing {
+  id: string;
+  model: "torch_mounted" | "banner_patternA_blue" | "banner_yellow";
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+const N = HALL.minZ + 0.05;
+const S = HALL.maxZ - 0.05;
+const W = HALL.minX + 0.05;
+const E = HALL.maxX - 0.05;
+
+/** Torches in the gaps between boards and either side of the door, banners on the south wall. Same on both sides. */
+export const HALL_DRESSING: readonly HallDressing[] = [
+  ...([-1, 1] as const).flatMap((s) => [
+    { id: `torch-n-inner${s}`, model: "torch_mounted" as const, x: s * 3.3, y: 3.6, z: N, yaw: 0 },
+    { id: `torch-n-corner${s}`, model: "torch_mounted" as const, x: s * 9.7, y: 3.6, z: N, yaw: 0 },
+    { id: `torch-door${s}`, model: "torch_mounted" as const, x: s * 2.5, y: 3.6, z: S, yaw: Math.PI },
+    { id: `banner-s-a${s}`, model: "banner_patternA_blue" as const, x: s * 5.5, y: 3.6, z: S - 0.33, yaw: Math.PI },
+    { id: `banner-s-b${s}`, model: "banner_yellow" as const, x: s * 8.5, y: 3.6, z: S - 0.33, yaw: Math.PI },
+  ]),
+  { id: "torch-w-mid", model: "torch_mounted", x: W, y: 3.6, z: 0, yaw: Math.PI / 2 },
+  { id: "torch-w-south", model: "torch_mounted", x: W, y: 3.6, z: 6.8, yaw: Math.PI / 2 },
+  { id: "torch-e-mid", model: "torch_mounted", x: E, y: 3.6, z: 0, yaw: -Math.PI / 2 },
+  { id: "torch-e-south", model: "torch_mounted", x: E, y: 3.6, z: 6.8, yaw: -Math.PI / 2 },
+];
 
 export const BOARD_RANGE = 3.2;
 /** Wider to leave than to arrive, so standing on the edge does not flicker. */
