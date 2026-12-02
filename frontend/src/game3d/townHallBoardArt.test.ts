@@ -48,11 +48,19 @@ describe("drawBoard", () => {
     expect(texts).toEqual(["The Big Board", TOWN_HALL_WORDS.kind.dashboard, "Portfolio value", "2 500 000 kr"]);
   });
 
-  it("says \"Not read yet\" with a dashed rim when no number is known, and paints no digit", () => {
+  it("says \"No number yet\" with a dashed rim when no number is known, and paints no digit", () => {
     const { ctx, texts, dashed } = fakeCtx();
     drawBoard(ctx, boardPx({ w: 3.8, h: 3 }), face({ facts: null }), false);
     expect(texts).toContain(TOWN_HALL_WORDS.notReadYet);
     expect(texts.join(" ")).not.toMatch(/\d/);
+    expect(dashed()).toBeGreaterThan(0);
+  });
+
+  it("treats the page's own \"—\" as no number, not a giant dash", () => {
+    const { ctx, texts, dashed } = fakeCtx();
+    drawBoard(ctx, boardPx({ w: 3.8, h: 3 }), face({ facts: [{ label: "Total return", value: "—" }] }), false);
+    expect(texts).toContain(TOWN_HALL_WORDS.notReadYet);
+    expect(texts).not.toContain("—");
     expect(dashed()).toBeGreaterThan(0);
   });
 
@@ -78,7 +86,7 @@ describe("drawBoard", () => {
     expect(few.texts.some((t) => t.startsWith("+"))).toBe(false);
     const many = fakeCtx();
     drawBoard(many.ctx, boardPx({ w: 3.8, h: 3 }), face({ facts: [{ label: null, value: "30 holdings" }], pins: { filled: 30, hollow: 0 } }), false);
-    expect(many.texts).toContain(TOWN_HALL_WORDS.morePins(30 - MAX_PINS));
+    expect(many.texts).toContain(TOWN_HALL_WORDS.morePins(30 - (MAX_PINS - 1)));
   });
 });
 
@@ -87,10 +95,11 @@ describe("pinPlan", () => {
     expect(pinPlan({ filled: 2, hollow: 1 })).toEqual({ pins: ["filled", "filled", "hollow"], more: 0 });
     expect(pinPlan({ filled: 0, hollow: 0 })).toEqual({ pins: [], more: 0 });
   });
-  it("caps at the board's room and says how many more", () => {
+  it("caps at the board's room, keeping the last slot for \"+N\"", () => {
     const p = pinPlan({ filled: 20, hollow: 10 });
-    expect(p.pins).toHaveLength(MAX_PINS);
-    expect(p.more).toBe(30 - MAX_PINS);
+    expect(p.pins).toHaveLength(MAX_PINS - 1);
+    expect(p.pins.length + p.more).toBe(30);
+    expect(pinPlan({ filled: MAX_PINS, hollow: 0 })).toEqual({ pins: Array(MAX_PINS).fill("filled"), more: 0 });
   });
 });
 

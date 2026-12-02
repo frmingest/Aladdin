@@ -18,8 +18,8 @@ export const TOWN_HALL_WORDS = {
     reasons: "Thesis · Metals",
     roll: "Holdings · Watchlist",
   } satisfies Record<BoardId, string>,
-  /** On the board while its number is still being read, or the read failed: no placeholder digits. */
-  notReadYet: "Not read yet",
+  /** On the board while its number is being read, the read failed, or the page itself has none ("—"): no placeholder digits. */
+  notReadYet: "No number yet",
   /** After the last pin when there are more than the board has room for. */
   morePins: (n: number) => `+${n}`,
 } as const;

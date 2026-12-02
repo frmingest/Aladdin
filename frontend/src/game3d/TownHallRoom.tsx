@@ -1,7 +1,7 @@
 import { Component, Suspense, useMemo } from "react";
 import type { ReactNode } from "react";
 import { Box3, Vector3 } from "three";
-import { useGLTF } from "@react-three/drei";
+import { Html, useGLTF } from "@react-three/drei";
 import { useNear } from "./nearStore";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { PAL, Part } from "./Inked";
@@ -16,15 +16,16 @@ import { makeTexture, useDispose } from "./plateTexture";
 import { TOWN_HALL_WORDS } from "./townHallWordsV1";
 import { SCENERY_URL } from "./sceneryPieces";
 import StaticBatch from "./StaticBatch";
+import { HALL_TOKENS, LABEL_TOKENS } from "./gameTokens";
 import WorldLabel from "./WorldLabel";
 
 const PLASTER = "#d8c6a4";
 const FLOOR = "#7a5638";
-const LAMP = "#f2d27a";
+const LAMP = LABEL_TOKENS.nowPlate;
 /** Warm torch light, the same on both sides of the hall: the boards are unlit plates, so no board reads kinder than another. */
-const TORCH_LIGHT = "#ffb36b";
-const FLAME = "#f59a3b";
-const FLAME_CORE = "#ffe08a";
+const TORCH_LIGHT = HALL_TOKENS.torchLight;
+const FLAME = HALL_TOKENS.flame;
+const FLAME_CORE = HALL_TOKENS.flameCore;
 const LENGTH_Z = HALL.maxZ - HALL.minZ;
 const MID_Z = (HALL.maxZ + HALL.minZ) / 2;
 const WIDTH_X = HALL.maxX - HALL.minX;
@@ -82,18 +83,21 @@ function BoardMesh({ board, slot, active, data }: { board: Board; slot: BoardSlo
           ))}
         </group>
       )}
-      {/* Title, page name and number are painted on the face; the near tag adds the one-line description under the board. Screen readers get all of it. */}
-      <WorldLabel position={[0, centreY - h / 2 - 0.08, 0.05]} distanceFactor={9} wrap maxWidth={240} hang>
+      {/* Title, page name and number are painted on the face. Screen readers get all of it at any distance (the near tag below is hidden from afar). */}
+      <Html position={[0, centreY, 0]} style={{ pointerEvents: "none" }}>
         <div className="sr-only">
           {board.title}. {TOWN_HALL_WORDS.kind[board.id]}. {headline ?? TOWN_HALL_WORDS.notReadYet}.
         </div>
+      </Html>
+      {/* The near tag hangs under the board with the one-line description. */}
+      <WorldLabel position={[0, centreY - h / 2 - 0.08, 0.05]} distanceFactor={9} wrap maxWidth={240} hang>
         <div className="text-xs opacity-80">{board.line}</div>
       </WorldLabel>
     </group>
   );
 }
 
-/** If scenery.glb fails to load, the hall simply has no torches or banners. */
+/** If scenery.glb fails to load, the hall simply has no torches. */
 class DressingBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -147,12 +151,12 @@ function DressingPieces() {
   );
 }
 
-/** Torches and banners on the walls: decoration only, no piece reads or shows any data. Two warm lights, mirrored. */
+/** Torches on the walls: decoration only, no piece reads or shows any data. Two warm lights, mirrored. */
 function HallDressing() {
   return (
     <>
       {([-1, 1] as const).map((s) => (
-        <pointLight key={s} color={TORCH_LIGHT} intensity={30} distance={18} decay={2} position={[s * 6, 5, -4]} />
+        <pointLight key={s} color={TORCH_LIGHT} intensity={22} distance={18} decay={2} position={[s * 6, 3.8, -4]} />
       ))}
       <DressingBoundary>
         <Suspense fallback={null}>
@@ -166,7 +170,7 @@ function HallDressing() {
 /**
  * The inside of the Town Hall: one hall, six notice boards, a door. Code-built shapes with the same ink outline
  * as the rest; the room is furniture only and carries no fact. Walls are drawn from inside only (single-sided),
- * so the follow camera can sit outside them without a wall in the way. Torches and banners from scenery.glb (#573). Nothing animates.
+ * so the follow camera can sit outside them without a wall in the way. Torches from scenery.glb (#573). Nothing animates.
  */
 export default function TownHallRoom() {
   // The board you stand at lights up; the one watcher (near.ts) says which.
@@ -189,7 +193,7 @@ export default function TownHallRoom() {
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, HALL.height, MID_Z]}>
         <planeGeometry args={[WIDTH_X, LENGTH_Z]} />
-        <meshStandardMaterial color="#8d6b45" flatShading />
+        <meshStandardMaterial color={HALL_TOKENS.ceiling} flatShading />
       </mesh>
       <mesh position={[0, HALL.height / 2, HALL.minZ]} receiveShadow>
         <planeGeometry args={[WIDTH_X, HALL.height]} />
