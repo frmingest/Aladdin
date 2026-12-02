@@ -5,7 +5,9 @@ import {
   BOARD_RANGE,
   BOARD_SLOTS,
   BOARD_SIZE,
+  BIG_BOARD_SIZE,
   HALL,
+  boardShape,
   HALL_DOOR,
   HALL_SPAWN,
   doorsOfBoard,
@@ -49,6 +51,25 @@ describe("the Town Hall inside", () => {
     for (let i = 0; i < BOARD_SLOTS.length; i++)
       for (let j = i + 1; j < BOARD_SLOTS.length; j++)
         expect(Math.hypot(BOARD_SLOTS[i].x - BOARD_SLOTS[j].x, BOARD_SLOTS[i].z - BOARD_SLOTS[j].z)).toBeGreaterThan(BOARD_SIZE.w);
+  });
+
+  it("makes the Big Board the biggest, with a gap to its neighbours and room under the ceiling (#573)", () => {
+    const big = boardShape("dashboard");
+    expect(big.w).toBe(BIG_BOARD_SIZE.w);
+    for (const b of BOARDS.filter((x) => x.id !== "dashboard")) {
+      const s = boardShape(b.id);
+      expect(s.w * s.h).toBeLessThan(big.w * big.h);
+    }
+    const north = BOARD_SLOTS.filter((s) => s.yaw === 0).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < north.length; i++) {
+      const gap = north[i].x - north[i - 1].x - (boardShape(north[i].id).w + boardShape(north[i - 1].id).w) / 2;
+      expect(gap).toBeGreaterThan(0.8);
+    }
+    for (const b of BOARDS) {
+      const s = boardShape(b.id);
+      expect(s.centreY + s.h / 2).toBeLessThan(HALL.height - 0.5);
+      expect(s.centreY - s.h / 2).toBeGreaterThan(0.3);
+    }
   });
 
   it("finds each board from its own reading spot and from no other", () => {

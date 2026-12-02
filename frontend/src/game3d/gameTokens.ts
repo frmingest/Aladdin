@@ -17,6 +17,16 @@ export const LABEL_TOKENS = {
   nowInk: "#2a1a06",
   /** The Stitch outline round every plate. */
   outline: "#26253B",
+  /** Softer ink for a name or caption under a big number on a plate. */
+  soft: "#5a4a30",
+} as const;
+
+/** The Town Hall's torches and ceiling (#573): warm light and a still flame, the same on every torch. Ornament, never a verdict. */
+export const HALL_TOKENS = {
+  torchLight: "#ffb36b",
+  flame: "#f59a3b",
+  flameCore: "#ffe08a",
+  ceiling: "#8d6b45",
 } as const;
 
 /**
