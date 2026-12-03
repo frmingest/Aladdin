@@ -1,0 +1,323 @@
+# Mr Market reuse list: source<TAB>destination<TAB>note. Built by reuse/build_copy_list.py from the three role lists.
+# Source: path relative to the Aladdin root, or kit:<path> for a file in this kit. Destination: path in the new repo.
+# A note starting with M2 marks a file for tier M2 (the LLM Brain): bootstrap.sh skips it unless --include-later.
+frontend/src/game3d/movement.ts	frontend/src/engine/move/movement.ts	change: delete JUMP_SPEED, jump key and Space binding (R15)
+frontend/src/game3d/movement.test.ts	frontend/src/engine/move/movement.test.ts	test; drop jump cases
+frontend/src/game3d/cameraRoom.ts	frontend/src/engine/camera/cameraRoom.ts	change: drop the imports of mintRoomLogic, recordsHallRoomLogic, weatherTowerRoomLogic; keep the INTERIOR_BOX shape for later rooms only (R12 has no rooms)
+frontend/src/game3d/cameraRoom.test.ts	frontend/src/engine/camera/cameraRoom.test.ts	test
+frontend/src/game3d/fitToScreen.ts	frontend/src/engine/camera/fitToScreen.ts	
+frontend/src/game3d/fitToScreen.test.ts	frontend/src/engine/camera/fitToScreen.test.ts	test
+frontend/src/game3d/focusWorld.ts	frontend/src/engine/camera/focusWorld.ts	
+frontend/src/game3d/motionPref.ts	frontend/src/engine/motion/motionPref.ts	add a test
+frontend/src/game3d/webgl.ts	frontend/src/engine/canvas/webgl.ts	used by the /plain fallback (3d-world rule 45)
+frontend/src/game3d/SceneBoundary.tsx	frontend/src/engine/canvas/SceneBoundary.tsx	
+frontend/src/game3d/glbJson.ts	frontend/src/engine/assets/glbJson.ts	
+frontend/src/game3d/modelFit.ts	frontend/src/engine/assets/modelFit.ts	
+frontend/src/game3d/modelFit.test.ts	frontend/src/engine/assets/modelFit.test.ts	test
+frontend/src/game3d/NodeClone.tsx	frontend/src/engine/assets/NodeClone.tsx	
+frontend/src/game3d/useKeys.ts	frontend/src/engine/input/useKeys.ts	change: remove jump action
+frontend/src/game3d/useKeys.test.ts	frontend/src/engine/input/useKeys.test.ts	test
+frontend/src/game3d/touchInput.ts	frontend/src/engine/input/touchInput.ts	
+frontend/src/game3d/touchInput.test.ts	frontend/src/engine/input/touchInput.test.ts	test
+frontend/src/game3d/useTouchScreen.ts	frontend/src/engine/input/useTouchScreen.ts	
+frontend/src/game3d/perfGroups.ts	frontend/src/engine/perf/perfGroups.ts	
+frontend/src/game3d/perfGroups.test.ts	frontend/src/engine/perf/perfGroups.test.ts	test
+frontend/src/game3d/PerfBreakdown.tsx	frontend/src/engine/perf/PerfBreakdown.tsx	
+frontend/src/game3d/PerfBreakdown.test.tsx	frontend/src/engine/perf/PerfBreakdown.test.tsx	test
+frontend/src/game3d/PerfProbe.tsx	frontend/src/engine/perf/PerfProbe.tsx	change: read budget from perf/budgets.json; feed window.__mm.stats in dev/e2e only
+frontend/src/game3d/gameTokens.ts	frontend/src/engine/look/gameTokens.ts	change: drop HALL_TOKENS and Aladdin WORLD_TOKENS entries; keep LABEL_TOKENS, LABEL_PAIRS, contrastRatio
+frontend/src/game3d/gameTokens.test.ts	frontend/src/engine/look/gameTokens.test.ts	test
+frontend/src/game3d/signTexture.ts	frontend/src/engine/look/signTexture.ts	
+frontend/src/game3d/signTexture.test.ts	frontend/src/engine/look/signTexture.test.ts	test
+frontend/src/game3d/labelPlan.ts	frontend/src/engine/look/labelPlan.ts	
+frontend/src/game3d/labelPlan.test.ts	frontend/src/engine/look/labelPlan.test.ts	test
+frontend/src/game3d/plateTexture.ts	frontend/src/engine/look/plateTexture.ts	
+frontend/src/game3d/WorldLabel.tsx	frontend/src/engine/look/WorldLabel.tsx	change: honour ?labels=off (rule 44)
+frontend/src/game3d/outline.ts	frontend/src/engine/look/outline.ts	
+frontend/src/game3d/outline.test.ts	frontend/src/engine/look/outline.test.ts	test
+frontend/src/game3d/Inked.tsx	frontend/src/engine/look/Inked.tsx	
+frontend/src/game3d/BlobShadow.tsx	frontend/src/world/BlobShadow.tsx	
+frontend/src/game3d/animClips.ts	frontend/src/engine/figures/animClips.ts	
+frontend/src/game3d/animClips.test.ts	frontend/src/engine/figures/animClips.test.ts	test
+frontend/src/game3d/LoadingLine.tsx	frontend/src/engine/places/LoadingLine.tsx	change: words move to data/words/; loadingWordsV2 stays behind: write data/words/loading.ts
+frontend/src/game3d/loadingLine.test.tsx	frontend/src/engine/places/loadingLine.test.tsx	test
+frontend/src/game3d/sceneLoadStore.ts	frontend/src/engine/places/sceneLoadStore.ts	
+frontend/src/game3d/sceneLoad.tsx	frontend/src/engine/places/sceneLoad.tsx	
+frontend/src/game3d/nearStore.ts	frontend/src/engine/places/nearStore.ts	change: imports near.ts, which pulls in all 8 Aladdin places (397 lines). Copy the store only; write a new near.ts for the four v1 places
+frontend/src/game3d/nearStore.test.ts	frontend/src/engine/places/nearStore.test.ts	test
+frontend/src/game3d/AreaFade.tsx	frontend/src/engine/places/AreaFade.tsx	
+frontend/src/game3d/areaMachine.ts	frontend/src/engine/places/areaMachine.ts	change: take AREAS/parentOf/sameArea from the registry
+frontend/src/game3d/areaMachine.test.ts	frontend/src/engine/places/areaMachine.test.ts	test
+frontend/src/game3d/areas.ts	frontend/src/engine/places/registry.ts	change: delete 8 Aladdin place imports; four v1 places register themselves; add budget, lazy Scene and Plain
+frontend/src/game3d/areas.test.ts	frontend/src/engine/places/registry.test.ts	test; rewrite for the four v1 places
+frontend/src/game3d/placeLink.ts	frontend/src/engine/places/placeLink.ts	Architect asks to reuse for ?place=
+frontend/src/game3d/Scene.tsx	frontend/src/engine/canvas/GameCanvas.tsx	change: keep Canvas, Suspense, lights, fog, probe only; remove SceneLook and place imports; add tier; replace Physics with Mover
+frontend/src/game3d/Player.tsx	frontend/src/engine/move/Hero.tsx	change: replace RigidBody/Capsule/useRapier with Mover; drop hover and CCD workarounds and jump; imports layout and duelLook: remove the duel branch, take wall data from the place plan
+frontend/src/game3d/physicsStep.ts	frontend/src/engine/move/fixedStep.ts	change: keep stepsFor and the 3-step cap, drop Rapier clock patch
+frontend/src/game3d/physicsStep.test.ts	frontend/src/engine/move/fixedStep.test.ts	test
+frontend/src/game3d/useOrbit.ts	frontend/src/engine/camera/useOrbit.ts	change: add a test
+frontend/src/game3d/StaticBatch.tsx	frontend/src/engine/assets/StaticBatch.tsx	
+frontend/src/game3d/staticBatchLogic.ts	frontend/src/engine/assets/staticBatchLogic.ts	change: test that fact-bearing batches carry rebuildKey
+frontend/src/game3d/staticBatchLogic.test.ts	frontend/src/engine/assets/staticBatchLogic.test.ts	test
+frontend/src/game3d/Avatar.tsx	frontend/src/engine/figures/Avatar.tsx	change: remove duel and borrow-clip branches; fit from accessor bounds
+frontend/src/game3d/NpcMesh.tsx	frontend/src/engine/figures/NpcMesh.tsx	change: imports duelLook and npcs (Aladdin NPC list): remove duel look; NPC list comes from the place plan
+frontend/src/game3d/Figures.tsx	frontend/src/engine/figures/Figures.tsx	
+frontend/src/game3d/models3d.ts	frontend/src/engine/assets/models3d.ts	change: v1 slots only (hero, oracle body, partner body)
+frontend/src/game3d/modelFiles.test.ts	frontend/src/engine/assets/modelFiles.test.ts	test; add per-place byte budget and unreferenced-file tests
+frontend/src/game3d/PropModels.tsx	frontend/src/engine/assets/PropModels.tsx	
+frontend/src/game3d/KeepModels.tsx	frontend/src/engine/assets/KeepModels.tsx	
+frontend/src/game3d/keepModelsLogic.ts	frontend/src/engine/assets/keepModelsLogic.ts	
+frontend/src/game3d/keepModelsLogic.test.ts	frontend/src/engine/assets/keepModelsLogic.test.ts	test
+frontend/src/game3d/soundPlan.ts	frontend/src/engine/audio/soundPlan.ts	change: remove YardEvent/yardCues and lib/types import
+frontend/src/game3d/soundPlan.test.ts	frontend/src/engine/audio/soundPlan.test.ts	test
+frontend/src/game3d/useAmbience.ts	frontend/src/engine/audio/useAmbience.ts	change: plain weather type instead of FortressSiegeLevel
+frontend/src/lib/fortressSound.ts	frontend/src/engine/audio/synth.ts	change: rename; weather type; check for a test (not checked); has a test: frontend/src/lib/fortressSound.test.ts (copy it too)
+frontend/src/lib/fortressSound.test.ts	frontend/src/engine/audio/synth.test.ts	test; rename import
+frontend/src/game3d/TouchControls.tsx	frontend/src/hud/TouchControls.tsx	change: touchWordsV2 stays behind; words go to data/words/touch.ts
+frontend/src/game3d/touchControls.test.tsx	frontend/src/hud/touchControls.test.tsx	test
+frontend/src/components/fortress/kit/TouchControlsArt.tsx	frontend/src/hud/TouchControlsArt.tsx	
+frontend/src/game3d/Horizon.tsx	frontend/src/world/Horizon.tsx	change: trim piece names; change: imports layout and countrysideLogic (315 lines, Aladdin countryside): take the wall list and the thinning from the place plan
+frontend/src/game3d/horizonPieces.ts	frontend/src/world/horizonPieces.ts	
+frontend/src/game3d/horizonPieces.test.ts	frontend/src/world/horizonPieces.test.ts	test
+frontend/e2e/regression/game3d.spec.ts	frontend/e2e/regression/game3d.spec.ts	change: read perf/budgets.json; use window.__mm.stats; keep draw-call report block (lines 389-418)
+frontend/e2e/regression/touch.spec.ts	frontend/e2e/regression/touch.spec.ts	change: not opened in this session; read before use
+frontend/public/models/Rogue_Hooded.glb	frontend/public/models/Rogue_Hooded.glb	v1 asset: hero
+frontend/public/models/Mage.glb	frontend/public/models/Mage.glb	v1 asset: Oracle and NPC body
+frontend/public/models/Barbarian.glb	frontend/public/models/Barbarian.glb	v1 asset: second NPC body, optional
+frontend/public/models/horizon.glb	frontend/public/models/horizon.glb	v1 asset: trees, hills (instanced)
+frontend/public/models/scenery.glb	frontend/public/models/scenery.glb	v1 asset: barrels, crates, banners
+frontend/public/models/forest.glb	frontend/public/models/forest.glb	v1 asset: meadow plants
+frontend/public/models/holding-stall.glb	frontend/public/models/holding-stall.glb	v1 asset: lemonade stall dressing
+frontend/public/models/town-palette.png	frontend/public/models/town-palette.png	v1 asset: shared colour sheet
+frontend/public/models/CREDITS.md	frontend/public/models/CREDITS.md	change: keep only rows for copied files
+frontend/public/models/LICENSE-KayKit-Adventurers.txt	frontend/public/models/LICENSE-KayKit-Adventurers.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Dungeon-Remastered.txt	frontend/public/models/LICENSE-KayKit-Dungeon-Remastered.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Medieval-Hexagon.txt	frontend/public/models/LICENSE-KayKit-Medieval-Hexagon.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Forest-Nature.txt	frontend/public/models/LICENSE-KayKit-Forest-Nature.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Resource-Bits.txt	frontend/public/models/LICENSE-KayKit-Resource-Bits.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Restaurant-Bits.txt	frontend/public/models/LICENSE-KayKit-Restaurant-Bits.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-RPG-Tools-Bits.txt	frontend/public/models/LICENSE-KayKit-RPG-Tools-Bits.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Medieval-Builder.txt	frontend/public/models/LICENSE-KayKit-Medieval-Builder.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+scripts/import-pack.mjs	frontend/scripts/assets/import-pack.mjs	change: output path
+scripts/glb-colour-audit.mjs	frontend/scripts/assets/glb-colour-audit.mjs	
+scripts/optimize-models.mjs	frontend/scripts/assets/optimize-models.mjs	change: KEEP clip list to v1 clips
+scripts/pack-props.mjs	frontend/scripts/assets/pack-props.mjs	template; edit piece names
+scripts/pack-horizon.mjs	frontend/scripts/assets/pack-horizon.mjs	template
+scripts/pack-forest.mjs	frontend/scripts/assets/pack-forest.mjs	template
+scripts/pack-holdings.mjs	frontend/scripts/assets/pack-holdings.mjs	change: keep only the stall branch
+backend/app/services/calculations.py	backend/app/engine/calculations.py	fix imports only
+backend/tests/unit/test_calculations.py	backend/tests/unit/test_calculations.py	test
+backend/tests/unit/test_calculations_risk.py	backend/tests/unit/test_calculations_risk.py	test
+backend/app/services/metrics.py	backend/app/engine/metrics.py	fix imports only
+backend/tests/unit/test_metrics.py	backend/tests/unit/test_metrics.py	test
+backend/app/domain/financial_metrics.py	backend/app/engine/financial_metrics.py	fix imports only
+backend/tests/unit/test_financial_metrics.py	backend/tests/unit/test_financial_metrics.py	test
+backend/app/services/valuation/dcf.py	backend/app/engine/valuation/dcf.py	fix imports only
+backend/app/services/valuation/growth.py	backend/app/engine/valuation/growth.py	fix imports only
+backend/app/services/valuation/financials.py	backend/app/engine/valuation/financials.py	fix imports only
+backend/app/services/valuation/price_assumes.py	backend/app/engine/valuation/price_assumes.py	fix imports only
+backend/app/services/valuation/discount_rate.py	backend/app/engine/valuation/discount_rate.py	fix imports only
+backend/tests/unit/test_dcf.py	backend/tests/unit/test_dcf.py	test
+backend/tests/unit/test_growth.py	backend/tests/unit/test_growth.py	test
+backend/tests/unit/test_price_assumes.py	backend/tests/unit/test_price_assumes.py	test
+backend/tests/unit/test_discount_rate.py	backend/tests/unit/test_discount_rate.py	test
+backend/app/services/portfolio_import/csv_parser.py	backend/app/records/imports/csv_parser.py	fix imports only
+backend/tests/unit/test_portfolio_csv_parser.py	backend/tests/unit/test_portfolio_csv_parser.py	test; check fixtures hold no real holdings first
+backend/app/domain/errors.py	backend/app/engine/errors.py	fix imports only
+backend/app/domain/sectors.py	backend/app/engine/sectors.py	fix imports only
+backend/app/domain/period_dates.py	backend/app/engine/period_dates.py	fix imports only
+backend/app/services/documents/extraction/base.py	backend/app/facts/filings/extraction/base.py	fix imports only
+backend/app/services/documents/extraction/numbers.py	backend/app/facts/filings/extraction/numbers.py	fix imports only
+backend/app/services/documents/extraction/accepted_tag_rules.py	backend/app/facts/filings/extraction/accepted_tag_rules.py	fix imports only
+backend/tests/unit/test_extraction_numbers.py	backend/tests/unit/test_extraction_numbers.py	test
+backend/app/timing.py	backend/app/timing.py	fix imports only
+backend/app/config/log_hygiene.py	backend/app/config/log_hygiene.py	fix imports only
+backend/tests/unit/test_log_hygiene.py	backend/tests/unit/test_log_hygiene.py	test
+backend/app/models/base.py	backend/app/models/base.py	fix imports only
+backend/app/models/types.py	backend/app/models/types.py	GUID shim; keep only if tests stay on SQLite
+backend/alembic/env.py	backend/alembic/env.py	fix model import path
+backend/alembic/script.py.mako	backend/alembic/script.py.mako	
+backend/alembic.ini	backend/alembic.ini	
+docker/backend-entrypoint.sh	docker/backend-entrypoint.sh	api service only; jobs overrides the command
+backend/tests/conftest.py	backend/tests/conftest.py	keep: never read the local .env; fix imports | also (reuse/copy-list-quality.tsv): Reuse with changes: keep the no-network, no-key fakes pattern only; remove Aladdin models and providers. Not opened in this round: check before copying.
+backend/app/services/game/rules.py	backend/app/engine/world_rules/rules.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract); drop verdict_rating
+backend/app/services/game/temperament.py	backend/app/engine/world_rules/temperament.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/advisors.py	backend/app/engine/world_rules/advisors.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/siege.py	backend/app/engine/world_rules/siege.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/standing.py	backend/app/engine/world_rules/standing.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/sensitivity.py	backend/app/engine/world_rules/sensitivity.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/rituals.py	backend/app/engine/world_rules/rituals.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/tests/unit/test_game_rules.py	backend/tests/unit/test_game_rules.py	test
+backend/tests/unit/test_game_temperament.py	backend/tests/unit/test_game_temperament.py	test
+backend/tests/unit/test_game_advisors.py	backend/tests/unit/test_game_advisors.py	test
+backend/tests/unit/test_game_siege.py	backend/tests/unit/test_game_siege.py	test
+backend/tests/unit/test_game_standing_v3.py	backend/tests/unit/test_game_standing_v3.py	test
+backend/tests/unit/test_game_sensitivity.py	backend/tests/unit/test_game_sensitivity.py	test
+backend/tests/unit/test_game_rituals.py	backend/tests/unit/test_game_rituals.py	test
+backend/app/domain/game_mapping/v2.py	backend/app/engine/tables/game_mapping_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/standing_v3.py	backend/app/engine/tables/standing_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/siege_scenarios_v4.py	backend/app/engine/tables/siege_scenarios_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/margins_v1.py	backend/app/engine/tables/margins_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/advisor_lines_v1.py	backend/app/engine/tables/advisor_lines_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/retention_v1.py	backend/app/engine/tables/retention_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/rituals_v1.py	backend/app/engine/tables/rituals_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/time_and_filings_v1.py	backend/app/engine/tables/time_and_filings_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/value_types.py	backend/app/engine/tables/value_types.py	fix imports
+backend/app/domain/game_mapping/registry.py	backend/app/engine/tables/registry.py	change: register v1 tables only
+backend/tests/unit/test_game_registry.py	backend/tests/unit/test_game_registry.py	test
+backend/tests/unit/test_game_margins.py	backend/tests/unit/test_game_margins.py	test
+backend/tests/unit/test_game_retention.py	backend/tests/unit/test_game_retention.py	test
+backend/tests/unit/test_game_time_and_filings.py	backend/tests/unit/test_game_time_and_filings.py	test
+backend/app/domain/valuation_assumptions/v5.py	backend/app/engine/tables/valuation_assumptions_v1.py	change: v5 becomes v1 with provenance line
+backend/app/domain/valuation_assumptions/value_types.py	backend/app/engine/tables/valuation_value_types.py	fix imports
+backend/tests/unit/test_valuation_assumptions.py	backend/tests/unit/test_valuation_assumptions.py	test
+backend/tests/unit/test_valuation_guardrails.py	backend/tests/unit/test_valuation_guardrails.py	test; cut the import of the tier-M2 module (held back)
+backend/app/services/game/state.py	backend/app/world/gather.py	change: split out gather (reads); drop metals, snapshots, LLM verdict; read the new tables; cap queries (15) -- the pure part goes to world/build.py
+backend/app/services/game/state.py	backend/app/world/build.py	change: keep the pure build only; no database access; takes WorldInputs, returns WorldStateV1
+backend/tests/unit/test_portfolio_overview.py	backend/tests/unit/test_portfolio_overview.py	test; cut the import of the tier-M2 module (held back)
+backend/tests/integration/test_game_api.py	backend/tests/integration/test_game_api.py	test; keep the parts that read the world; adapt to GET /api/world
+backend/app/schemas/game.py	backend/app/schemas/world_v1.py	change: one WorldStateV1 from TowerOut, VaultOut, StandingOut etc.; no metals, no verdict; unknown is null with a reason
+backend/app/services/game/siege_view.py	backend/app/world/siege.py	change: takes the built world; no second get_game_state
+backend/tests/integration/test_game_siege_api.py	backend/tests/integration/test_game_siege_api.py	test; adapt
+backend/app/api/storm_drill.py	backend/app/api/records.py	change: route moves to /api/drills; fold into records router; cookie auth
+backend/app/models/storm_drill.py	backend/app/models/storm_drill.py	change: fresh migration 0001
+backend/app/schemas/storm_drill.py	backend/app/schemas/storm_drill.py	
+backend/tests/integration/test_storm_drill_api.py	backend/tests/integration/test_storm_drill_api.py	test
+backend/app/services/journal.py	backend/app/records/journal.py	change: no then_and_now until M2
+backend/app/services/game/ritual_inputs.py	backend/app/records/ritual_inputs.py	change: fix imports
+backend/tests/unit/test_journal_outcomes.py	backend/tests/unit/test_journal_outcomes.py	test
+backend/tests/integration/test_journal_api.py	backend/tests/integration/test_journal_api.py	test
+backend/app/services/thesis/tripwires.py	backend/app/records/tripwires/tripwires.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/monitor.py	backend/app/records/tripwires/monitor.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/nightly.py	backend/app/records/tripwires/nightly.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/metrics_registry.py	backend/app/records/tripwires/metrics_registry.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/prices.py	backend/app/records/tripwires/prices.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/tests/unit/test_thesis_tripwires.py	backend/tests/unit/test_thesis_tripwires.py	test
+backend/tests/unit/test_thesis_monitor.py	backend/tests/unit/test_thesis_monitor.py	test
+backend/tests/unit/test_thesis_nightly.py	backend/tests/unit/test_thesis_nightly.py	test
+backend/tests/unit/test_thesis_metrics_registry.py	backend/tests/unit/test_thesis_metrics_registry.py	test
+backend/app/services/valuation/holding_valuation.py	backend/app/engine/valuation/holding_valuation.py	change: no provider calls; stored price, FX and risk-free rate come in as arguments; the world-facing part goes to world/land.py
+backend/app/services/valuation/board.py	backend/app/engine/valuation/board.py	change: no provider calls; stored price, FX and risk-free rate come in as arguments
+backend/app/services/valuation/multiples.py	backend/app/engine/valuation/multiples.py	change: no provider calls; stored price, FX and risk-free rate come in as arguments
+backend/tests/unit/test_holding_valuation.py	backend/tests/unit/test_holding_valuation.py	test
+backend/tests/unit/test_valuation_board.py	backend/tests/unit/test_valuation_board.py	test
+backend/tests/integration/test_valuation_trading_currency.py	backend/tests/integration/test_valuation_trading_currency.py	test
+backend/tests/unit/test_multiples.py	backend/tests/unit/test_multiples.py	test
+backend/app/services/documents/extraction/ixbrl.py	backend/app/facts/filings/extraction/ixbrl.py	change: move CONCEPT_MAP import to facts/filings/concepts.py; keep hardened parser unchanged
+backend/app/services/documents/extraction/ixbrl_slim.py	backend/app/facts/filings/extraction/ixbrl_slim.py	change: move CONCEPT_MAP import to facts/filings/concepts.py; keep hardened parser unchanged
+backend/tests/unit/test_extraction_ixbrl.py	backend/tests/unit/test_extraction_ixbrl.py	test
+backend/tests/unit/test_extraction_ixbrl_debt.py	backend/tests/unit/test_extraction_ixbrl_debt.py	test
+backend/tests/unit/test_ixbrl_slim.py	backend/tests/unit/test_ixbrl_slim.py	test
+backend/app/services/holding_facts.py	backend/app/facts/filings/facts.py	change: read financial_facts
+backend/app/services/filings/newsweb_annual_report.py	backend/app/facts/filings/newsweb_annual_report.py	change: run as a job plus one desk action; store source URL and SHA-256, not the file
+backend/app/services/filings/newsweb_report_fetch.py	backend/app/facts/filings/newsweb_report_fetch.py	change: run as a job plus one desk action; store source URL and SHA-256, not the file
+backend/app/services/filings/eligibility.py	backend/app/facts/filings/eligibility.py	change: run as a job plus one desk action; store source URL and SHA-256, not the file
+backend/app/providers/newsweb_filing_provider.py	backend/app/providers/newsweb_filing_provider.py	change: fix imports
+backend/app/providers/newsweb_provider.py	backend/app/providers/newsweb_provider.py	change: fix imports
+backend/tests/unit/test_newsweb_report_fetch.py	backend/tests/unit/test_newsweb_report_fetch.py	test
+backend/tests/unit/test_newsweb_filing_provider.py	backend/tests/unit/test_newsweb_filing_provider.py	test
+backend/tests/unit/test_newsweb_provider.py	backend/tests/unit/test_newsweb_provider.py	test
+backend/app/services/market_data/price.py	backend/app/facts/market/price.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/fx.py	backend/app/facts/market/fx.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/shares.py	backend/app/facts/market/shares.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/splits.py	backend/app/facts/market/splits.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/beta.py	backend/app/facts/market/beta.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/sanity.py	backend/app/facts/market/sanity.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/common.py	backend/app/facts/market/common.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/currency_check.py	backend/app/facts/market/currency_check.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/risk/price_history.py	backend/app/facts/market/price_history.py	change: split read and refresh
+backend/app/services/risk/sensitivity_history.py	backend/app/facts/market/sensitivity_history.py	change: split read and refresh
+backend/tests/unit/test_share_count.py	backend/tests/unit/test_share_count.py	test
+backend/tests/unit/test_splits_and_sanity.py	backend/tests/unit/test_splits_and_sanity.py	test
+backend/tests/unit/test_risk_price_history.py	backend/tests/unit/test_risk_price_history.py	test
+backend/tests/unit/test_sensitivity_history.py	backend/tests/unit/test_sensitivity_history.py	test
+backend/app/providers/base.py	backend/app/providers/base.py	change: market, filings, rates interfaces only
+backend/app/providers/factory.py	backend/app/providers/factory.py	change: market, filings, rates interfaces only
+backend/app/providers/rate_limit.py	backend/app/providers/rate_limit.py	change: market, filings, rates interfaces only
+backend/app/providers/yfinance_provider.py	backend/app/providers/yfinance_provider.py	change: market, filings, rates interfaces only
+backend/app/providers/fred_risk_free_rate_provider.py	backend/app/providers/fred_risk_free_rate_provider.py	change: fix imports
+backend/app/domain/risk_free_rate_series.py	backend/app/facts/rates/risk_free_rate_series.py	
+backend/tests/unit/test_fred_risk_free_rate_provider.py	backend/tests/unit/test_fred_risk_free_rate_provider.py	test
+backend/app/services/portfolio_import/ingestion.py	backend/app/records/imports/positions.py	change: keep the file hash, do not store the CSV; no account numbers; positions store quantity only (no cost basis, acquired date or notes)
+backend/tests/unit/test_portfolio_import_ingestion.py	backend/tests/unit/test_portfolio_import_ingestion.py	test
+backend/app/domain/instrument_types.py	backend/app/engine/instrument_types.py	change: slim to stock, fund, other
+backend/tests/unit/test_instrument_types.py	backend/tests/unit/test_instrument_types.py	test
+backend/app/services/ticker_catalogue.py	backend/app/facts/catalogue/ticker_catalogue.py	change: late M1
+backend/app/domain/ticker_catalogue.py	backend/app/facts/catalogue/domain.py	
+backend/app/providers/yfinance_catalogue.py	backend/app/providers/yfinance_catalogue.py	
+backend/app/services/watchlist.py	backend/app/records/watchlist.py	change: price tag computed by the engine
+backend/tests/unit/test_ticker_catalogue.py	backend/tests/unit/test_ticker_catalogue.py	test
+backend/tests/integration/test_catalogue_api.py	backend/tests/integration/test_catalogue_api.py	test
+backend/tests/unit/test_watchlist.py	backend/tests/unit/test_watchlist.py	test
+backend/app/services/job_status.py	backend/app/jobs/runs.py	change: own job_runs table instead of app_settings keys
+backend/tests/unit/test_job_status.py	backend/tests/unit/test_job_status.py	test; cut the import of the tier-M2 module (held back)
+backend/app/config/database.py	backend/app/config/database.py	change: fix imports
+backend/app/config/settings.py	backend/app/config/settings.py	change: about 20 settings; rule versions as code constants
+backend/Dockerfile	backend/Dockerfile	change: no pytest in the image
+frontend/Dockerfile	frontend/Dockerfile	change: nginx proxies /api to the api service; no VITE_API_KEY; keep inline nginx heredoc
+docker/docker-compose.yml	docker/docker-compose.yml	change: api, web, jobs services
+backend/requirements.txt	backend/requirements.txt	change: drop pymupdf, python-pptx, openpyxl, boto3
+backend/requirements-dev.txt	backend/requirements-dev.txt	
+backend/pyproject.toml	backend/pyproject.toml	
+backend/app/services/analysis/blind_pass.py	backend/app/brain/blind_pass.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/reconciliation_pass.py	backend/app/brain/reconciliation_pass.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/evidence_packet.py	backend/app/brain/evidence_packet.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/packet_budget.py	backend/app/brain/packet_budget.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/pipeline.py	backend/app/brain/pipeline.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/queue.py	backend/app/brain/queue.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/readiness.py	backend/app/brain/readiness.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/latest.py	backend/app/brain/latest.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/notes.py	backend/app/brain/notes.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/paths.py	backend/app/brain/paths.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/target_check.py	backend/app/brain/target_check.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/prompts/analysis/blind_v2.md	backend/prompts/blind_v1.md	M2; new v1, provenance names Aladdin blind_v2
+backend/prompts/analysis/reconciliation_v2.md	backend/prompts/reconciliation_v1.md	M2; new v1, provenance names Aladdin reconciliation_v2
+backend/app/domain/analysis_schema/v1.py	backend/app/brain/analysis_schema_v1.py	M2; no Buy/Sell verdict
+backend/app/domain/analysis_assumptions/v1.py	backend/app/brain/analysis_assumptions_v1.py	M2
+backend/app/providers/google_ai_studio_provider.py	backend/app/providers/google_ai_studio_provider.py	M2
+backend/app/providers/mistral_provider.py	backend/app/providers/mistral_provider.py	M2
+backend/app/providers/gemini_retry.py	backend/app/providers/gemini_retry.py	M2
+backend/app/providers/mistral_retry.py	backend/app/providers/mistral_retry.py	M2
+backend/app/providers/budget.py	backend/app/providers/budget.py	M2
+backend/app/providers/ledger_budget.py	backend/app/providers/ledger_budget.py	M2
+backend/app/providers/ledger_recording.py	backend/app/providers/ledger_recording.py	M2
+backend/app/services/llm_ledger.py	backend/app/brain/llm_ledger.py	M2
+backend/app/services/llm_prompt_log.py	backend/app/brain/llm_prompt_log.py	M2; store hash plus token counts, full text opt-in (Compliance)
+backend/app/services/llm_errors.py	backend/app/brain/llm_errors.py	M2
+backend/app/services/then_and_now.py	backend/app/brain/then_and_now.py	M2
+backend/tests/unit/test_analysis_pipeline.py	backend/tests/unit/test_analysis_pipeline.py	M2 (test of M2 code): test
+backend/tests/unit/test_analysis_queue.py	backend/tests/unit/test_analysis_queue.py	M2 (test of M2 code): test
+backend/tests/unit/test_analysis_readiness.py	backend/tests/unit/test_analysis_readiness.py	M2 (test of M2 code): test
+backend/tests/unit/test_evidence_packet.py	backend/tests/unit/test_evidence_packet.py	M2 (test of M2 code): test
+backend/tests/unit/test_packet_budget.py	backend/tests/unit/test_packet_budget.py	M2 (test of M2 code): test
+backend/tests/unit/test_budget.py	backend/tests/unit/test_budget.py	M2 (test of M2 code): test
+backend/tests/unit/test_llm_ledger.py	backend/tests/unit/test_llm_ledger.py	M2 (test of M2 code): test
+backend/tests/unit/test_llm_prompt_log.py	backend/tests/unit/test_llm_prompt_log.py	M2 (test of M2 code): test
+backend/tests/unit/test_llm_errors.py	backend/tests/unit/test_llm_errors.py	M2 (test of M2 code): test
+backend/tests/unit/test_mistral_provider.py	backend/tests/unit/test_mistral_provider.py	M2 (test of M2 code): test
+backend/tests/unit/test_mistral_retry.py	backend/tests/unit/test_mistral_retry.py	M2 (test of M2 code): test
+backend/tests/unit/test_gemini_retry.py	backend/tests/unit/test_gemini_retry.py	M2 (test of M2 code): test
+backend/tests/unit/test_then_and_now.py	backend/tests/unit/test_then_and_now.py	M2 (test of M2 code): test
+kit:handbook/06-quality/tools/check_ac_coverage.py	scripts/check_ac_coverage.py	AC coverage check (R2). Standard library only. Run by CI job "Specs and hygiene".
+kit:handbook/06-quality/tools/test_check_ac_coverage.py	scripts/tests/test_check_ac_coverage.py	Its 10 tests. Keep outside the roots the checker scans.
+kit:handbook/06-quality/tools/check_words.py	scripts/check_words.py	Words lint: reads docs/compliance/banned-words.txt, allows "Mr Market". Replaces per-file wording checks (R4).
+kit:handbook/06-quality/tools/test_check_words.py	scripts/tests/test_check_words.py	Its tests.
+kit:handbook/06-quality/tools/check_asset_licences.py	scripts/check_asset_licences.py	Asset gate: a row in docs/compliance/asset-licences.md for every file in frontend/public and frontend/src/assets.
+kit:handbook/06-quality/tools/test_check_asset_licences.py	scripts/tests/test_check_asset_licences.py	Its tests.
+kit:handbook/06-quality/tools/licence_report.py	scripts/licence_report.py	Licence report for pip and npm packages; copyleft or unknown fails unless listed in docs/compliance/licence-exceptions.txt.
+kit:handbook/06-quality/tools/test_licence_report.py	scripts/tests/test_licence_report.py	Its tests.
+kit:handbook/06-quality/tools/scan_bundle.py	scripts/scan_bundle.py	Secrets and third-party hosts in frontend/dist. Extra hosts go in docs/compliance/allowed-hosts.txt (reason required).
+kit:handbook/06-quality/tools/test_scan_bundle.py	scripts/tests/test_scan_bundle.py	Its tests.
+kit:handbook/06-quality/tools/check_register.py	scripts/check_register.py	A new dependency needs a third-party-register.md change (or a written "no change" line in the PR body).
+kit:handbook/06-quality/tools/test_check_register.py	scripts/tests/test_check_register.py	Its tests.
+kit:handbook/06-quality/tools/gitleaks.toml	.gitleaks.toml	Gitleaks config used by CI and pre-commit. Replaces Aladdin's, which is not carried over.
+kit:handbook/06-quality/tools/pre-commit-config.yaml	.pre-commit-config.yaml	Fill the ruff rev from backend/requirements-dev.txt. Blocks .env, uploads, throw-away files; runs the words, asset and AC checks.
+kit:handbook/06-quality/tools/playwright.config.ts	frontend/playwright.config.ts	Projects: stack, scene, no-webgl, journeys, phone, slow, visual, smoke, playtest. Fill ports and the base URL.
+kit:handbook/06-quality/tools/fixtures.ts	frontend/e2e/support/fixtures.ts	Error watch, tap counter, seeding, fake API, timeout rule.
+kit:handbook/06-quality/tools/example-scene.spec.ts	frontend/e2e/scene/example-scene.spec.ts	Patterns only: AC IDs in names, draw-call gate, taps, reduced motion. Replace with real places.
+kit:handbook/06-quality/tools/tap-script.spec.ts	frontend/e2e/journeys/taps.spec.ts	The committed cold-load tap script (S201). One row per tap criterion; runs on desktop and phone.
+kit:handbook/06-quality/tools/playtest-look.spec.ts	frontend/e2e/playtest/look.spec.ts	Home for look-and-feel runs (PLAYTEST=1). Output goes to frontend/playtest-out/ (gitignored).
+frontend/e2e/support/guard.ts	frontend/e2e/support/guard.ts	Reuse with changes: keep the idea (fail on console error, API 5xx, non-GET in smoke); drop Aladdin routes from the allow-lists; each entry keeps a written reason.
+frontend/e2e/smoke.spec.ts	frontend/e2e/smoke/smoke.spec.ts	Reuse with changes: read-only post-deploy check. Replace the places and endpoints; keep "no non-GET request".
+frontend/e2e/regression/stack.setup.ts	frontend/e2e/setup/stack.setup.ts	Reuse with changes: checks the demo stack is healthy, migrated and in demo mode before any browser test. Change URLs and the health fields.
+.github/workflows/smoke.yml	.github/workflows/smoke.yml	Reuse with changes: step timeout below the job timeout; new base URL; no secrets.

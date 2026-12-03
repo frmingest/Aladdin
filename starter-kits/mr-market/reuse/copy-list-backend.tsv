@@ -1,0 +1,194 @@
+# source	destination	note
+backend/app/services/calculations.py	backend/app/engine/calculations.py	fix imports only
+backend/tests/unit/test_calculations.py	backend/tests/unit/test_calculations.py	test
+backend/tests/unit/test_calculations_risk.py	backend/tests/unit/test_calculations_risk.py	test
+backend/app/services/metrics.py	backend/app/engine/metrics.py	fix imports only
+backend/tests/unit/test_metrics.py	backend/tests/unit/test_metrics.py	test
+backend/app/domain/financial_metrics.py	backend/app/engine/financial_metrics.py	fix imports only
+backend/tests/unit/test_financial_metrics.py	backend/tests/unit/test_financial_metrics.py	test
+backend/app/services/valuation/dcf.py	backend/app/engine/valuation/dcf.py	fix imports only
+backend/app/services/valuation/growth.py	backend/app/engine/valuation/growth.py	fix imports only
+backend/app/services/valuation/financials.py	backend/app/engine/valuation/financials.py	fix imports only
+backend/app/services/valuation/price_assumes.py	backend/app/engine/valuation/price_assumes.py	fix imports only
+backend/app/services/valuation/discount_rate.py	backend/app/engine/valuation/discount_rate.py	fix imports only
+backend/tests/unit/test_dcf.py	backend/tests/unit/test_dcf.py	test
+backend/tests/unit/test_growth.py	backend/tests/unit/test_growth.py	test
+backend/tests/unit/test_price_assumes.py	backend/tests/unit/test_price_assumes.py	test
+backend/tests/unit/test_discount_rate.py	backend/tests/unit/test_discount_rate.py	test
+backend/app/services/portfolio_import/csv_parser.py	backend/app/records/imports/csv_parser.py	fix imports only
+backend/tests/unit/test_portfolio_csv_parser.py	backend/tests/unit/test_portfolio_csv_parser.py	test; check fixtures hold no real holdings first
+backend/app/domain/errors.py	backend/app/engine/errors.py	fix imports only
+backend/app/domain/sectors.py	backend/app/engine/sectors.py	fix imports only
+backend/app/domain/period_dates.py	backend/app/engine/period_dates.py	fix imports only
+backend/app/services/documents/extraction/base.py	backend/app/facts/filings/extraction/base.py	fix imports only
+backend/app/services/documents/extraction/numbers.py	backend/app/facts/filings/extraction/numbers.py	fix imports only
+backend/app/services/documents/extraction/accepted_tag_rules.py	backend/app/facts/filings/extraction/accepted_tag_rules.py	fix imports only
+backend/tests/unit/test_extraction_numbers.py	backend/tests/unit/test_extraction_numbers.py	test
+backend/app/timing.py	backend/app/timing.py	fix imports only
+backend/app/config/log_hygiene.py	backend/app/config/log_hygiene.py	fix imports only
+backend/tests/unit/test_log_hygiene.py	backend/tests/unit/test_log_hygiene.py	test
+backend/app/models/base.py	backend/app/models/base.py	fix imports only
+backend/app/models/types.py	backend/app/models/types.py	GUID shim; keep only if tests stay on SQLite
+backend/alembic/env.py	backend/alembic/env.py	fix model import path
+backend/alembic/script.py.mako	backend/alembic/script.py.mako	
+backend/alembic.ini	backend/alembic.ini	
+docker/backend-entrypoint.sh	docker/backend-entrypoint.sh	api service only; jobs overrides the command
+backend/tests/conftest.py	backend/tests/conftest.py	keep: never read the local .env; fix imports
+backend/app/services/game/rules.py	backend/app/engine/world_rules/rules.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract); drop verdict_rating
+backend/app/services/game/temperament.py	backend/app/engine/world_rules/temperament.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/advisors.py	backend/app/engine/world_rules/advisors.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/siege.py	backend/app/engine/world_rules/siege.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/standing.py	backend/app/engine/world_rules/standing.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/sensitivity.py	backend/app/engine/world_rules/sensitivity.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/app/services/game/rituals.py	backend/app/engine/world_rules/rituals.py	change: move API-schema imports and v1 table types to engine/world_rules/types.py; thresholds come from the rules package (Economy contract)
+backend/tests/unit/test_game_rules.py	backend/tests/unit/test_game_rules.py	test
+backend/tests/unit/test_game_temperament.py	backend/tests/unit/test_game_temperament.py	test
+backend/tests/unit/test_game_advisors.py	backend/tests/unit/test_game_advisors.py	test
+backend/tests/unit/test_game_siege.py	backend/tests/unit/test_game_siege.py	test
+backend/tests/unit/test_game_standing_v3.py	backend/tests/unit/test_game_standing_v3.py	test
+backend/tests/unit/test_game_sensitivity.py	backend/tests/unit/test_game_sensitivity.py	test
+backend/tests/unit/test_game_rituals.py	backend/tests/unit/test_game_rituals.py	test
+backend/app/domain/game_mapping/v2.py	backend/app/engine/tables/game_mapping_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/standing_v3.py	backend/app/engine/tables/standing_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/siege_scenarios_v4.py	backend/app/engine/tables/siege_scenarios_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/margins_v1.py	backend/app/engine/tables/margins_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/advisor_lines_v1.py	backend/app/engine/tables/advisor_lines_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/retention_v1.py	backend/app/engine/tables/retention_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/rituals_v1.py	backend/app/engine/tables/rituals_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/time_and_filings_v1.py	backend/app/engine/tables/time_and_filings_v1.py	change: live version only; renumber to v1; first line names the Aladdin source and version; Mr Market wording (Cheery, not Chirpy)
+backend/app/domain/game_mapping/value_types.py	backend/app/engine/tables/value_types.py	fix imports
+backend/app/domain/game_mapping/registry.py	backend/app/engine/tables/registry.py	change: register v1 tables only
+backend/tests/unit/test_game_registry.py	backend/tests/unit/test_game_registry.py	test
+backend/tests/unit/test_game_margins.py	backend/tests/unit/test_game_margins.py	test
+backend/tests/unit/test_game_retention.py	backend/tests/unit/test_game_retention.py	test
+backend/tests/unit/test_game_time_and_filings.py	backend/tests/unit/test_game_time_and_filings.py	test
+backend/app/domain/valuation_assumptions/v5.py	backend/app/engine/tables/valuation_assumptions_v1.py	change: v5 becomes v1 with provenance line
+backend/app/domain/valuation_assumptions/value_types.py	backend/app/engine/tables/valuation_value_types.py	fix imports
+backend/tests/unit/test_valuation_assumptions.py	backend/tests/unit/test_valuation_assumptions.py	test
+backend/tests/unit/test_valuation_guardrails.py	backend/tests/unit/test_valuation_guardrails.py	test
+backend/app/services/game/state.py	backend/app/world/gather.py	change: split out gather (reads); drop metals, snapshots, LLM verdict; read the new tables; cap queries (15) -- the pure part goes to world/build.py
+backend/app/services/game/state.py	backend/app/world/build.py	change: keep the pure build only; no database access; takes WorldInputs, returns WorldStateV1
+backend/tests/unit/test_portfolio_overview.py	backend/tests/unit/test_portfolio_overview.py	test
+backend/tests/integration/test_game_api.py	backend/tests/integration/test_game_api.py	test; keep the parts that read the world; adapt to GET /api/world
+backend/app/schemas/game.py	backend/app/schemas/world_v1.py	change: one WorldStateV1 from TowerOut, VaultOut, StandingOut etc.; no metals, no verdict; unknown is null with a reason
+backend/app/services/game/siege_view.py	backend/app/world/siege.py	change: takes the built world; no second get_game_state
+backend/tests/integration/test_game_siege_api.py	backend/tests/integration/test_game_siege_api.py	test; adapt
+backend/app/api/storm_drill.py	backend/app/api/records.py	change: route moves to /api/drills; fold into records router; cookie auth
+backend/app/models/storm_drill.py	backend/app/models/storm_drill.py	change: fresh migration 0001
+backend/app/schemas/storm_drill.py	backend/app/schemas/storm_drill.py	
+backend/tests/integration/test_storm_drill_api.py	backend/tests/integration/test_storm_drill_api.py	test
+backend/app/services/journal.py	backend/app/records/journal.py	change: no then_and_now until M2
+backend/app/services/game/ritual_inputs.py	backend/app/records/ritual_inputs.py	change: fix imports
+backend/tests/unit/test_journal_outcomes.py	backend/tests/unit/test_journal_outcomes.py	test
+backend/tests/integration/test_journal_api.py	backend/tests/integration/test_journal_api.py	test
+backend/app/services/thesis/tripwires.py	backend/app/records/tripwires/tripwires.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/monitor.py	backend/app/records/tripwires/monitor.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/nightly.py	backend/app/records/tripwires/nightly.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/metrics_registry.py	backend/app/records/tripwires/metrics_registry.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/app/services/thesis/prices.py	backend/app/records/tripwires/prices.py	change: nightly check becomes a job; prices from price_points; no analysis-run link until M2
+backend/tests/unit/test_thesis_tripwires.py	backend/tests/unit/test_thesis_tripwires.py	test
+backend/tests/unit/test_thesis_monitor.py	backend/tests/unit/test_thesis_monitor.py	test
+backend/tests/unit/test_thesis_nightly.py	backend/tests/unit/test_thesis_nightly.py	test
+backend/tests/unit/test_thesis_metrics_registry.py	backend/tests/unit/test_thesis_metrics_registry.py	test
+backend/app/services/valuation/holding_valuation.py	backend/app/engine/valuation/holding_valuation.py	change: no provider calls; stored price, FX and risk-free rate come in as arguments; the world-facing part goes to world/land.py
+backend/app/services/valuation/board.py	backend/app/engine/valuation/board.py	change: no provider calls; stored price, FX and risk-free rate come in as arguments
+backend/app/services/valuation/multiples.py	backend/app/engine/valuation/multiples.py	change: no provider calls; stored price, FX and risk-free rate come in as arguments
+backend/tests/unit/test_holding_valuation.py	backend/tests/unit/test_holding_valuation.py	test
+backend/tests/unit/test_valuation_board.py	backend/tests/unit/test_valuation_board.py	test
+backend/tests/integration/test_valuation_trading_currency.py	backend/tests/integration/test_valuation_trading_currency.py	test
+backend/tests/unit/test_multiples.py	backend/tests/unit/test_multiples.py	test
+backend/app/services/documents/extraction/ixbrl.py	backend/app/facts/filings/extraction/ixbrl.py	change: move CONCEPT_MAP import to facts/filings/concepts.py; keep hardened parser unchanged
+backend/app/services/documents/extraction/ixbrl_slim.py	backend/app/facts/filings/extraction/ixbrl_slim.py	change: move CONCEPT_MAP import to facts/filings/concepts.py; keep hardened parser unchanged
+backend/tests/unit/test_extraction_ixbrl.py	backend/tests/unit/test_extraction_ixbrl.py	test
+backend/tests/unit/test_extraction_ixbrl_debt.py	backend/tests/unit/test_extraction_ixbrl_debt.py	test
+backend/tests/unit/test_ixbrl_slim.py	backend/tests/unit/test_ixbrl_slim.py	test
+backend/app/services/holding_facts.py	backend/app/facts/filings/facts.py	change: read financial_facts
+backend/app/services/filings/newsweb_annual_report.py	backend/app/facts/filings/newsweb_annual_report.py	change: run as a job plus one desk action; store source URL and SHA-256, not the file
+backend/app/services/filings/newsweb_report_fetch.py	backend/app/facts/filings/newsweb_report_fetch.py	change: run as a job plus one desk action; store source URL and SHA-256, not the file
+backend/app/services/filings/eligibility.py	backend/app/facts/filings/eligibility.py	change: run as a job plus one desk action; store source URL and SHA-256, not the file
+backend/app/providers/newsweb_filing_provider.py	backend/app/providers/newsweb_filing_provider.py	change: fix imports
+backend/app/providers/newsweb_provider.py	backend/app/providers/newsweb_provider.py	change: fix imports
+backend/tests/unit/test_newsweb_report_fetch.py	backend/tests/unit/test_newsweb_report_fetch.py	test
+backend/tests/unit/test_newsweb_filing_provider.py	backend/tests/unit/test_newsweb_filing_provider.py	test
+backend/tests/unit/test_newsweb_provider.py	backend/tests/unit/test_newsweb_provider.py	test
+backend/app/services/market_data/price.py	backend/app/facts/market/price.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/fx.py	backend/app/facts/market/fx.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/shares.py	backend/app/facts/market/shares.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/splits.py	backend/app/facts/market/splits.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/beta.py	backend/app/facts/market/beta.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/sanity.py	backend/app/facts/market/sanity.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/common.py	backend/app/facts/market/common.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/market_data/currency_check.py	backend/app/facts/market/currency_check.py	change: split get_or_refresh_* into read_* (requests) and refresh_* (jobs only)
+backend/app/services/risk/price_history.py	backend/app/facts/market/price_history.py	change: split read and refresh
+backend/app/services/risk/sensitivity_history.py	backend/app/facts/market/sensitivity_history.py	change: split read and refresh
+backend/tests/unit/test_share_count.py	backend/tests/unit/test_share_count.py	test
+backend/tests/unit/test_splits_and_sanity.py	backend/tests/unit/test_splits_and_sanity.py	test
+backend/tests/unit/test_risk_price_history.py	backend/tests/unit/test_risk_price_history.py	test
+backend/tests/unit/test_sensitivity_history.py	backend/tests/unit/test_sensitivity_history.py	test
+backend/app/providers/base.py	backend/app/providers/base.py	change: market, filings, rates interfaces only
+backend/app/providers/factory.py	backend/app/providers/factory.py	change: market, filings, rates interfaces only
+backend/app/providers/rate_limit.py	backend/app/providers/rate_limit.py	change: market, filings, rates interfaces only
+backend/app/providers/yfinance_provider.py	backend/app/providers/yfinance_provider.py	change: market, filings, rates interfaces only
+backend/app/providers/fred_risk_free_rate_provider.py	backend/app/providers/fred_risk_free_rate_provider.py	change: fix imports
+backend/app/domain/risk_free_rate_series.py	backend/app/facts/rates/risk_free_rate_series.py	
+backend/tests/unit/test_fred_risk_free_rate_provider.py	backend/tests/unit/test_fred_risk_free_rate_provider.py	test
+backend/app/services/portfolio_import/ingestion.py	backend/app/records/imports/positions.py	change: keep the file hash, do not store the CSV; no account numbers; positions store quantity only (no cost basis, acquired date or notes)
+backend/tests/unit/test_portfolio_import_ingestion.py	backend/tests/unit/test_portfolio_import_ingestion.py	test
+backend/app/domain/instrument_types.py	backend/app/engine/instrument_types.py	change: slim to stock, fund, other
+backend/tests/unit/test_instrument_types.py	backend/tests/unit/test_instrument_types.py	test
+backend/app/services/ticker_catalogue.py	backend/app/facts/catalogue/ticker_catalogue.py	change: late M1
+backend/app/domain/ticker_catalogue.py	backend/app/facts/catalogue/domain.py	
+backend/app/providers/yfinance_catalogue.py	backend/app/providers/yfinance_catalogue.py	
+backend/app/services/watchlist.py	backend/app/records/watchlist.py	change: price tag computed by the engine
+backend/tests/unit/test_ticker_catalogue.py	backend/tests/unit/test_ticker_catalogue.py	test
+backend/tests/integration/test_catalogue_api.py	backend/tests/integration/test_catalogue_api.py	test
+backend/tests/unit/test_watchlist.py	backend/tests/unit/test_watchlist.py	test
+backend/app/services/job_status.py	backend/app/jobs/runs.py	change: own job_runs table instead of app_settings keys
+backend/tests/unit/test_job_status.py	backend/tests/unit/test_job_status.py	test
+backend/app/config/database.py	backend/app/config/database.py	change: fix imports
+backend/app/config/settings.py	backend/app/config/settings.py	change: about 20 settings; rule versions as code constants
+backend/Dockerfile	backend/Dockerfile	change: no pytest in the image
+frontend/Dockerfile	frontend/Dockerfile	change: nginx proxies /api to the api service; no VITE_API_KEY; keep inline nginx heredoc
+docker/docker-compose.yml	docker/docker-compose.yml	change: api, web, jobs services
+backend/requirements.txt	backend/requirements.txt	change: drop pymupdf, python-pptx, openpyxl, boto3
+backend/requirements-dev.txt	backend/requirements-dev.txt	
+backend/pyproject.toml	backend/pyproject.toml	
+backend/app/services/analysis/blind_pass.py	backend/app/brain/blind_pass.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/reconciliation_pass.py	backend/app/brain/reconciliation_pass.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/evidence_packet.py	backend/app/brain/evidence_packet.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/packet_budget.py	backend/app/brain/packet_budget.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/pipeline.py	backend/app/brain/pipeline.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/queue.py	backend/app/brain/queue.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/readiness.py	backend/app/brain/readiness.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/latest.py	backend/app/brain/latest.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/notes.py	backend/app/brain/notes.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/paths.py	backend/app/brain/paths.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/app/services/analysis/target_check.py	backend/app/brain/target_check.py	M2; equity path only; the blind pass takes no notes argument; queue runs in the jobs service, no Ollama
+backend/prompts/analysis/blind_v2.md	backend/prompts/blind_v1.md	M2; new v1, provenance names Aladdin blind_v2
+backend/prompts/analysis/reconciliation_v2.md	backend/prompts/reconciliation_v1.md	M2; new v1, provenance names Aladdin reconciliation_v2
+backend/app/domain/analysis_schema/v1.py	backend/app/brain/analysis_schema_v1.py	M2; no Buy/Sell verdict
+backend/app/domain/analysis_assumptions/v1.py	backend/app/brain/analysis_assumptions_v1.py	M2
+backend/app/providers/google_ai_studio_provider.py	backend/app/providers/google_ai_studio_provider.py	M2
+backend/app/providers/mistral_provider.py	backend/app/providers/mistral_provider.py	M2
+backend/app/providers/gemini_retry.py	backend/app/providers/gemini_retry.py	M2
+backend/app/providers/mistral_retry.py	backend/app/providers/mistral_retry.py	M2
+backend/app/providers/budget.py	backend/app/providers/budget.py	M2
+backend/app/providers/ledger_budget.py	backend/app/providers/ledger_budget.py	M2
+backend/app/providers/ledger_recording.py	backend/app/providers/ledger_recording.py	M2
+backend/app/services/llm_ledger.py	backend/app/brain/llm_ledger.py	M2
+backend/app/services/llm_prompt_log.py	backend/app/brain/llm_prompt_log.py	M2; store hash plus token counts, full text opt-in (Compliance)
+backend/app/services/llm_errors.py	backend/app/brain/llm_errors.py	M2
+backend/app/services/then_and_now.py	backend/app/brain/then_and_now.py	M2
+backend/tests/unit/test_analysis_pipeline.py	backend/tests/unit/test_analysis_pipeline.py	test
+backend/tests/unit/test_analysis_queue.py	backend/tests/unit/test_analysis_queue.py	test
+backend/tests/unit/test_analysis_readiness.py	backend/tests/unit/test_analysis_readiness.py	test
+backend/tests/unit/test_evidence_packet.py	backend/tests/unit/test_evidence_packet.py	test
+backend/tests/unit/test_packet_budget.py	backend/tests/unit/test_packet_budget.py	test
+backend/tests/unit/test_budget.py	backend/tests/unit/test_budget.py	test
+backend/tests/unit/test_llm_ledger.py	backend/tests/unit/test_llm_ledger.py	test
+backend/tests/unit/test_llm_prompt_log.py	backend/tests/unit/test_llm_prompt_log.py	test
+backend/tests/unit/test_llm_errors.py	backend/tests/unit/test_llm_errors.py	test
+backend/tests/unit/test_mistral_provider.py	backend/tests/unit/test_mistral_provider.py	test
+backend/tests/unit/test_mistral_retry.py	backend/tests/unit/test_mistral_retry.py	test
+backend/tests/unit/test_gemini_retry.py	backend/tests/unit/test_gemini_retry.py	test
+backend/tests/unit/test_then_and_now.py	backend/tests/unit/test_then_and_now.py	test

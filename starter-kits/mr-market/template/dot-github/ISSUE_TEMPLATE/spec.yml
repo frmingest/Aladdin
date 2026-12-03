@@ -1,0 +1,63 @@
+name: Spec
+description: A feature or change in behaviour. It becomes a spec folder in specs/ before any code.
+title: "Spec: "
+labels: ["spec", "backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue tracks one spec from idea to "verified live". The spec itself is written in `specs/NNN-slug/specification.md` (template in `specs/_templates/`). Keep this issue short: the spec is the source of truth.
+        No real holdings, amounts or names of real people. Use the practice company in examples.
+  - type: textarea
+    id: story
+    attributes:
+      label: In plain words
+      description: One user story. "As a ..., I want ..., so that ...". Then one sentence on why now.
+      placeholder: As a newcomer, I want ..., so that ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Game design
+        - Player experience
+        - 3D tech
+        - Architecture
+        - Economy
+        - Quality
+        - Process
+        - Agentic
+        - Compliance
+    validations:
+      required: true
+  - type: input
+    id: sprint
+    attributes:
+      label: Roadmap sprint
+      description: Which roadmap step this serves, or "backlog".
+      placeholder: Sprint 2
+  - type: dropdown
+    id: nudge
+    attributes:
+      label: Nudge check
+      description: Could this make the owner more likely to trade, check more often, or act on a price move? Yes or unknown blocks the spec until it is answered.
+      options:
+        - "No"
+        - "Unknown: needs a look"
+        - "Yes: needs a decision"
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data check
+      description: What real data would it show, store or send? Any new vendor or library? Write "none" if none.
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Related
+      description: Other specs (S101), decisions (D-003), issues, or research docs.

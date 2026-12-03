@@ -1,0 +1,25 @@
+# source	destination	note
+kit:handbook/06-quality/tools/check_ac_coverage.py	scripts/check_ac_coverage.py	AC coverage check (R2). Standard library only. Run by CI job "Specs and hygiene".
+kit:handbook/06-quality/tools/test_check_ac_coverage.py	scripts/tests/test_check_ac_coverage.py	Its 10 tests. Keep outside the roots the checker scans.
+kit:handbook/06-quality/tools/check_words.py	scripts/check_words.py	Words lint: reads docs/compliance/banned-words.txt, allows "Mr Market". Replaces per-file wording checks (R4).
+kit:handbook/06-quality/tools/test_check_words.py	scripts/tests/test_check_words.py	Its tests.
+kit:handbook/06-quality/tools/check_asset_licences.py	scripts/check_asset_licences.py	Asset gate: a row in docs/compliance/asset-licences.md for every file in frontend/public and frontend/src/assets.
+kit:handbook/06-quality/tools/test_check_asset_licences.py	scripts/tests/test_check_asset_licences.py	Its tests.
+kit:handbook/06-quality/tools/licence_report.py	scripts/licence_report.py	Licence report for pip and npm packages; copyleft or unknown fails unless listed in docs/compliance/licence-exceptions.txt.
+kit:handbook/06-quality/tools/test_licence_report.py	scripts/tests/test_licence_report.py	Its tests.
+kit:handbook/06-quality/tools/scan_bundle.py	scripts/scan_bundle.py	Secrets and third-party hosts in frontend/dist. Extra hosts go in docs/compliance/allowed-hosts.txt (reason required).
+kit:handbook/06-quality/tools/test_scan_bundle.py	scripts/tests/test_scan_bundle.py	Its tests.
+kit:handbook/06-quality/tools/check_register.py	scripts/check_register.py	A new dependency needs a third-party-register.md change (or a written "no change" line in the PR body).
+kit:handbook/06-quality/tools/test_check_register.py	scripts/tests/test_check_register.py	Its tests.
+kit:handbook/06-quality/tools/gitleaks.toml	.gitleaks.toml	Gitleaks config used by CI and pre-commit. Replaces Aladdin's, which is not carried over.
+kit:handbook/06-quality/tools/pre-commit-config.yaml	.pre-commit-config.yaml	Fill the ruff rev from backend/requirements-dev.txt. Blocks .env, uploads, throw-away files; runs the words, asset and AC checks.
+kit:handbook/06-quality/tools/playwright.config.ts	frontend/playwright.config.ts	Projects: stack, scene, no-webgl, journeys, phone, slow, visual, smoke, playtest. Fill ports and the base URL.
+kit:handbook/06-quality/tools/fixtures.ts	frontend/e2e/support/fixtures.ts	Error watch, tap counter, seeding, fake API, timeout rule.
+kit:handbook/06-quality/tools/example-scene.spec.ts	frontend/e2e/scene/example-scene.spec.ts	Patterns only: AC IDs in names, draw-call gate, taps, reduced motion. Replace with real places.
+kit:handbook/06-quality/tools/tap-script.spec.ts	frontend/e2e/journeys/taps.spec.ts	The committed cold-load tap script (S201). One row per tap criterion; runs on desktop and phone.
+kit:handbook/06-quality/tools/playtest-look.spec.ts	frontend/e2e/playtest/look.spec.ts	Home for look-and-feel runs (PLAYTEST=1). Output goes to frontend/playtest-out/ (gitignored).
+frontend/e2e/support/guard.ts	frontend/e2e/support/guard.ts	Reuse with changes: keep the idea (fail on console error, API 5xx, non-GET in smoke); drop Aladdin routes from the allow-lists; each entry keeps a written reason.
+frontend/e2e/smoke.spec.ts	frontend/e2e/smoke/smoke.spec.ts	Reuse with changes: read-only post-deploy check. Replace the places and endpoints; keep "no non-GET request".
+frontend/e2e/regression/stack.setup.ts	frontend/e2e/setup/stack.setup.ts	Reuse with changes: checks the demo stack is healthy, migrated and in demo mode before any browser test. Change URLs and the health fields.
+.github/workflows/smoke.yml	.github/workflows/smoke.yml	Reuse with changes: step timeout below the job timeout; new base URL; no secrets.
+backend/tests/conftest.py	backend/tests/conftest.py	Reuse with changes: keep the no-network, no-key fakes pattern only; remove Aladdin models and providers. Not opened in this round: check before copying.

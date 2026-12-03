@@ -1,0 +1,459 @@
+# Mr Market CI (starter kit, handbook/06-quality; built from Aladdin's .github/workflows/ci.yml).
+#
+# Pull requests and main: the jobs below run in parallel. Target: the whole run finishes in under 10 minutes.
+# Branch protection needs ONE required check, "CI passed" (the last job). Adding or renaming a job then never needs a
+# settings change (in Aladdin, branch protection was still open after 81 days, issue #377).
+# Nightly: the @slow journeys and the visual comparison. Nothing here deploys.
+#
+# Lines marked FILL need a path or value from the new repo. Action versions follow Aladdin's ci.yml (green there on
+# 2026-12-02); the ones marked "not checked" were not used in Aladdin: pin them to the current major before the first run.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "15 2 * * *" # nightly, 03:15 Oslo winter time
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: "Nightly jobs only: write new visual baselines as an artifact (a person reviews and commits them)"
+        type: boolean
+        default: false
+
+concurrency:
+  # A new push to a PR cancels its old run. On main every merge keeps its own run: Aladdin grouped by ref, so two quick
+  # merges cancelled each other and some main commits never got a finished run.
+  group: ci-${{ github.event.pull_request.number || github.sha }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12" # FILL: same as backend/Dockerfile
+  NODE_VERSION: "20" # FILL: same as frontend/Dockerfile
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.63.0-noble # FILL: same version as @playwright/test in package-lock.json
+
+jobs:
+  hygiene:
+    name: Specs and hygiene
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the frozen-file check compares with origin/main
+      - name: Every acceptance criterion has a test (scripts/check_ac_coverage.py)
+        run: python3 scripts/check_ac_coverage.py --summary "$GITHUB_STEP_SUMMARY"
+      - name: Words lint (no banned word in any shown string)
+        # docs/compliance/banned-words.txt; "Mr Market" is allowed. Replaces Aladdin's 46 per-file wording checks.
+        run: python3 scripts/check_words.py
+      - name: Every asset has a licence row
+        run: python3 scripts/check_asset_licences.py
+      - name: Frozen rule files unchanged (constitution rule 3)
+        run: python3 .claude/hooks/guard_frozen.py --check --base origin/main
+      - name: Hook and script tests
+        run: python3 -m unittest discover -s scripts/tests -p "test_*.py" && python3 .claude/hooks/test_hooks.py
+      - name: No throw-away files committed
+        # Aladdin collected ten _*.tmp.spec.ts play files and 47 vitest.config.ts.timestamp-*.mjs files in its working tree.
+        run: |
+          bad="$(git ls-files | grep -E '\.tmp\.|\.timestamp-[0-9]+-[0-9a-f]+\.mjs$|(^|/)(playtest-out|postcards|test-results)/' || true)"
+          if [ -n "$bad" ]; then echo "::error::Throw-away files are committed:"; echo "$bad"; exit 1; fi
+
+  backend:
+    name: Backend (ruff, mypy, pytest)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: backend # FILL
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check . && ruff format --check .
+      - name: mypy (strict from day one, no baseline file)
+        # Aladdin needed a ratchet for 173 old findings. A new repo has none: keep it at zero instead.
+        run: mypy app # FILL: package name
+      - name: Pytest
+        # No API key, no network, no real data: fakes for every provider. --durations shows the slow ones on every run.
+        env:
+          MACRO_DATA_PROVIDER: none # FILL: the new repo's provider switches
+        run: pytest -q --durations=15
+      - name: The demo world the browser tests use matches what the backend serves
+        # One fixture world feeds both the demo stack (CI) and the mocked API (laptops without Postgres). FILL: command.
+        # Architect's command (docs/architecture.md section 7): also fails on a real ticker in the fixture.
+        run: python -m scripts.check_fixtures --check # FILL: run from the folder that holds scripts/
+
+  migrations:
+    name: Migrations (Postgres 16, up / down / up)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mrmarket
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend # FILL
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mrmarket
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - name: Newest migration reverses cleanly
+        run: alembic downgrade -1 && alembic upgrade head
+      - name: Exactly one head
+        run: test "$(alembic heads | wc -l)" -eq 1
+
+  frontend:
+    name: Frontend (tsc, eslint, vitest, build)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: frontend # FILL
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p .
+      - run: npm run lint
+      - name: Vitest (pure logic and HUD markup)
+        run: npx vitest run --reporter=default --reporter=github-actions
+      - run: npm run build
+      - name: The production bundle carries no test hook
+        # window.__mm (place the hero, read draw calls) exists only in development and e2e builds.
+        run: |
+          if grep -l "__mm" dist/assets/*.js; then echo "::error::The test hook window.__mm is in the production bundle"; exit 1; fi
+      - name: The bundle holds no secret and calls no third-party host
+        run: python3 ../scripts/scan_bundle.py dist --allow-hosts ../docs/compliance/allowed-hosts.txt
+      # FILL once the first world loads: a bundle size budget, for example the main chunk under N kB gzip.
+
+  e2e:
+    name: E2E shard ${{ matrix.shard }}/3 (Playwright, demo stack)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    # Aladdin's single E2E job took 14 to 21 minutes (six runs, 2026-12-01 and -02) and hit its 20-minute cap twice in
+    # one day. Here: three shards, each under 8 minutes of tests. A shard that needs more is split, never given more time.
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mrmarket
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mrmarket
+      # FILL: every provider switched off; no key of any kind in this job.
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:4173
+      E2E_FRONTEND_URL: http://127.0.0.1:4173
+      E2E_API_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend dependencies, migrations, start
+        working-directory: backend # FILL
+        run: |
+          pip install -r requirements.txt
+          alembic upgrade head
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &
+      - name: Frontend dependencies and the e2e build
+        # A built bundle, not the dev server: a cold 3D load then fetches a few chunks instead of hundreds of modules.
+        # Mode "e2e" keeps the test hook window.__mm; the production build drops it.
+        working-directory: frontend # FILL
+        run: |
+          npm ci
+          npx vite build --mode e2e
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/frontend.log 2>&1 &
+      - name: Playwright browser (cached)
+        id: pw-cache
+        uses: actions/cache@v4 # not checked: Aladdin never cached the browser (its install took 30 s to 4.5 min)
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+      - name: Install the browser
+        working-directory: frontend
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
+      - name: Wait for both
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8000/health >/dev/null && curl -sf http://127.0.0.1:4173/ >/dev/null && exit 0
+            sleep 2
+          done
+          echo "::error::The stack did not come up"; tail -n 40 /tmp/backend.log /tmp/frontend.log; exit 1
+      - name: Playwright (scene, no-webgl, journeys, phone)
+        # The step timeout is below the job's, so a hang fails this named step and the report below still uploads.
+        # (Aladdin's cancelled E2E runs uploaded nothing, so nobody could see which test was slow.)
+        timeout-minutes: 8
+        working-directory: frontend
+        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --shard=${{ matrix.shard }}/3
+      - name: Stack logs
+        if: failure()
+        run: tail -n 80 /tmp/backend.log /tmp/frontend.log
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: frontend/blob-report
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: postcards-${{ matrix.shard }}
+          path: frontend/postcards
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e-report:
+    name: E2E report (draw calls, taps, slow tests, postcards)
+    needs: e2e
+    if: ${{ !cancelled() && github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      pull-requests: write # only for the postcards comment
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - uses: actions/download-artifact@v7 # not checked: pin to the major that pairs with upload-artifact
+        with:
+          pattern: blob-report-*
+          path: frontend/all-blob-reports
+          merge-multiple: true
+      - name: Merge the shard reports
+        working-directory: frontend
+        # The JSON goes to a file, so nothing the html reporter prints can spoil it.
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: merged.json
+        run: npx playwright merge-reports --reporter html,json ./all-blob-reports
+      - name: Numbers in the run summary
+        # Aladdin wrote its draw-call count only to a log: the 2026-11-28 contest still quoted a 528 from early November.
+        # Here the numbers go where a person reads them, on every run.
+        working-directory: frontend
+        run: |
+          {
+            echo "### Draw calls per place (headless count; the budget is in perf/budgets.json)"
+            echo "| Place | Draw calls | Budget |"; echo "|---|---|---|"
+            jq -r '.. | objects | select(has("annotations")) | .annotations[]? | select(.type=="draw-calls") | .description' merged.json | sort -u | sed 's/^/| /; s/: / | /; s/ of / | /; s/ (headless count)/ |/'
+            echo; echo "### Taps from a cold load"
+            jq -r '.. | objects | select(has("annotations")) | .annotations[]? | select(.type=="taps") | "- " + .description' merged.json | sort -u
+            echo; echo "### Slowest tests"
+            jq -r '[.. | objects | select(has("tests") and has("title")) | .title as $n | .tests[] | {t: (.results[-1].duration // 0), n: $n, p: .projectName}] | sort_by(-.t) | .[0:8][] | "- \(.t/1000|floor) s [\(.p)] \(.n)"' merged.json
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: frontend/playwright-report
+          retention-days: 14
+      - uses: actions/download-artifact@v7 # not checked, as above
+        with:
+          pattern: postcards-*
+          path: frontend/postcards
+          merge-multiple: true
+      - uses: actions/upload-artifact@v7
+        id: postcards
+        with:
+          name: postcards
+          path: frontend/postcards
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Postcards comment on the PR
+        # One comment per PR, edited on every push. Same-repo PRs only: a fork's token cannot write comments.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.postcards.outputs.artifact-url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.postcards.outputs.artifact-url }}
+        run: |
+          printf '%s\n' "**Postcards** (one picture per place, demo world, headless software WebGL): [download]($URL). Commit ${GITHUB_SHA::7}. Frame rate is not measured; a person judges the look." > /tmp/postcards.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file /tmp/postcards.md --edit-last --create-if-none
+
+  secrets:
+    name: Secret scan (gitleaks, full history)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.30.1
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tgz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+      - name: Scan
+        run: /tmp/gitleaks git . --redact --no-banner --config .gitleaks.toml
+
+  dependencies:
+    name: Dependencies (audit, licences, register)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Blocking from day one: a high advisory fails the build (compliance review, gap 3). Aladdin's audit was report-only.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install pip-audit==2.9.0 pip-licenses==5.0.0 -r backend/requirements.txt
+      - name: Python advisories
+        run: pip-audit -r backend/requirements.txt --progress-spinner off
+      - name: npm advisories (production dependencies, high and above)
+        working-directory: frontend
+        run: npm ci && npm audit --omit=dev --audit-level=high
+      - name: Licence report (copyleft or unknown fails; exceptions in docs/compliance/licence-exceptions.txt)
+        run: |
+          pip-licenses --format=json --from=mixed > /tmp/pip.json
+          (cd frontend && npx --yes license-checker@25.0.1 --production --json > /tmp/npm.json)
+          python3 scripts/licence_report.py --pip /tmp/pip.json --npm /tmp/npm.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: A new dependency comes with a third-party register change
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$BODY" > /tmp/body.md
+          python3 scripts/check_register.py --base "origin/${{ github.base_ref }}" --body-file /tmp/body.md
+
+  pr-check:
+    name: PR check (template, spec link)
+    # Runs the hook's own file against the PR body. The script comes from the BASE branch, so a PR cannot weaken its judge.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Take the checker from the base branch
+        run: git show "origin/${{ github.base_ref }}:.claude/hooks/check_pr.py" > /tmp/check_pr.py
+      - name: Check the PR body and title
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s' "$BODY" > /tmp/body.md
+          python3 /tmp/check_pr.py --body-file /tmp/body.md --title "$TITLE" --base "origin/${{ github.base_ref }}"
+
+  ci-passed:
+    name: CI passed
+    # The one required check. It fails when any gate above failed or was cancelled. "skipped" is accepted only for pr-check,
+    # which runs on pull requests alone (a push to main skips it).
+    if: ${{ always() && github.event_name != 'schedule' }}
+    needs: [hygiene, backend, migrations, frontend, e2e, secrets, dependencies, pr-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Every gate is green
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = "success" ] && continue
+            [ "$r" = "skipped" ] && [ "$EVENT" != "pull_request" ] && continue
+            echo "::error::A required job ended '$r'"; exit 1
+          done
+
+  nightly:
+    name: Nightly (@slow journeys, visual comparison)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.update_baselines)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # The Playwright image fixes the fonts and the Chromium build, so screenshots compare run to run. Baselines are made
+    # here, never on a laptop. The stack is mocked from the fixture world (MM_FAKE_API=1), so no Postgres is needed;
+    # the backend job's contract step keeps that world equal to what the backend serves.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble # FILL: keep equal to env.PLAYWRIGHT_IMAGE (env is not allowed here)
+    env:
+      MM_FAKE_API: "1"
+      E2E_FRONTEND_URL: http://127.0.0.1:4173
+    defaults:
+      run:
+        working-directory: frontend # FILL
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npx vite build --mode e2e && (nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/frontend.log 2>&1 &)
+      - run: for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 2; done; exit 1
+      - name: Slow journeys (whole runs in one go)
+        if: github.event_name == 'schedule'
+        timeout-minutes: 20
+        run: npx playwright test --project=slow
+      - name: Visual comparison (report only until 20 green nights in a row)
+        if: ${{ !cancelled() }}
+        continue-on-error: true # FILL: remove after 20 green nights; then a red visual run opens an issue
+        timeout-minutes: 15
+        run: npx playwright test --project=visual ${{ inputs.update_baselines && '--update-snapshots' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: nightly-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            frontend/e2e/visual/**/*-snapshots/**
+          retention-days: 14

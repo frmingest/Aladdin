@@ -1,0 +1,4 @@
+# Frozen versions (constitution rule 3). Append-only for lines that are on main.
+# A file is listed here when its output is stored: a prompt, schema, scoring rule or assumption set.
+# Player-facing words are never listed. Add a line with:  sha256sum path/to/rules_v1.py >> .claude/frozen-versions.sha256
+# Format is sha256sum output: "<64 hex>  <repo-relative path>". Checked by .claude/hooks/guard_frozen.py (hook and --check).
