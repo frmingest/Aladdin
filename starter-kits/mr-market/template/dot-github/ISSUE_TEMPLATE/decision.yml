@@ -1,0 +1,57 @@
+name: Decision
+description: A question only Faiz can answer, with a recommended answer and a date
+title: "Decide: "
+labels: ["decision", "owner:faiz", "backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this only when a question blocks more than one spec, or cannot wait for a spec PR review. A question inside one spec goes in the spec PR under "Questions for you".
+        If there is no answer by the date, the recommended answer is taken at sprint planning. Faiz can reopen it.
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: One sentence, plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option and what it costs. Two or three is enough.
+      placeholder: |
+        A. ... (cost: ...)
+        B. ... (cost: ...)
+    validations:
+      required: true
+  - type: textarea
+    id: recommended
+    attributes:
+      label: Recommended answer and why
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: Decide by
+      description: A date, at most 7 days out.
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: input
+    id: waits
+    attributes:
+      label: What waits on it
+      description: Specs, tasks or issues that are blocked.
+      placeholder: S101, #123
+  - type: dropdown
+    id: home
+    attributes:
+      label: Where the answer will be written
+      options:
+        - specs/decisions.md
+        - The constitution (needs a constitution PR)
+        - A spec's Clarifications log
+    validations:
+      required: true

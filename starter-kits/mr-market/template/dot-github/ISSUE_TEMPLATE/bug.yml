@@ -1,0 +1,58 @@
+name: Bug
+description: Something is wrong, misleading or broken
+title: "Bug: "
+labels: ["bug", "backlog"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, where (place in the world or page), and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: ac
+    attributes:
+      label: Which acceptance criterion is broken?
+      description: The AC ID, or "none" if the spec never said. A "none" bug first becomes a spec revision.
+      placeholder: S101-AC2
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to see it
+      description: Steps from a cold load. Device and browser.
+      placeholder: |
+        1. Open the live app on a phone
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Seen on
+      options:
+        - Live app
+        - Local or demo stack
+        - A test
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How bad
+      options:
+        - A wrong or made-up number is shown
+        - It blocks play
+        - It looks wrong or reads wrong
+        - Small
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue holds no real holdings, amounts, account details or keys (screenshots too).
+          required: true

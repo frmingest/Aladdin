@@ -1,0 +1,59 @@
+name: Task
+description: One task from a spec's tasks.md. One PR closes it. The main session opens these after the spec PR merges.
+title: "S000-T01: "
+labels: ["task", "backlog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `tasks.md` in the spec folder is the source. This issue is the board's pointer to one row of it. One session holds it at a time: add `in-progress` and the session name before starting.
+  - type: input
+    id: spec
+    attributes:
+      label: Spec
+      description: The spec ID and its Spec issue.
+      placeholder: "S101, part of #123"
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: Task ID
+      placeholder: S101-T03
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What this task does
+      description: Plain words, two or three sentences.
+    validations:
+      required: true
+  - type: input
+    id: acs
+    attributes:
+      label: Acceptance criteria covered
+      description: AC IDs from the spec. Tests carry these IDs in their names.
+      placeholder: S101-AC2, S101-AC3
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      description: Task IDs that must be merged first, or "none".
+      placeholder: none
+    validations:
+      required: true
+  - type: dropdown
+    id: hours
+    attributes:
+      label: Size
+      description: Over 4 hours means split the task.
+      options:
+        - 1 hour
+        - 2 hours
+        - 3 hours
+        - 4 hours
+    validations:
+      required: true

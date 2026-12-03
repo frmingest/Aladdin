@@ -1,0 +1,33 @@
+# Gitleaks config for Mr Market. Copy to `.gitleaks.toml` at the repo root.
+# CI runs: gitleaks git . --redact --config .gitleaks.toml   (full history)
+# pre-commit runs the same file over staged changes.
+title = "Mr Market"
+
+[extend]
+useDefault = true   # the stock rules: cloud keys, tokens, private keys, and more
+
+# Rules for the services this app may use. A Mistral key has no fixed shape, so it is caught by name.
+[[rules]]
+id = "mrmarket-env-secret-assignment"
+description = "A secret-named setting set to a real-looking value"
+regex = '''(?i)\b(owner_passphrase|session_secret|database_url|mistral_api_key|google_ai_studio_api_key|gemini_api_key|price_api_key)\b\s*[:=]\s*['"]?[^\s'"<>$]{12,}'''
+keywords = ["owner_passphrase", "session_secret", "database_url", "api_key"]
+
+[[rules]]
+id = "mrmarket-database-url-with-password"
+description = "A database URL that holds a password"
+regex = '''postgres(?:ql)?(?:\+\w+)?://[^\s:/@'"]+:[^\s@'"$<{]{4,}@[^\s'"]+'''
+keywords = ["postgres"]
+
+[allowlist]
+description = "Made-up values that are meant to be in the repo"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''^specs/''',                     # specs use made-up data and name settings without values
+  '''^docs/.*\.md$''',
+  '''(^|/)package-lock\.json$''',
+]
+regexes = [
+  '''postgres(?:ql)?://postgres:postgres@(?:localhost|127\.0\.0\.1)''',  # the throw-away CI database
+  '''postgres(?:ql)?://[^\s:@]+:(?:changeme|example|password)@''',
+]

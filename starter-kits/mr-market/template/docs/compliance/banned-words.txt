@@ -1,0 +1,134 @@
+# banned-words.txt: read by the words lint over every UI string (places/<place>/words.ts and data/words/).
+# Format: one term or pattern per line. Blank lines and lines starting with # are ignored.
+# A term is matched case-insensitively as a whole word. A line starting with re: is a regular expression.
+# A line starting with allow: is an exception checked first. Add an exception only with a written reason in the PR.
+# Why this list exists: handbook/09-compliance/README.md section 4.5 (the game must never nudge trading).
+# Identifiers in code (for example a stored zone name) are not UI strings; only shown words are linted.
+# A change to this file needs the Compliance and Security Officer's review.
+
+# --- Allowed name: the app's own name is never a hit ---
+allow: Mr Market
+allow: Mr. Market
+
+# --- 1. Buy and sell wording (Aladdin #375). Allowed instead: hold, watch, study, review, your price, in your range ---
+buy
+buys
+buying
+bought
+sell
+sells
+selling
+sold
+re:\bbuy[- ]?(zone|below|now|more|the dip)\b
+re:\bsell[- ]?(off|now|high|signal)\b
+trim
+add to position
+accumulate
+liquidate
+rebalance
+# trade and order words (an "order" of buildings or of steps is allowed: only these forms are banned)
+trade
+trades
+trading
+trader
+re:\b(place|submit|send|cancel)\s+(an?\s+)?order\b
+re:\border\s+(ticket|book|type|now)\b
+broker
+brokerage
+re:\bopen in (your )?broker\b
+execute
+margin call
+# advice and targets
+advice
+advise
+recommend
+recommendation
+re:\b(price|share)\s+target\b
+target price
+upside
+strong pick
+top pick
+must[- ]have
+can't lose
+guaranteed
+sure thing
+re:\b(get|invest|act|decide)\s+(in\s+)?now\b
+# the verdict words of the old analyst rating
+strong buy
+strong sell
+overweight
+underweight
+outperform
+underperform
+
+# --- 2. Streaks, scores and activity rewards. Allowed: one Book page the first time you understand an idea ---
+streak
+streaks
+daily reward
+daily bonus
+daily challenge
+daily quest
+login bonus
+welcome back bonus
+re:\b\d+[- ]day (run|chain|streak)\b
+combo
+multiplier
+leaderboard
+ranking
+rank up
+level up
+xp
+experience points
+re:\b(earn|win|collect)\s+\d+\s+(points|coins|stars|xp)\b
+bonus round
+loot
+jackpot
+lucky
+spin the
+don't break
+keep it going
+come back tomorrow
+don't miss
+re:\byou('ve| have) not (visited|played|checked)\b
+
+# --- 3. Urgency and prompts to act on a price move ---
+act now
+act fast
+hurry
+last chance
+limited time
+only today
+countdown
+before it's too late
+don't wait
+re:\bnow is (the|a) (time|moment)\b
+re:\b(price|stock|share)\s+(alert|ping|notification)\b
+price alert
+alert me
+notify me
+re:\b(drop|fall|dip|spike|surge|jump|crash|rally)\w*\s+(alert|warning)\b
+buying opportunity
+bargain
+on sale
+panic
+fomo
+rocket
+to the moon
+diamond hands
+paper hands
+hodl
+re:\b(do something|take action|make a move)\b
+re:\bdon't (miss|let) (it|this) (slip|go)\b
+# push channels are an owner decision, not a word: see handbook/09-compliance/README.md section 4.5 point 6
+push notification
+enable notifications
+# Left out on purpose: "discount" (the discount rate is a real valuation term), "short", "dip", "cheap" (plain words a practice shop may use). Review if abused.
+# --- 4. Lets a number look like a prediction ---
+will rise
+will fall
+going up
+going down
+will double
+expected return
+projected return
+re:\bwill (be )?worth\b

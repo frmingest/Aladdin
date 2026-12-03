@@ -1,0 +1,2 @@
+# Packages allowed despite a copyleft or unknown licence (read by scripts/licence_report.py in CI).
+# One per line: package name, two spaces, the reason and who accepted it. Start empty; every line is a decision for Faiz.

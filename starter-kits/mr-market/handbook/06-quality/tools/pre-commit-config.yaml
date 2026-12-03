@@ -1,0 +1,58 @@
+# Mr Market pre-commit hooks. Copy to `.pre-commit-config.yaml` at the repo root, then `pre-commit install`.
+# Same checks as CI, so a failure shows up before the push. A hook is a help; CI is the gate (CLAUDE.md "Guardrails").
+# The two `FILL` revs: pin to the release that matches backend/requirements-dev.txt; not checked when this was written.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        args: ["--config", ".gitleaks.toml"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.0.0 # FILL: the ruff version in backend/requirements-dev.txt (bump both together)
+    hooks:
+      - id: ruff
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: Block .env files (only .env.example may be committed)
+        language: fail
+        entry: "A .env file holds real secrets. Keep it local; commit .env.example with made-up values."
+        files: '(^|/)\.env(\.(?!example$)[^/]*)?$'
+
+      - id: no-uploads-or-real-data
+        name: Block documents and pictures outside docs/, e2e and the asset folders
+        # Real statements, broker exports and screenshots of holdings must never enter git (compliance gap 5).
+        language: fail
+        entry: "Documents, spreadsheets and pictures belong in docs/, frontend/e2e/ or the asset folders (with a licence row)."
+        files: '\.(pdf|xlsx?|xhtml|csv|docx?|png|jpe?g|heic|webp|gif)$'
+        exclude: '^(docs/|frontend/e2e/|frontend/public/|frontend/src/assets/|specs/)'
+
+      - id: no-throwaway-files
+        name: Block throw-away specs and tool leftovers
+        language: fail
+        entry: "Throw-away files do not get committed. Look-and-feel runs write to frontend/playtest-out/ (gitignored)."
+        files: '(\.tmp\.|\.timestamp-\d+-[0-9a-f]+\.mjs$|(^|/)(playtest-out|postcards|test-results)/)'
+
+      - id: words-lint
+        name: Words lint (docs/compliance/banned-words.txt)
+        language: system
+        entry: python3 scripts/check_words.py
+        pass_filenames: false
+        files: '(places/[^/]+/words\.|data/words/|banned-words\.txt$)'
+
+      - id: asset-licences
+        name: Every asset has a licence row
+        language: system
+        entry: python3 scripts/check_asset_licences.py
+        pass_filenames: false
+        files: '^(frontend/public/|frontend/src/assets/|docs/compliance/asset-licences\.md$)'
+
+      - id: ac-coverage
+        name: Every acceptance criterion has a test
+        language: system
+        entry: python3 scripts/check_ac_coverage.py
+        pass_filenames: false
+        files: '^(specs/|backend/tests/|frontend/src/|frontend/e2e/)'

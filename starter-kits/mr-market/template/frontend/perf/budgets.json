@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "refReport": "headless",
+  "note": "Starting targets from .claude/standards/3d-world.md rules 1 and 47. Not measurements. A value changes only in a PR that shows the new measurement.",
+  "places": {
+    "practice-yard": {
+      "draws": { "desktop": 150, "phone": 100 },
+      "triangles": { "desktop": 200000, "phone": 100000 },
+      "bytes": { "desktop": 3145728, "phone": 2097152 }
+    },
+    "courtyard": {
+      "draws": { "desktop": 150, "phone": 100 },
+      "triangles": { "desktop": 200000, "phone": 100000 },
+      "bytes": { "desktop": 3145728, "phone": 2097152 }
+    },
+    "holding-land": {
+      "draws": { "desktop": 120, "phone": 80 },
+      "triangles": { "desktop": 200000, "phone": 100000 },
+      "bytes": { "desktop": 3145728, "phone": 2097152 }
+    },
+    "book": {
+      "draws": { "desktop": 0, "phone": 0 },
+      "triangles": { "desktop": 0, "phone": 0 },
+      "bytes": { "desktop": 0, "phone": 0 }
+    }
+  }
+}

@@ -21,6 +21,8 @@ Find a doc by topic folder below, or `grep -ril <term> docs/`. Folder = topic, n
 - **[sprints/](sprints/)** — The open-work list (remaining-work).
 - **[archive/](archive/)** — Finished progress history. Move completed milestones here from PROGRESS.md.
 
+Outside `docs/`: **[starter-kits/mr-market/](../starter-kits/mr-market/README.md)** — Mr Market starter kit (#578): restart the 3D game as a new app. Review of Aladdin, decisions for Faiz, a handbook per role, and a ready-made repo with spec-driven workflow, agents and CI.
+
 ### reference/
 
 Stable background: what is AI vs deterministic, tech overview, graphics rules, Ollama setup, data-source research.

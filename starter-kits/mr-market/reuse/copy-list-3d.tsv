@@ -1,0 +1,105 @@
+# 3D Tech Lead copy list. source (Aladdin root)	destination (new repo root)	note. Reuse as-is and Reuse with changes only. v1 world per R12.
+frontend/src/game3d/movement.ts	src/engine/move/movement.ts	change: delete JUMP_SPEED, jump key and Space binding (R15)
+frontend/src/game3d/movement.test.ts	src/engine/move/movement.test.ts	test; drop jump cases
+frontend/src/game3d/cameraRoom.ts	src/engine/camera/cameraRoom.ts	change: drop the imports of mintRoomLogic, recordsHallRoomLogic, weatherTowerRoomLogic; keep the INTERIOR_BOX shape for later rooms only (R12 has no rooms)
+frontend/src/game3d/cameraRoom.test.ts	src/engine/camera/cameraRoom.test.ts	test
+frontend/src/game3d/fitToScreen.ts	src/engine/camera/fitToScreen.ts	
+frontend/src/game3d/fitToScreen.test.ts	src/engine/camera/fitToScreen.test.ts	test
+frontend/src/game3d/focusWorld.ts	src/engine/camera/focusWorld.ts	
+frontend/src/game3d/motionPref.ts	src/engine/motion/motionPref.ts	add a test
+frontend/src/game3d/webgl.ts	src/engine/canvas/webgl.ts	used by the /plain fallback (3d-world rule 45)
+frontend/src/game3d/SceneBoundary.tsx	src/engine/canvas/SceneBoundary.tsx	
+frontend/src/game3d/glbJson.ts	src/engine/assets/glbJson.ts	
+frontend/src/game3d/modelFit.ts	src/engine/assets/modelFit.ts	
+frontend/src/game3d/modelFit.test.ts	src/engine/assets/modelFit.test.ts	test
+frontend/src/game3d/NodeClone.tsx	src/engine/assets/NodeClone.tsx	
+frontend/src/game3d/useKeys.ts	src/engine/input/useKeys.ts	change: remove jump action
+frontend/src/game3d/useKeys.test.ts	src/engine/input/useKeys.test.ts	test
+frontend/src/game3d/touchInput.ts	src/engine/input/touchInput.ts	
+frontend/src/game3d/touchInput.test.ts	src/engine/input/touchInput.test.ts	test
+frontend/src/game3d/useTouchScreen.ts	src/engine/input/useTouchScreen.ts	
+frontend/src/game3d/perfGroups.ts	src/engine/perf/perfGroups.ts	
+frontend/src/game3d/perfGroups.test.ts	src/engine/perf/perfGroups.test.ts	test
+frontend/src/game3d/PerfBreakdown.tsx	src/engine/perf/PerfBreakdown.tsx	
+frontend/src/game3d/PerfBreakdown.test.tsx	src/engine/perf/PerfBreakdown.test.tsx	test
+frontend/src/game3d/PerfProbe.tsx	src/engine/perf/PerfProbe.tsx	change: read budget from perf/budgets.json; feed window.__mm.stats in dev/e2e only
+frontend/src/game3d/gameTokens.ts	src/engine/look/gameTokens.ts	change: drop HALL_TOKENS and Aladdin WORLD_TOKENS entries; keep LABEL_TOKENS, LABEL_PAIRS, contrastRatio
+frontend/src/game3d/gameTokens.test.ts	src/engine/look/gameTokens.test.ts	test
+frontend/src/game3d/signTexture.ts	src/engine/look/signTexture.ts	
+frontend/src/game3d/signTexture.test.ts	src/engine/look/signTexture.test.ts	test
+frontend/src/game3d/labelPlan.ts	src/engine/look/labelPlan.ts	
+frontend/src/game3d/labelPlan.test.ts	src/engine/look/labelPlan.test.ts	test
+frontend/src/game3d/plateTexture.ts	src/engine/look/plateTexture.ts	
+frontend/src/game3d/WorldLabel.tsx	src/engine/look/WorldLabel.tsx	change: honour ?labels=off (rule 44)
+frontend/src/game3d/outline.ts	src/engine/look/outline.ts	
+frontend/src/game3d/outline.test.ts	src/engine/look/outline.test.ts	test
+frontend/src/game3d/Inked.tsx	src/engine/look/Inked.tsx	
+frontend/src/game3d/BlobShadow.tsx	src/world/BlobShadow.tsx	
+frontend/src/game3d/animClips.ts	src/engine/figures/animClips.ts	
+frontend/src/game3d/animClips.test.ts	src/engine/figures/animClips.test.ts	test
+frontend/src/game3d/LoadingLine.tsx	src/engine/places/LoadingLine.tsx	change: words move to data/words/; loadingWordsV2 stays behind: write data/words/loading.ts
+frontend/src/game3d/loadingLine.test.tsx	src/engine/places/loadingLine.test.tsx	test
+frontend/src/game3d/sceneLoadStore.ts	src/engine/places/sceneLoadStore.ts	
+frontend/src/game3d/sceneLoad.tsx	src/engine/places/sceneLoad.tsx	
+frontend/src/game3d/nearStore.ts	src/engine/places/nearStore.ts	change: imports near.ts, which pulls in all 8 Aladdin places (397 lines). Copy the store only; write a new near.ts for the four v1 places
+frontend/src/game3d/nearStore.test.ts	src/engine/places/nearStore.test.ts	test
+frontend/src/game3d/AreaFade.tsx	src/engine/places/AreaFade.tsx	
+frontend/src/game3d/areaMachine.ts	src/engine/places/areaMachine.ts	change: take AREAS/parentOf/sameArea from the registry
+frontend/src/game3d/areaMachine.test.ts	src/engine/places/areaMachine.test.ts	test
+frontend/src/game3d/areas.ts	src/engine/places/registry.ts	change: delete 8 Aladdin place imports; four v1 places register themselves; add budget, lazy Scene and Plain
+frontend/src/game3d/areas.test.ts	src/engine/places/registry.test.ts	test; rewrite for the four v1 places
+frontend/src/game3d/placeLink.ts	src/engine/places/placeLink.ts	Architect asks to reuse for ?place=
+frontend/src/game3d/Scene.tsx	src/engine/canvas/GameCanvas.tsx	change: keep Canvas, Suspense, lights, fog, probe only; remove SceneLook and place imports; add tier; replace Physics with Mover
+frontend/src/game3d/Player.tsx	src/engine/move/Hero.tsx	change: replace RigidBody/Capsule/useRapier with Mover; drop hover and CCD workarounds and jump; imports layout and duelLook: remove the duel branch, take wall data from the place plan
+frontend/src/game3d/physicsStep.ts	src/engine/move/fixedStep.ts	change: keep stepsFor and the 3-step cap, drop Rapier clock patch
+frontend/src/game3d/physicsStep.test.ts	src/engine/move/fixedStep.test.ts	test
+frontend/src/game3d/useOrbit.ts	src/engine/camera/useOrbit.ts	change: add a test
+frontend/src/game3d/StaticBatch.tsx	src/engine/assets/StaticBatch.tsx	
+frontend/src/game3d/staticBatchLogic.ts	src/engine/assets/staticBatchLogic.ts	change: test that fact-bearing batches carry rebuildKey
+frontend/src/game3d/staticBatchLogic.test.ts	src/engine/assets/staticBatchLogic.test.ts	test
+frontend/src/game3d/Avatar.tsx	src/engine/figures/Avatar.tsx	change: remove duel and borrow-clip branches; fit from accessor bounds
+frontend/src/game3d/NpcMesh.tsx	src/engine/figures/NpcMesh.tsx	change: imports duelLook and npcs (Aladdin NPC list): remove duel look; NPC list comes from the place plan
+frontend/src/game3d/Figures.tsx	src/engine/figures/Figures.tsx	
+frontend/src/game3d/models3d.ts	src/engine/assets/models3d.ts	change: v1 slots only (hero, oracle body, partner body)
+frontend/src/game3d/modelFiles.test.ts	src/engine/assets/modelFiles.test.ts	test; add per-place byte budget and unreferenced-file tests
+frontend/src/game3d/PropModels.tsx	src/engine/assets/PropModels.tsx	
+frontend/src/game3d/KeepModels.tsx	src/engine/assets/KeepModels.tsx	
+frontend/src/game3d/keepModelsLogic.ts	src/engine/assets/keepModelsLogic.ts	
+frontend/src/game3d/keepModelsLogic.test.ts	src/engine/assets/keepModelsLogic.test.ts	test
+frontend/src/game3d/soundPlan.ts	src/engine/audio/soundPlan.ts	change: remove YardEvent/yardCues and lib/types import
+frontend/src/game3d/soundPlan.test.ts	src/engine/audio/soundPlan.test.ts	test
+frontend/src/game3d/useAmbience.ts	src/engine/audio/useAmbience.ts	change: plain weather type instead of FortressSiegeLevel
+frontend/src/lib/fortressSound.ts	src/engine/audio/synth.ts	change: rename; weather type; check for a test (not checked); has a test: frontend/src/lib/fortressSound.test.ts (copy it too)
+frontend/src/lib/fortressSound.test.ts	src/engine/audio/synth.test.ts	test; rename import
+frontend/src/game3d/TouchControls.tsx	src/hud/TouchControls.tsx	change: touchWordsV2 stays behind; words go to data/words/touch.ts
+frontend/src/game3d/touchControls.test.tsx	src/hud/touchControls.test.tsx	test
+frontend/src/components/fortress/kit/TouchControlsArt.tsx	src/hud/TouchControlsArt.tsx	
+frontend/src/game3d/Horizon.tsx	src/world/Horizon.tsx	change: trim piece names; change: imports layout and countrysideLogic (315 lines, Aladdin countryside): take the wall list and the thinning from the place plan
+frontend/src/game3d/horizonPieces.ts	src/world/horizonPieces.ts	
+frontend/src/game3d/horizonPieces.test.ts	src/world/horizonPieces.test.ts	test
+frontend/e2e/regression/game3d.spec.ts	e2e/regression/game3d.spec.ts	change: read perf/budgets.json; use window.__mm.stats; keep draw-call report block (lines 389-418)
+frontend/e2e/regression/touch.spec.ts	e2e/regression/touch.spec.ts	change: not opened in this session; read before use
+frontend/public/models/Rogue_Hooded.glb	public/models/Rogue_Hooded.glb	v1 asset: hero
+frontend/public/models/Mage.glb	public/models/Mage.glb	v1 asset: Oracle and NPC body
+frontend/public/models/Barbarian.glb	public/models/Barbarian.glb	v1 asset: second NPC body, optional
+frontend/public/models/horizon.glb	public/models/horizon.glb	v1 asset: trees, hills (instanced)
+frontend/public/models/scenery.glb	public/models/scenery.glb	v1 asset: barrels, crates, banners
+frontend/public/models/forest.glb	public/models/forest.glb	v1 asset: meadow plants
+frontend/public/models/holding-stall.glb	public/models/holding-stall.glb	v1 asset: lemonade stall dressing
+frontend/public/models/town-palette.png	public/models/town-palette.png	v1 asset: shared colour sheet
+frontend/public/models/CREDITS.md	public/models/CREDITS.md	change: keep only rows for copied files
+frontend/public/models/LICENSE-KayKit-Adventurers.txt	public/models/LICENSE-KayKit-Adventurers.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Dungeon-Remastered.txt	public/models/LICENSE-KayKit-Dungeon-Remastered.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Medieval-Hexagon.txt	public/models/LICENSE-KayKit-Medieval-Hexagon.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Forest-Nature.txt	public/models/LICENSE-KayKit-Forest-Nature.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Resource-Bits.txt	public/models/LICENSE-KayKit-Resource-Bits.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Restaurant-Bits.txt	public/models/LICENSE-KayKit-Restaurant-Bits.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-RPG-Tools-Bits.txt	public/models/LICENSE-KayKit-RPG-Tools-Bits.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+frontend/public/models/LICENSE-KayKit-Medieval-Builder.txt	public/models/LICENSE-KayKit-Medieval-Builder.txt	licence text; trim to packs actually used (stall pack source packs: not checked)
+scripts/import-pack.mjs	scripts/assets/import-pack.mjs	change: output path
+scripts/glb-colour-audit.mjs	scripts/assets/glb-colour-audit.mjs	
+scripts/optimize-models.mjs	scripts/assets/optimize-models.mjs	change: KEEP clip list to v1 clips
+scripts/pack-props.mjs	scripts/assets/pack-props.mjs	template; edit piece names
+scripts/pack-horizon.mjs	scripts/assets/pack-horizon.mjs	template
+scripts/pack-forest.mjs	scripts/assets/pack-forest.mjs	template
+scripts/pack-holdings.mjs	scripts/assets/pack-holdings.mjs	change: keep only the stall branch

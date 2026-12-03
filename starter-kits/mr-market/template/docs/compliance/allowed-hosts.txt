@@ -1,0 +1,3 @@
+# Hosts the built frontend bundle may name (read by scripts/scan_bundle.py in CI).
+# One host per line, then two spaces and the reason. A host without a reason fails the scan.
+# Start empty: v1 serves fonts and assets from its own origin and calls only its own /api (handbook/09-compliance section 4.6).
