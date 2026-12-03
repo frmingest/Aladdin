@@ -8,8 +8,8 @@ All numbers come from `git` and `gh` run in this session. Commands are in the se
 | Merged PRs | 410 |
 | Issues and PRs (highest number) | 578 |
 | Milestones (sprints), all states | 46 |
-| Markdown docs in `docs/` | 284, of which 203 files in `docs/game/` |
-| Commits touching `docs/` | 691 (53 % of all commits) |
+| Markdown docs in `docs/` | 284, of which 174 in `docs/game/` (203 files there counting images) |
+| Commits touching `docs/` | 691 of 1,315 (53 %); 633 of the 878 non-merge commits (72 %) |
 | Commits touching the 3D game | 248 since its first commit on 2026-10-30 |
 | Commits touching the flat Fortress game | 114 |
 | Commits touching `backend/` | 254 |

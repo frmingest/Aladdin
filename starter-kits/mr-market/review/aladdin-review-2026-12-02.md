@@ -12,11 +12,11 @@ Mr Market keeps the ideas and the habits that worked. It leaves the bulk behind.
 
 | Measure | Value | Source |
 |---|---|---|
-| Age, commits, merged PRs | 81 days, 1,315 commits, 410 merged PRs (414 PRs in all) | facts sheet; `handbook/07-process` §2 |
+| Age, commits, merged PRs | 81 days, 1,315 commits, 410 merged PRs (414 PRs in all, GitHub API) | facts sheet; `handbook/07-process` §2 |
 | Code | backend 50,955 lines (328 files); frontend 75,910 lines | facts sheet |
 | 3D game | 504 files in one flat folder; 32,708 non-test lines; 1,581 Vitest calls | `handbook/03-3d-tech` §2.1; `handbook/06-quality` §2 |
 | The 3D page | `Game3DPage.tsx` 1,912 lines, 64 state hooks, 152 imports | `handbook/03-3d-tech` §2.1 |
-| Docs | 284 docs, 203 of them game docs; 53 % of commits touch `docs/` | facts sheet |
+| Docs | 284 docs, 174 of them game docs; 691 of 1,315 commits (53 %) touch `docs/`, or 633 of the 878 that are not merges (72 %) | facts sheet |
 | Rules and agents | `CLAUDE.md` 219 lines, revised 25 times; 13 agents; 9 skills | facts sheet; `handbook/08-agentic` §2 |
 | Backend shape | 24 routers, 134 routes, 44 migrations, 50 tables (4 with no model), 136 settings | `handbook/04-architecture` §2 |
 | Tests | 1,914 backend tests; 2,460 Vitest calls; 139 Playwright tests | `handbook/06-quality` §2 |
