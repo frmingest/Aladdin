@@ -1,10 +1,12 @@
 # Decisions for Faiz
 
-Every open question from the nine roles, deduplicated. The kit already assumes the recommended answer, so you only need to reply where you disagree. **Answer the top 8 first: they change the most.**
+Every open question from the nine roles, deduplicated. The kit already assumes the recommended answer, so you only need to reply where you disagree.
+
+**The top 8 are decided: Faiz said yes to all eight on 2026-12-03.** They are the first eight rows of the new repo's log (`template/specs/decisions.md`). D-08 decides that the name check happens; the check itself is still to do, before anything is public. The groups below the top 8 are still open; the kit keeps assuming their recommended answers.
 
 How to answer: reply in a Decision issue (`.github/ISSUE_TEMPLATE/decision.yml` in the new repo) or in chat, e.g. "D-01 yes, D-04 no: keep versioned words". Each row names the kit files that assume the recommendation, so one answer flips cleanly.
 
-## The top 8
+## The top 8: decided, yes to all (Faiz, 2026-12-03)
 
 | ID | Question | Recommended | Why, in one line | Raised by | Kit files that assume it |
 |---|---|---|---|---|---|

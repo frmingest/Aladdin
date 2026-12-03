@@ -8,13 +8,13 @@ This kit restarts the 3D game as a new app called **Mr Market**. Only the 3D wor
 
 The kit holds a review of Aladdin, a design for the new game, the reasons for every keep and scrap, and a ready-made repo. That repo comes with its rules, agents, checks and first specs. Work is spec-driven: you approve a short spec before any code is written.
 
-Start by answering the top 8 in `DECISIONS-FOR-FAIZ.md`.
+The top 8 decisions are answered: yes to all, on 2026-12-03. They start the new repo's decisions log.
 
 ## Use it in four steps
 
 1. **Read and decide** (about 30 minutes).
    - `review/aladdin-review-2026-12-02.md` explains what we learned.
-   - `DECISIONS-FOR-FAIZ.md` lists the questions. Answer the top 8. The kit already assumes the recommended answers, so only reply where you disagree.
+   - `DECISIONS-FOR-FAIZ.md` lists the questions. The top 8 are answered (yes to all, 2026-12-03). The rest keep their recommended answers until you say otherwise.
 2. **Create the repo.** Run this on your machine, from this folder:
    ```bash
    ./bootstrap.sh ../../../mr-market --reuse ../..
@@ -50,6 +50,7 @@ Start by answering the top 8 in `DECISIONS-FOR-FAIZ.md`.
 |---|---|
 | `CLAUDE.md` | About 115 lines: session routine, workflow, guardrails, status words, machine notes. Points to the constitution. |
 | `specs/constitution.md` | The one home of the rules (phase 0). Each rule says how it is checked. |
+| `specs/decisions.md` | The decisions log, starting with the top 8 answered on 2026-12-03 |
 | `specs/_templates/` | `specification.md`, `plan.md`, `tasks.md`, `decisions.md` |
 | `specs/001`, `101`, `201`, `301`, `401`, `501`, `601`, `901` | Eight seed specs, `Status: Draft`, ready for `/clarify` |
 | `.claude/agents/` | 9 agents: 2 draft, 2 build, 5 check |
