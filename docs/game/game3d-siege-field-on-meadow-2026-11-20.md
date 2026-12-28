@@ -1,5 +1,7 @@
 # 3D: the Siege Field moves out onto the meadow, as part of the main map (2026-11-20)
 
+> **Changed 2026-12-28 (issue #581):** holdings are towers, not wall sections, and the skeletons charge at the largest fall. See [the assault](game3d-siege-assault-2026-12-28.md).
+
 > **Trimmed 2026-11-21 (issue #468):** the entrance has no "Siege Field" plank any more, and the camp has three engines (catapult, ballista, ram; the trebuchet and siege tower are gone). Lines below that mention the plank describe the field before that change. With the plank gone, the open finding "no text route to the field" is a little sharper: from the road the field is known by its gate and wall line only.
 >
 > **Entrance removed 2026-11-21 (issue #470):** with its plank gone the gate stood there for no reason, so the whole entrance (posts, lintel, teal pennant, and the pole's collider; the pole itself was never drawn in code) is gone and `SiegeGate.tsx` is deleted. The open end is plain ground. This corrects the #468 note above: the field is now known only once the camp wakes, within 50 units of the plot centre (the Town is inside that range, the courtyard spawn and the gate road are not). Nothing of the field shows from further out. The open items "place the player at the entrance" and "entrance shut or fogged in the Hourglass view" no longer apply. Lines below about the entrance and the pole describe the field before this change.

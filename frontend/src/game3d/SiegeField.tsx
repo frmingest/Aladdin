@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { CuboidCollider, CylinderCollider, RigidBody } from "@react-three/rapier";
 import { AnimationMixer, Box3, LoopRepeat } from "three";
-import type { Group, Mesh, Object3D } from "three";
+import type { AnimationAction, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CAMP_URL } from "./campPieces";
 import { SIEGE_URL, SKELETON_URL } from "./holdingPieces";
@@ -12,6 +12,10 @@ import { PAL, Part } from "./Inked";
 import { fitToHeight } from "./modelFit";
 import { prefersReducedMotion } from "./motionPref";
 import { OUTLINE_WORLD, addOutlines } from "./outline";
+import { SMOKE_COLOUR, jitter } from "./fxPlan";
+import { COLLAPSE_SECONDS, poseAt, shownSections } from "./siegeAssaultLogic";
+import type { Assault, SkeletonClip } from "./siegeAssaultLogic";
+import { useAssault } from "./useAssault";
 import {
   ATTACKERS,
   ENGINES,
@@ -23,11 +27,14 @@ import {
   FIELD_SLEEP_RANGE,
   FIELD_WAKE_RANGE,
   SIEGE_PLOT,
+  PART_NATIVE_HEIGHT,
+  RUBBLE_SPOTS,
   SECTION_HEIGHT,
   SECTION_THICKNESS,
   SECTION_WIDTH,
+  TIER_PARTS,
+  TOWER_SCALE,
   ghostsFor,
-  sectionsFor,
 } from "./siegeFieldLogic";
 import type { Attacker, Section } from "./siegeFieldLogic";
 import { FIELD_WORDS } from "./siegeFieldWordsV2";
@@ -37,6 +44,7 @@ import { FIELD_TOOLS_WORDS } from "./siegeFieldToolsWordsV1";
 import { fallPercent } from "./stormDrill";
 import { YARD_READING } from "./siegeYardWordsV2";
 import { YARD_FAILED_TAG, yardFogTag } from "./siegeYardWordsV3";
+import { yardFogWhy } from "./siegeYardWordsV4";
 import { useSiegeYard } from "./useSiegeYard";
 import type { YardView } from "./siegeYard";
 import WorldLabel from "./WorldLabel";
@@ -71,64 +79,159 @@ function Model({ source, name, scale }: { source: Object3D; name: string; scale:
   return object ? <primitive object={object} scale={scale} /> : null;
 }
 
-function WallSection({ s, source }: { s: Section; source: Object3D }) {
-  const fall = s.height / SECTION_HEIGHT;
+/** Seconds a puff of dust hangs where a tower came down. */
+const DUST_SECONDS = 1.3;
+const DUST = Array.from({ length: 7 }, (_, i) => ({ x: (jitter(i) - 0.5) * 2.6, z: (jitter(i, 1) - 0.5) * 2 + 0.8, size: 0.7 + jitter(i, 2) * 0.8 }));
+
+/** One burst of dust, then nothing. It hides the swap from tower to rubble; it carries no fact. */
+function Dust({ active }: { active: MutableRefObject<boolean> }) {
+  const group = useRef<Group>(null);
+  const t = useRef(0);
+  const [done, setDone] = useState(false);
+  useFrame((_, delta) => {
+    const g = group.current;
+    if (!g || done || !active.current) return;
+    t.current += delta;
+    const k = t.current / DUST_SECONDS;
+    if (k >= 1) {
+      setDone(true);
+      return;
+    }
+    g.children.forEach((c, i) => {
+      const d = DUST[i];
+      c.position.set(d.x * (0.6 + k), 0.5 + k * 1.8, d.z * (0.6 + k));
+      c.scale.setScalar(d.size * (0.5 + k * 1.3));
+      ((c as Mesh).material as MeshStandardMaterial).opacity = 0.75 * (1 - k);
+    });
+  });
+  if (done) return null;
   return (
-    <RigidBody type="fixed" colliders={false} position={[s.x, 0, s.z]}>
-      {s.solid && <CuboidCollider args={[SECTION_WIDTH / 2, Math.max(s.height, 0.5) / 2, SECTION_THICKNESS / 2]} position={[0, Math.max(s.height, 0.5) / 2, 0]} />}
-      {/* The wall piece is centred on its own origin, one unit wide; squash it by the share that is left. */}
-      <Model source={source} name="wall" scale={[SECTION_WIDTH, SECTION_WIDTH * fall, SECTION_THICKNESS]} />
-      {Array.from({ length: s.rubble }, (_, i) => (
-        <group key={i} position={[(i - (s.rubble - 1) / 2) * 1.1, 0, 1.5 + (i % 2) * 0.5]} rotation={[0, i * 1.7, 0]}>
-          <Model source={source} name={i === 0 ? "rocks_small" : "rocks_large"} scale={1.6} />
-        </group>
+    <group ref={group}>
+      {DUST.map((_, i) => (
+        <mesh key={i} scale={0.001}>
+          <icosahedronGeometry args={[1, 1]} />
+          <meshStandardMaterial color={SMOKE_COLOUR} transparent opacity={0} depthWrite={false} />
+        </mesh>
       ))}
-    </RigidBody>
+    </group>
   );
 }
 
-/** Banner width on a wall section; it is a little narrower than the wall so it hangs inside the stonework. */
+/**
+ * One holding's tower. Its shape is the share the fall takes: whole, roof gone, a broken shaft, or a stump in its rubble.
+ * `struck` turns true when the skeletons bring it down: it drops from the height it had to the height that is left.
+ */
+function Tower({ s, source, struck, active }: { s: Section; source: Object3D; struck: boolean; active: MutableRefObject<boolean> }) {
+  const body = useRef<Group>(null);
+  const shown = useRef({ height: s.height, struck });
+  const fall = useRef<{ t: number; from: number } | null>(null);
+  const reduced = useRef(prefersReducedMotion());
+  useEffect(() => {
+    const was = shown.current;
+    if (struck && !was.struck && !reduced.current) fall.current = { t: 0, from: Math.max(1, was.height / s.height) };
+    else if (!struck) fall.current = null;
+    shown.current = { height: s.height, struck };
+  }, [struck, s.height]);
+  useFrame((_, delta) => {
+    const g = body.current;
+    if (!g) return;
+    const f = fall.current;
+    if (!f) {
+      if (g.scale.y !== 1 || g.position.x !== 0) {
+        g.scale.y = 1;
+        g.position.x = 0;
+      }
+      return;
+    }
+    if (!active.current) return;
+    f.t += delta;
+    const k = Math.min(1, f.t / COLLAPSE_SECONDS);
+    g.scale.y = 1 + (f.from - 1) * (1 - k * k);
+    g.position.x = Math.sin(f.t * 60) * 0.08 * (1 - k);
+    if (k >= 1) fall.current = null;
+  });
+  const tall = Math.max(s.height, 0.5);
+  return (
+    <group position={[s.x, 0, s.z]}>
+      {s.solid && (
+        <RigidBody type="fixed" colliders={false}>
+          <CuboidCollider args={[SECTION_WIDTH / 2, tall / 2, SECTION_THICKNESS / 2]} position={[0, tall / 2, 0]} />
+        </RigidBody>
+      )}
+      <group ref={body}>
+        {TIER_PARTS[s.tier].map((p) => (
+          <group key={p.node} position={[0, p.from * SECTION_HEIGHT, 0]}>
+            <Model source={source} name={p.node} scale={[TOWER_SCALE, (p.share * SECTION_HEIGHT) / PART_NATIVE_HEIGHT[p.node], TOWER_SCALE]} />
+          </group>
+        ))}
+      </group>
+      {RUBBLE_SPOTS.slice(0, s.rubble).map((r, i) => (
+        <group key={i} position={[r.x, r.y, r.z]} rotation={[0, r.yaw, 0]}>
+          <Model source={source} name={r.node} scale={r.scale} />
+        </group>
+      ))}
+      {struck && !reduced.current && <Dust active={active} />}
+    </group>
+  );
+}
+
+/** Banner width on a tower; it is a little narrower than the tower's plot, so neighbours never touch. */
 const BANNER_W = SECTION_WIDTH - 0.4;
+/** The name on a fallen tower flies from a pole in the rubble, so the board does not hide what is left. */
+const RUIN_BANNER_Y = 3.1;
 
 /**
- * A banner hung on the face of each section: the tower's name, and under it the share lost chalked on a board
- * (stripe, glyph and the number as the flat page prints it). It is on the wall, so it hides behind scenery and
- * a fallen wall carries a low banner. Words are the same as before; only where they live changed.
+ * A banner hung on the face of each tower: the holding's name, and under it the share lost chalked on a board
+ * (stripe, glyph and the number as the flat page prints it). It is on the tower, so it hides behind scenery.
+ * Words are the same as before; only where they live changed.
  */
 function SectionPlate({ s }: { s: Section }) {
   const bh = signHeight("banner", BANNER_W);
-  const y = Math.max(s.height - 0.25 - bh / 2, bh / 2 + 0.05);
+  const ruin = !s.solid;
+  const y = ruin ? RUIN_BANNER_Y : Math.max(Math.min(s.height, 3.1) - 0.25 - bh / 2, bh / 2 + 0.05);
+  const z = ruin ? 0 : SECTION_THICKNESS / 2 + 0.06;
   return (
-    <WorldSign
-      spec={{ kind: "banner", lines: [s.name], chalk: chalkFor(s.shock) }}
-      position={[s.x, y, s.z + SECTION_THICKNESS / 2 + 0.06]}
-      width={BANNER_W}
-      both={false}
-    />
+    <group position={[s.x, 0, s.z]}>
+      {ruin && (
+        <Part color={PAL.timberDark} position={[0, RUIN_BANNER_Y / 2, -0.08]} grow={1.1}>
+          <boxGeometry args={[0.16, RUIN_BANNER_Y, 0.1]} />
+        </Part>
+      )}
+      <WorldSign spec={{ kind: "banner", lines: [s.name], chalk: chalkFor(s.shock) }} position={[0, y, z]} width={BANNER_W} both={false} />
+    </group>
   );
 }
 
-function Wall({ view, source }: { view: YardView; source: Object3D }) {
-  const sections = useMemo(() => sectionsFor(view.rows), [view]);
+/** Fog white, the ghosts' one colour. */
+function FogStone() {
+  return <meshStandardMaterial color="#e8eef2" transparent opacity={0.3} depthWrite={false} />;
+}
+
+function Wall({ view, sections, fallen, source, active }: { view: YardView; sections: readonly Section[]; fallen: readonly string[]; source: Object3D; active: MutableRefObject<boolean> }) {
   const ghosts = useMemo(() => ghostsFor(view.fog), [view]);
+  const why = yardFogWhy(view.fog);
   return (
     <>
       {sections.map((s) => (
-        <WallSection key={s.id} s={s} source={source} />
+        <Tower key={s.id} s={s} source={source} struck={fallen.includes(s.id)} active={active} />
       ))}
       {sections.map((s) => (
         <SectionPlate key={`plate-${s.id}`} s={s} />
       ))}
-      {/* Towers that could not be tested stand behind the line as pale ghosts with a "?", never a height. */}
+      {/* Towers that could not be tested stand behind the line as pale outlines with a "?": the same for all, never a height. */}
       {ghosts.map((g) => (
         <group key={g.id} position={[g.x, 0, g.z]}>
           <mesh position={[0, 2.2, 0]}>
-            <boxGeometry args={[SECTION_WIDTH * 1.2, 4.4, SECTION_THICKNESS * 1.6]} />
-            <meshStandardMaterial color="#e8eef2" transparent opacity={0.3} depthWrite={false} />
+            <cylinderGeometry args={[1.35, 1.45, 4.4, 6]} />
+            <FogStone />
+          </mesh>
+          <mesh position={[0, 5.3, 0]}>
+            <coneGeometry args={[1.6, 1.8, 6]} />
+            <FogStone />
           </mesh>
           <WorldSign
             spec={{ kind: "banner", lines: [g.name], chalk: chalkFor(null), fog: true }}
-            position={[0, 5.2, SECTION_THICKNESS * 0.8 + 0.06]}
+            position={[0, 3, 1.5]}
             width={BANNER_W}
             both={false}
           />
@@ -137,6 +240,12 @@ function Wall({ view, source }: { view: YardView; source: Object3D }) {
       {view.fog.length > 0 && (
         <WorldLabel position={[0, 7.4, ghosts[0]?.z ?? -30]} distanceFactor={16} fog ariaHidden>
           {yardFogTag(view.fog.length)}
+          {why && (
+            <>
+              <br />
+              <em>{why}</em>
+            </>
+          )}
         </WorldLabel>
       )}
     </>
@@ -156,11 +265,21 @@ function Engines({ source }: { source: Object3D }) {
   );
 }
 
-/** One skeleton, breathing. It never walks, never attacks and never reacts to anything: no number rides on it. */
-function Skeleton({ a, active }: { a: Attacker; active: MutableRefObject<boolean> }) {
+/** What the skeletons share during an assault: the plan, its clock, and where each one stands now. */
+interface March {
+  assault: Assault | null;
+  time: MutableRefObject<number>;
+  places: MutableRefObject<{ x: number; z: number }[]>;
+  /** In their ranks: only then can you bump into them. */
+  home: boolean;
+}
+
+/** One skeleton. It breathes in its rank; at the largest fall it runs to the towers the fall hurts and swings at them (issue #581). */
+function Skeleton({ a, index, active, march }: { a: Attacker; index: number; active: MutableRefObject<boolean>; march: March }) {
   const { scene, animations } = useGLTF(SKELETON_URL(a.file));
   const group = useRef<Group>(null);
   const mixer = useRef<AnimationMixer | null>(null);
+  const playing = useRef<{ clip: SkeletonClip; action: AnimationAction } | null>(null);
   const reduced = useRef(prefersReducedMotion());
   const fitted = useMemo(() => {
     const object = clone(scene);
@@ -184,6 +303,7 @@ function Skeleton({ a, active }: { a: Attacker; active: MutableRefObject<boolean
       const action = m.clipAction(clip, fitted.object);
       action.setLoop(LoopRepeat, Infinity);
       action.play();
+      playing.current = { clip: "Idle", action };
       // Reduced motion: one still frame, held. Otherwise start part-way in, so the ranks do not breathe in step.
       m.update(a.phase);
     }
@@ -191,32 +311,59 @@ function Skeleton({ a, active }: { a: Attacker; active: MutableRefObject<boolean
       m.stopAllAction();
       m.uncacheRoot(fitted.object);
       mixer.current = null;
+      playing.current = null;
     };
   }, [fitted.object, animations, a.phase]);
   useEffect(() => addOutlines(fitted.object, OUTLINE_WORLD / fitted.scale), [fitted]);
   useFrame((_, delta) => {
     // Asleep (the hero is far away): no bone work at all.
-    if (!reduced.current && active.current) mixer.current?.update(delta);
+    if (!active.current) return;
+    const g = group.current;
+    const pose = poseAt(march.assault?.marches[index] ?? [], march.time.current, a);
+    if (g) {
+      g.position.set(pose.x, 0, pose.z);
+      // Turn the short way round, quickly but not in one frame.
+      const turn = Math.atan2(Math.sin(pose.yaw - g.rotation.y), Math.cos(pose.yaw - g.rotation.y));
+      g.rotation.y += reduced.current ? turn : turn * Math.min(1, delta * 12);
+    }
+    march.places.current[index] = { x: pose.x, z: pose.z };
+    // Reduced motion: they stand at the towers without running there, on the one still frame.
+    if (reduced.current || !mixer.current) return;
+    const now = playing.current;
+    if (now && now.clip !== pose.clip) {
+      const clip = animations.find((c) => c.name === pose.clip);
+      if (clip) {
+        const next = mixer.current.clipAction(clip, fitted.object);
+        next.reset().setLoop(LoopRepeat, Infinity).play();
+        next.crossFadeFrom(now.action, 0.15, false);
+        playing.current = { clip: pose.clip, action: next };
+      }
+    }
+    mixer.current.update(delta);
   });
   return (
-    <RigidBody type="fixed" colliders={false} position={[a.x, 0, a.z]} rotation={[0, a.yaw, 0]}>
-      <CylinderCollider args={[0.9, 0.45]} position={[0, 0.9, 0]} />
-      <group ref={group}>
+    <>
+      {march.home && (
+        <RigidBody type="fixed" colliders={false} position={[a.x, 0, a.z]}>
+          <CylinderCollider args={[0.9, 0.45]} position={[0, 0.9, 0]} />
+        </RigidBody>
+      )}
+      <group ref={group} position={[a.x, 0, a.z]} rotation={[0, a.yaw, 0]}>
         <group scale={fitted.scale} position={fitted.offset}>
           <primitive object={fitted.object} />
         </group>
       </group>
-    </RigidBody>
+    </>
   );
 }
 
-function Attackers({ active }: { active: MutableRefObject<boolean> }) {
+function Attackers({ active, march }: { active: MutableRefObject<boolean>; march: March }) {
   return (
     <>
-      {ATTACKERS.map((a) => (
+      {ATTACKERS.map((a, i) => (
         <PiecesBoundary key={a.id} what={a.id}>
           <Suspense fallback={null}>
-            <Skeleton a={a} active={active} />
+            <Skeleton a={a} index={i} active={active} march={march} />
           </Suspense>
         </PiecesBoundary>
       ))}
@@ -304,11 +451,19 @@ function MarkerStone({ source, id, tools }: { source: Object3D; id: "storm" | "s
   );
 }
 
-function SiegePieces({ view, tools }: { view: YardView | null; tools: FieldTools }) {
+interface PiecesProps {
+  view: YardView | null;
+  sections: readonly Section[];
+  fallen: readonly string[];
+  tools: FieldTools;
+  active: MutableRefObject<boolean>;
+}
+
+function SiegePieces({ view, sections, fallen, tools, active }: PiecesProps) {
   const gltf = useGLTF(SIEGE_URL);
   return (
     <>
-      {view && <Wall view={view} source={gltf.scene} />}
+      {view && <Wall view={view} sections={sections} fallen={fallen} source={gltf.scene} active={active} />}
       <Engines source={gltf.scene} />
       <Scatter source={gltf.scene} tools={tools} />
       <MarkerStone source={gltf.scene} id="storm" tools={tools} />
@@ -376,7 +531,7 @@ function useAwake(pos: MutableRefObject<{ x: number; z: number }>): { awake: boo
 }
 
 /** The part that reads the book and draws what it says. It only mounts once the field is awake. */
-function Camp({ tools, onPresets, active }: Omit<Props, "pos" | "hidden"> & { active: MutableRefObject<boolean> }) {
+function Camp({ tools, onPresets, pos, active }: Omit<Props, "hidden"> & { active: MutableRefObject<boolean> }) {
   const yard = useSiegeYard(tools.fall, FIELD_MAX_SECTIONS, tools.benchmark);
   const view = yard.status === "ready" ? yard.view : null;
   // The stones' numbers come from the same answer the wall line is drawn from.
@@ -387,15 +542,17 @@ function Camp({ tools, onPresets, active }: Omit<Props, "pos" | "hidden"> & { ac
   useEffect(() => {
     if (dropMin !== undefined && dropMax !== undefined) onPresets({ toStorm, toSiege, min: dropMin, max: dropMax });
   }, [toStorm, toSiege, dropMin, dropMax, onPresets]);
+  const { stage, fallen, time, places } = useAssault(view, pos, active);
+  const sections = useMemo(() => shownSections(stage.now, stage.before, stage.phase === "charge" ? stage.assault : null, fallen), [stage, fallen]);
   return (
     <>
       <Winch tools={tools} />
       <PiecesBoundary what="pieces">
         <Suspense fallback={null}>
-          <SiegePieces view={view} tools={tools} />
+          <SiegePieces view={view} sections={sections} fallen={fallen} tools={tools} active={active} />
         </Suspense>
       </PiecesBoundary>
-      <Attackers active={active} />
+      <Attackers active={active} march={{ assault: stage.assault, time, places, home: stage.phase === "home" }} />
       <PiecesBoundary what="tent">
         <Suspense fallback={null}>
           <Tent status={yard.status === "ready" ? yard.view : yard.status} />
@@ -406,10 +563,10 @@ function Camp({ tools, onPresets, active }: Omit<Props, "pos" | "hidden"> & { ac
 }
 
 /**
- * The Siege Field, out on the meadow (issue #466): a wall line with one section per holding (its shape is the share that holding loses at the
- * drill's default fall), three siege engines, eight skeletons breathing in front of them and a command tent, on the open lawn south-west of
+ * The Siege Field, out on the meadow (issue #466): a line of towers, one per holding (its shape is the share that holding loses at the
+ * chosen fall), three siege engines, eight skeletons in front of them and a command tent, on the open lawn south-west of
  * the fortress. It stands on the courtyard's own ground: no ground, no invisible walls and no way back of its own. The camp is the same
- * whatever the fall says; only the wall line carries a number. A failed model load leaves a bare but working field.
+ * size whatever the fall says; only the towers carry a number. At the largest fall the skeletons charge the towers it hurts (issue #581). A failed model load leaves a bare but working field.
  */
 export default function SiegeField({ tools, onPresets, pos, hidden = false }: Props) {
   const { awake, near, active } = useAwake(pos);
@@ -417,7 +574,7 @@ export default function SiegeField({ tools, onPresets, pos, hidden = false }: Pr
     <group position={[SIEGE_PLOT.x, 0, SIEGE_PLOT.z]} rotation={[0, SIEGE_PLOT.yaw, 0]}>
       {awake && !hidden && (
         <group visible={near}>
-          <Camp tools={tools} onPresets={onPresets} active={active} />
+          <Camp tools={tools} onPresets={onPresets} pos={pos} active={active} />
         </group>
       )}
     </group>
