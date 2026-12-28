@@ -223,8 +223,9 @@ About 47,000 lines of Python in `app/`; 160 test files holding about 1,670 test 
 | Local dev database | `docker/docker-compose.yml` | Postgres 16 only |
 | Deploys | Railway watches `main` | A merge to `main` is a production deploy |
 
-Live URLs: frontend `https://exciting-gratitude-production-71b5.up.railway.app`, backend
-`https://aladdin-production-bd25.up.railway.app`.
+Live URLs: in Railway, under each service's Settings, Networking (new since 2026-12-28; not written here because this
+repository is public). Setup steps, variables and common failures:
+[docs/ops/railway-setup-runbook-2026-12-28.md](ops/railway-setup-runbook-2026-12-28.md).
 
 Backend env vars that matter most: `DATABASE_URL`, `APP_AUTH_TOKEN` (must equal the frontend's
 `VITE_API_KEY`), `CORS_ALLOWED_ORIGINS`, `GOOGLE_AI_STUDIO_API_KEY`, `FRED_API_KEY`, `TAVILY_API_KEY`,
