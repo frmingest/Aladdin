@@ -1,6 +1,6 @@
 # 3D Siege Field: real towers, and the skeletons attack at the largest fall (2026-12-28)
 
-Issue #581. **Status: written on `claude/project-thread-o8uikz`, off `main` at `7ced1af`; PR open, not deployed.** Earlier: [A5 Siege Field](game3d-a5-siege-field-2026-11-04.md), [A8 tools](game3d-a8-siege-field-tools-2026-11-05.md), [on the meadow](game3d-siege-field-on-meadow-2026-11-20.md).
+Issue #581. **Status: written on `claude/project-thread-o8uikz`, off `main` at `7ced1af`; the PR for #581 carries it. Not deployed.** Earlier: [A5 Siege Field](game3d-a5-siege-field-2026-11-04.md), [A8 tools](game3d-a8-siege-field-tools-2026-11-05.md), [on the meadow](game3d-siege-field-on-meadow-2026-11-20.md).
 
 ## What Faiz asked for (2026-12-28)
 
@@ -28,6 +28,7 @@ Two reasons.
 - The charge follows the backend's answer (`market_drop`), not the winch, so no tower falls for a number not yet read.
 - Until a tower is struck it shows its last fall's shape and number together, so the two always agree.
 - **Changed decision:** "skeletons never react to the numbers" (A5, 2026-11-04) now has one exception, the largest fall. The camp is still eight skeletons (2026-10-31).
+- Switching the yardstick while they stand at the towers shows the new answer at once; nobody runs again until the fall is wound back.
 - Reduced motion: no running, shaking or dust; the end state shows at once.
 
 ## What changed
@@ -40,7 +41,8 @@ Two reasons.
 - **Fact to shape:** share lost to what is left of the tower.
 - **Taps:** six presses of E at the winch from the opening 30% to 60%; one press more winds it back to 5%. Unchanged.
 - **Plain view:** the field still has none of its own (identity debt, listed in the meadow doc).
-- **Draw calls:** not measured (headless software GL). A tower is at most 6 pieces, a wall section was at most 4.
+- **Draw calls:** not measured (headless software GL). A tower is at most 6 pieces plus a pole; a wall section was at most 4. Seven dust puffs for 1.3 seconds per fallen tower. A fog outline is 2 pieces, it was 1.
+- **Reviews:** identity 2 before and 2 after (capped by the missing Plain view). Fixed from them: the name boards sit above the skeletons' heads, and the old tower sinks before the rubble shows.
 
 ## Not checked
 

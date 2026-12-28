@@ -3,7 +3,7 @@ import type { MutableRefObject, ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { CuboidCollider, CylinderCollider, RigidBody } from "@react-three/rapier";
-import { AnimationMixer, Box3, LoopRepeat } from "three";
+import { AnimationMixer, Box3, IcosahedronGeometry, LoopRepeat } from "three";
 import type { AnimationAction, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { CAMP_URL } from "./campPieces";
@@ -49,7 +49,7 @@ import { useSiegeYard } from "./useSiegeYard";
 import type { YardView } from "./siegeYard";
 import WorldLabel from "./WorldLabel";
 import WorldSign from "./WorldSign";
-import { chalkFor, signHeight } from "./signTexture";
+import { chalkFor } from "./signTexture";
 
 /** If a model file fails to load, the piece (and only that group) is left out; the ground, the walls' plates and the road back stay. */
 class PiecesBoundary extends Component<{ what: string; children: ReactNode }, { failed: boolean }> {
@@ -83,6 +83,9 @@ function Model({ source, name, scale }: { source: Object3D; name: string; scale:
 const DUST_SECONDS = 1.3;
 const DUST = Array.from({ length: 7 }, (_, i) => ({ x: (jitter(i) - 0.5) * 2.6, z: (jitter(i, 1) - 0.5) * 2 + 0.8, size: 0.7 + jitter(i, 2) * 0.8 }));
 
+/** One shape for every puff; kept for the life of the page, never disposed. */
+const DUST_SHAPE = new IcosahedronGeometry(1, 1);
+
 /** One burst of dust, then nothing. It hides the swap from tower to rubble; it carries no fact. */
 function Dust({ active }: { active: MutableRefObject<boolean> }) {
   const group = useRef<Group>(null);
@@ -108,8 +111,7 @@ function Dust({ active }: { active: MutableRefObject<boolean> }) {
   return (
     <group ref={group}>
       {DUST.map((_, i) => (
-        <mesh key={i} scale={0.001}>
-          <icosahedronGeometry args={[1, 1]} />
+        <mesh key={i} scale={0.001} geometry={DUST_SHAPE}>
           <meshStandardMaterial color={SMOKE_COLOUR} transparent opacity={0} depthWrite={false} />
         </mesh>
       ))}
@@ -119,36 +121,35 @@ function Dust({ active }: { active: MutableRefObject<boolean> }) {
 
 /**
  * One holding's tower. Its shape is the share the fall takes: whole, roof gone, a broken shaft, or a stump in its rubble.
- * `struck` turns true when the skeletons bring it down: it drops from the height it had to the height that is left.
+ * `struck` turns true when the skeletons bring it down: the tower that stood there sinks to the height that is left, in
+ * dust, and then the new shape takes its place.
  */
 function Tower({ s, source, struck, active }: { s: Section; source: Object3D; struck: boolean; active: MutableRefObject<boolean> }) {
   const body = useRef<Group>(null);
-  const shown = useRef({ height: s.height, struck });
-  const fall = useRef<{ t: number; from: number } | null>(null);
-  const reduced = useRef(prefersReducedMotion());
-  useEffect(() => {
-    const was = shown.current;
-    if (struck && !was.struck && !reduced.current) fall.current = { t: 0, from: Math.max(1, was.height / s.height) };
-    else if (!struck) fall.current = null;
-    shown.current = { height: s.height, struck };
-  }, [struck, s.height]);
+  const [reduced] = useState(prefersReducedMotion);
+  const [seen, setSeen] = useState({ tier: s.tier, height: s.height, struck });
+  /** The tower as it stood before the blow, while it sinks. */
+  const [sinking, setSinking] = useState<{ tier: Section["tier"]; height: number } | null>(null);
+  if (seen.struck !== struck || seen.tier !== s.tier) {
+    setSeen({ tier: s.tier, height: s.height, struck });
+    setSinking(struck && !seen.struck && !reduced ? { tier: seen.tier, height: seen.height } : null);
+  }
+  const t = useRef(0);
   useFrame((_, delta) => {
     const g = body.current;
     if (!g) return;
-    const f = fall.current;
-    if (!f) {
-      if (g.scale.y !== 1 || g.position.x !== 0) {
-        g.scale.y = 1;
-        g.position.x = 0;
-      }
+    if (!sinking) {
+      t.current = 0;
+      g.scale.y = 1;
+      g.position.x = 0;
       return;
     }
     if (!active.current) return;
-    f.t += delta;
-    const k = Math.min(1, f.t / COLLAPSE_SECONDS);
-    g.scale.y = 1 + (f.from - 1) * (1 - k * k);
-    g.position.x = Math.sin(f.t * 60) * 0.08 * (1 - k);
-    if (k >= 1) fall.current = null;
+    t.current += delta;
+    const k = Math.min(1, t.current / COLLAPSE_SECONDS);
+    g.scale.y = 1 - (1 - Math.min(1, s.height / sinking.height)) * k * k;
+    g.position.x = Math.sin(t.current * 60) * 0.08 * (1 - k);
+    if (k >= 1) setSinking(null);
   });
   const tall = Math.max(s.height, 0.5);
   return (
@@ -159,7 +160,7 @@ function Tower({ s, source, struck, active }: { s: Section; source: Object3D; st
         </RigidBody>
       )}
       <group ref={body}>
-        {TIER_PARTS[s.tier].map((p) => (
+        {TIER_PARTS[sinking?.tier ?? s.tier].map((p) => (
           <group key={p.node} position={[0, p.from * SECTION_HEIGHT, 0]}>
             <Model source={source} name={p.node} scale={[TOWER_SCALE, (p.share * SECTION_HEIGHT) / PART_NATIVE_HEIGHT[p.node], TOWER_SCALE]} />
           </group>
@@ -170,34 +171,32 @@ function Tower({ s, source, struck, active }: { s: Section; source: Object3D; st
           <Model source={source} name={r.node} scale={r.scale} />
         </group>
       ))}
-      {struck && !reduced.current && <Dust active={active} />}
+      {struck && !reduced && <Dust active={active} />}
     </group>
   );
 }
 
 /** Banner width on a tower; it is a little narrower than the tower's plot, so neighbours never touch. */
 const BANNER_W = SECTION_WIDTH - 0.4;
-/** The name on a fallen tower flies from a pole in the rubble, so the board does not hide what is left. */
-const RUIN_BANNER_Y = 3.1;
+/** The middle of every board: its lower edge clears the skeletons' heads, so the number stays readable while they swing. */
+const BANNER_Y = 3.15;
 
 /**
- * A banner hung on the face of each tower: the holding's name, and under it the share lost chalked on a board
- * (stripe, glyph and the number as the flat page prints it). It is on the tower, so it hides behind scenery.
- * Words are the same as before; only where they live changed.
+ * A banner on the face of each tower: the holding's name, and under it the share lost chalked on a board
+ * (stripe, glyph and the number as the flat page prints it). It stays at one height for every tower; where too little
+ * of the tower is left to hang it on, it flies from a pole in the rubble.
  */
 function SectionPlate({ s }: { s: Section }) {
-  const bh = signHeight("banner", BANNER_W);
-  const ruin = !s.solid;
-  const y = ruin ? RUIN_BANNER_Y : Math.max(Math.min(s.height, 3.1) - 0.25 - bh / 2, bh / 2 + 0.05);
-  const z = ruin ? 0 : SECTION_THICKNESS / 2 + 0.06;
+  const pole = s.tier >= 2;
+  const z = s.solid ? SECTION_THICKNESS / 2 + 0.2 : 0;
   return (
     <group position={[s.x, 0, s.z]}>
-      {ruin && (
-        <Part color={PAL.timberDark} position={[0, RUIN_BANNER_Y / 2, -0.08]} grow={1.1}>
-          <boxGeometry args={[0.16, RUIN_BANNER_Y, 0.1]} />
+      {pole && (
+        <Part color={PAL.timberDark} position={[0, BANNER_Y / 2, z - 0.08]} grow={1.1}>
+          <boxGeometry args={[0.16, BANNER_Y, 0.1]} />
         </Part>
       )}
-      <WorldSign spec={{ kind: "banner", lines: [s.name], chalk: chalkFor(s.shock) }} position={[0, y, z]} width={BANNER_W} both={false} />
+      <WorldSign spec={{ kind: "banner", lines: [s.name], chalk: chalkFor(s.shock) }} position={[0, BANNER_Y, z]} width={BANNER_W} both={false} />
     </group>
   );
 }
@@ -326,7 +325,9 @@ function Skeleton({ a, index, active, march }: { a: Attacker; index: number; act
       const turn = Math.atan2(Math.sin(pose.yaw - g.rotation.y), Math.cos(pose.yaw - g.rotation.y));
       g.rotation.y += reduced.current ? turn : turn * Math.min(1, delta * 12);
     }
-    march.places.current[index] = { x: pose.x, z: pose.z };
+    const place = march.places.current[index];
+    place.x = pose.x;
+    place.z = pose.z;
     // Reduced motion: they stand at the towers without running there, on the one still frame.
     if (reduced.current || !mixer.current) return;
     const now = playing.current;
