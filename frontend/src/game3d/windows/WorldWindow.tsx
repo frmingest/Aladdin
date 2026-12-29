@@ -70,8 +70,7 @@ export default function WorldWindow({
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const first = box.current?.querySelector<HTMLElement>("[data-first]");
-    (first ?? box.current)?.focus({ preventScroll: true });
+    box.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
@@ -86,9 +85,16 @@ export default function WorldWindow({
   }, []);
 
   // A control that had the focus can vanish when the scene changes (a picked item leaves its plank): take the focus back, so
-  // the next letter typed does not walk the hero.
+  // the next letter typed does not walk the hero. The scene's first control ([data-first]) gets it when it arrives, unless you
+  // are already on something else; on a touch screen the box keeps it, so no keyboard pops up over the stall.
+  const firstSeen = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true });
+    if (!box.current) return;
+    const at = document.activeElement;
+    const lost = !box.current.contains(at);
+    const first = window.matchMedia("(pointer: coarse)").matches ? null : box.current.querySelector<HTMLElement>("[data-first]");
+    if (lost || (at === box.current && first !== firstSeen.current)) (first ?? box.current).focus({ preventScroll: true });
+    firstSeen.current = first;
   });
 
   const onKeyDown = (e: React.KeyboardEvent) => {

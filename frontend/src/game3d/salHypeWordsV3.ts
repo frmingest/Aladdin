@@ -110,6 +110,7 @@ export const HYPE_WORDS = {
   reading: "The Partner is checking the gates…",
   unread: "Can't read that now. Try again.",
   partly: "Some of it wouldn't load. Try again.",
+  gateUnread: "Couldn't read this one. Try again.",
   retry: "Try again",
   gates: "The eight gates",
   tapGate: "Tap a gate to see why.",
@@ -161,7 +162,7 @@ export const PARTNER_V3: Record<PartnerKey, { label: string; line: string }> = {
   wait: { label: "Price gate closed", line: "Good walls. The price is the snag." },
   pass: { label: "A big gate is closed", line: "Loud rumour, closed gate." },
   unknown: { label: "Too foggy", line: "I can't judge what I can't see." },
-  nothing: { label: "All fog", line: "Never seen it. A rumour isn't proof." },
+  nothing: { label: "All fog", line: "Never seen it." },
 };
 
 const VERDICT_LINE: Record<GateStatus, string> = {
@@ -187,5 +188,6 @@ export function gateLineV3(g: Gate): string {
     if (g.id === "yourprice" && g.reading.includes("stored")) return "No price today.";
     if (g.id === "yourprice" && !g.reading.includes("currenc")) return "You haven't named a price yet.";
   }
+  if (g.id === "evidence" && /\b0 days old\b/.test(g.reading)) return "Checked today. Fresh.";
   return g.reading.replace(/\bfilings\b/g, "reports").replace(/\bfiling\b/g, "report");
 }

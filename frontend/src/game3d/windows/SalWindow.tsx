@@ -78,7 +78,11 @@ export default function SalWindow({
 
   const stocked = catalogue ? (stockedLine(catalogue.as_of) ?? T.noStockDate) : null;
   const dusty = catalogue ? isDusty(catalogue.as_of) : false;
-  const label = (item: CatalogueItem, watched: boolean) => (watched ? `${item.name}, ${item.ticker}. ${T.watched}.` : `${T.ask(item.name, goodsFor(item).word)} ${item.ticker}.`);
+  const sizeOf = (item: CatalogueItem) => {
+    const g = goodsFor(item);
+    return g.word === g.tag ? g.word : `${g.word} · ${g.tag}`;
+  };
+  const label = (item: CatalogueItem, watched: boolean) => (watched ? `${item.name}, ${item.ticker}. ${T.watched}.` : `${T.ask(item.name, sizeOf(item))} ${item.ticker}.`);
 
   const enter = () => created && onEnter(created.holding_id);
 
@@ -101,6 +105,7 @@ export default function SalWindow({
           )}
           {phase === "form" && catalogue && <button type="button" className="ww-quiet" onClick={() => b.setPhase("shop")}>{T.shelves}</button>}
           <span className="ww-foot-note">{T.foot}</span>
+          {demoMode && phase === "shop" && catalogue && <Rope />}
         </>
       }
     >
@@ -162,15 +167,14 @@ export default function SalWindow({
             ) : plain ? (
               <ul className="ww-list" aria-label={WINDOW_WORDS.plain}>
                 {shown.map((item) => {
-                  const g = goodsFor(item);
                   const watched = b.taken.has(item.ticker.toUpperCase());
                   return (
                     <li key={item.ticker}>
-                      <button type="button" disabled={watched || demoMode} onClick={() => take(item)} aria-label={label(item, watched)}>
+                      <button type="button" disabled={watched || demoMode} onClick={() => take(item)}>
                         <b>{item.name}</b>
                         <span className="tabular">{item.ticker}</span>
                         <span>{shelfInfo(shelfOf(item)).real}</span>
-                        <span className="tabular">{g.word === g.tag ? g.word : `${g.word} · ${g.tag}`}</span>
+                        <span className="tabular">{sizeOf(item)}</span>
                         <span>{watched ? T.watched : ""}</span>
                       </button>
                     </li>
@@ -191,7 +195,7 @@ export default function SalWindow({
                         </span>
                         <span className={`ww-tag${g.covered ? " fog" : ""}`}>
                           <b>{item.name}</b>
-                          <span className="tabular">{watched ? T.watched : g.tag === g.word ? g.word : `${g.word} · ${g.tag}`}</span>
+                          <span className="tabular">{watched ? T.watched : sizeOf(item)}</span>
                         </span>
                       </button>
                     </li>
@@ -199,7 +203,6 @@ export default function SalWindow({
                 })}
               </ul>
             )}
-            {demoMode && <Rope />}
           </div>
         )}
 

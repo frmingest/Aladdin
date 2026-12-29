@@ -27,7 +27,7 @@ export default function GateArt({ shape }: { shape: GateShape | null }) {
         <>
           <path d="M8 98V46a42 42 0 0 1 84 0v52z" fill={W.cream} {...line} />
           <path d="M50 4v13M21 17l9 10M79 17l-9 10M8 48h12M92 48H80M8 74h12M92 74H80" stroke={L.outline} strokeWidth="2.500" />
-          <path d={arch} fill={shape === "bricked" ? W.slate : shape === "barred" ? W.iron : W.sky} {...line} />
+          <path d={arch} fill={shape === "bricked" ? W.slate : shape === "barred" ? W.iron : shape === "fog" ? L.fogPlate : W.sky} {...line} />
           <g clipPath={`url(#${clip})`}>
             {(shape === "up" || shape === "half") && <path d="M20 98V82c14-8 44-8 60 0v16z" fill={W.sack} stroke={L.outline} strokeWidth="2.500" />}
             {shape === "up" && bars(16)}

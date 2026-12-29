@@ -20,7 +20,7 @@ The normal Marketplace page does not change. The other windows follow after you 
 | Unknown | Grey plate, dashed rim, "?" | `LABEL_TOKENS.fogPlate`, `.fogInk`, `.fogRim` |
 | Main button | Gold plate, ink outline | `LABEL_TOKENS.nowPlate`, `.nowInk` |
 
-Put the shared timber and cloth colours in a `WINDOW_TOKENS` block in `gameTokens.ts`; `boothPlan.ts` and `Inked.tsx` read them from there.
+Put the shared timber and cloth colours in a `WINDOW_TOKENS` block in `gameTokens.ts`; The window files read them; `boothPlan.ts` and `Inked.tsx` keep their own copies for now (section 8).
 No brown gradients, glow, gold hairlines or thin grey text. Cloth and timber are ornament, never status.
 Painted pictures are decoration only. Anything that shows a fact is code-drawn SVG (standard section 4).
 
@@ -31,12 +31,12 @@ Painted pictures are decoration only. Anything that shows a fact is code-drawn S
 - **Backdrop:** a light dim (about 25%, not 70%), so the world stays visible around the stall.
 - **Close:** one ✕ of at least 44 px, Escape, or a tap outside. No second "Not today" button.
 - **Focus and keys:** focus moves in, stays inside, returns to the opener (neither booth does this fully today). Typed letters never reach the world.
-- **Phone:** a full-width sheet up to 92% of the height. Cloth 24 px, merchant 72 px, targets 44 px, safe-area padding.
+- **Phone:** a full-width sheet up to 94% of the height. Cloth 24 px, merchant 72 px, targets 44 px, safe-area padding.
 - **Motion:** one short move per result. Under reduced motion, show the end state at once.
 - **Plain list:** the same facts as labelled lines in the same shell. Facts never live in the picture alone.
 
-**Flat stays flat.** `voice="flat"` keeps its markup, CSS and words. `voice="game"` picks the new view from the same dialog state and API calls.
-Load the game view lazily, so the flat page does not carry it. A snapshot test guards the flat markup.
+**Flat stays flat.** The normal Marketplace keeps its own dialogs, look and words, in their own files.
+The 3D windows load only when you open one, so the flat page does not carry them.
 
 ## 2. Sal's counter
 **Player verb:** pick a company to watch. **Real fact:** its market-value band. **Feedback:** the item gets a flag, "On your street".
@@ -51,11 +51,11 @@ Load the game view lazily, so the flat page does not carry it. A snapshot test g
 
 | Band | Shape | Height px | Tag |
 |---|---|---|---|
-| giant (over 50 bn NOK) | Iron-bound chest | 72 | "Giant · 920 bn" |
-| big (10 to 50 bn) | Barrel | 56 | "Big · 32 bn" |
-| small (1 to 10 bn) | Sack | 40 | "Small · 4 bn" |
-| tiny (under 1 bn) | Pouch | 26 | "Tiny · 420 m" |
-| unknown | Dust cover over a fixed-size lump, "?" | 48 | "Size in fog" |
+| giant (over 50 bn NOK) | Iron-bound chest | 76 | "Giant · 920 bn" |
+| big (10 to 50 bn) | Barrel | 60 | "Big · 32 bn" |
+| small (1 to 10 bn) | Sack | 45 | "Small · 4 bn" |
+| tiny (under 1 bn) | Pouch | 32 | "Tiny · 420 m" |
+| unknown | Dust cover over a fixed-size lump, "?" | 50 | "Size in fog" |
 
 Bands are steps, not to scale. The cover is always the same size, so it hints nothing. Already watched: the item stays and wears the flag.
 
@@ -116,7 +116,7 @@ The real sector moves to the sign's tooltip and Plain list. The two-line footer 
 | State | Look | Line |
 |---|---|---|
 | Empty / reading | Blank note / note pinned, bare gate outlines | "Got a rumour? Pin it here." / "The Partner is checking the gates…" |
-| Never seen | Eight fogged gates | "All fog. A rumour isn't proof." |
+| Never seen | Eight fogged gates | "All fog. Never seen it." |
 | Part failed / all failed | Those gates in fog / torn note, no gates | "Some of it wouldn't load. Try again." / "Can't read that now. Try again." |
 | Catalogue missing | Ticker field in the note | "No names today. Type a ticker." |
 | Fetching | Each tag: tick, cross (failed) or dash (skipped) | "Runners are out." |
@@ -146,7 +146,7 @@ The "now" counts come from reading the code. The "after" counts are measured in 
 - **Reused pictures:** Sal's four poses, `bust-partner`, and `raven` as the runner. Not `market-hype-tent`: it is teal and this booth is yellow.
 - **Cut first if needed:** the flag animation and the dusty tag art.
 - **Found in the code:** if the holdings list fails to load, Hype treats the company as "never seen". It also ignores partial load failures. Both must say "couldn't read". Open an issue, since the flat booth shares the fault.
-- **Tests:** both mappings for every status; `gatesFor` with no gates; word bans; flat snapshot; focus, Escape and typing; contrast; no writes in demo.
+- **Tests:** both mappings for every status, gates with no data or a failed read, word bans, first paint, demo with nothing live, contrast. Focus, Escape, typing and tap counts were checked by script in a browser, not by a stored test.
 - **Look-and-judge shots** (desktop, phone, Plain list): Sal loaded, Sal with a covered item, Hype all fog, Hype mixed gates (test fixture, since demo shuts the booth), both in demo.
 - **Playtest questions:** "Which company here is biggest?" and "Which gates are closed, and which don't we know?" Answer both without reading a sentence.
 
@@ -185,6 +185,10 @@ Scored 0 to 3 by `game-ux-designer` on 2026-12-29, from pictures of `main` with 
 
 ## 8. As built (Sal's counter and the Hype Booth)
 **Different from the plan above**
+- A tag shows name and size, not the ticker. The ticker is in "Plain list" and for screen readers.
+- In sample mode the Hype Booth's cloth is not half down. The note and the people tokens go grey instead.
+- While a stall is being opened the window waits; once it is open you may close it and the rest carries on.
+- If one read fails, only its own gates go to fog, and they say "Couldn't read this one".
 - The flat dialogs and the 3D windows are separate files. They share the add-a-stall logic (`useSalBooth.ts`); the `voice` option is gone. A test holds the flat page's own words; there is no markup snapshot.
 - `WINDOW_TOKENS` lives in `gameTokens.ts`. `boothPlan.ts` and `Inked.tsx` still hold their own copies of the cloth and timber colours.
 - Sal keeps the pitch pose after a stall is added. The cheering picture is cut at the sleeves.
@@ -196,11 +200,11 @@ Scored 0 to 3 by `game-ux-designer` on 2026-12-29, from pictures of `main` with 
 
 | Page | Before | After | Fact drawn | Plain view |
 |---|---|---|---|---|
-| Sal's counter | 1 | see the PR | company size as chest, barrel, sack, pouch or cover | "Plain list" |
-| Hype Booth | 1 | see the PR | eight gate states as five shapes | "Plain list" |
+| Sal's counter | 1 | 3 | company size as chest, barrel, sack, pouch or cover | "Plain list" |
+| Hype Booth | 1 | 3 | eight gate states as five shapes | "Plain list" |
 
-- **Taps after, clicked in a headless browser from the open window:** Sal, stall added: 1. Hype, a company on your street: 1. Hype, any other: a few letters and 1.
+- **Taps after, clicked in a headless browser from the open window:** Sal, company added: 1. Hype, a company on your street: 1. Hype, any other: a few letters and 1; opening its stall: 1 more. Opening the window itself is one press on top.
 - **Not seen:** a real graphics card, a real phone, or real data. Browser runs used sample data and made-up catalogue answers.
 - **Status:** written; not merged, not deployed, not seen on real data.
 - **Direction memory:** unchanged until Faiz has judged the look.
-- **Debt left:** section 7, in that order.
+- **Debt left:** section 7, in that order (issue #589). The normal page's Hype Booth faults are issue #590.

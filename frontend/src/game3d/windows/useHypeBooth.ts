@@ -3,8 +3,10 @@ import { api, ApiError } from "../../lib/api";
 import { readTip, withHeardNote, type HeardFrom, type HypeReading } from "../../lib/hype";
 import { loadStore } from "../../lib/marketStore";
 import { checkTicker, summariseCapture, type CaptureSummary } from "../../lib/salesRep";
+import { unreadGates } from "../../lib/hypeGates";
 import { stallInput } from "../../lib/salShop";
 import type { CatalogueItem, Watchlist, WatchlistRow } from "../../lib/types";
+import type { GateId } from "../../lib/marketplace";
 import { HYPE_WORDS as T, heardNoteV3 } from "../salHypeWordsV3";
 
 /**
@@ -37,6 +39,8 @@ export function useHypeBooth({ demoMode, rows, onAdded }: { demoMode: boolean; r
   const [tip, setTip] = useState<Tip | null>(null);
   const [reading, setReading] = useState<HypeReading | null>(null);
   const [failed, setFailed] = useState(false);
+  /** Gates whose own source would not load: fog, with "couldn't read this one", never a made-up reason. */
+  const [unread, setUnread] = useState<GateId[]>([]);
   const [partly, setPartly] = useState(false);
   const [holdingId, setHoldingId] = useState<string | null>(null);
   const [entry, setEntry] = useState<WatchlistRow | null>(null);
@@ -67,6 +71,7 @@ export function useHypeBooth({ demoMode, rows, onAdded }: { demoMode: boolean; r
       const live = () => alive.current && mine === turn.current;
       setFailed(false);
       setPartly(false);
+      setUnread([]);
       setReading(null);
       try {
         const id =
@@ -81,7 +86,10 @@ export function useHypeBooth({ demoMode, rows, onAdded }: { demoMode: boolean; r
         setHoldingId(id);
         setEntry(data?.row ?? rows.find((r) => r.holding_id === id) ?? null);
         setPartly((data?.problems.length ?? 0) > 0);
-        setReading(readTip(data, checkTicker(t.ticker).oslo));
+        const r = readTip(data, checkTicker(t.ticker).oslo);
+        const lost = data ? unreadGates(data.problems, r.gates) : [];
+        setUnread(lost);
+        setReading({ ...r, gates: r.gates.map((g) => (lost.includes(g.id) ? { ...g, status: "unknown" as const, facts: [] } : g)) });
       } catch {
         if (live()) setFailed(true);
       }
@@ -121,12 +129,14 @@ export function useHypeBooth({ demoMode, rows, onAdded }: { demoMode: boolean; r
 
   const keepNote = async () => {
     if (!entry || demoMode) return;
+    const mine = turn.current;
+    const live = () => alive.current && mine === turn.current;
     setNote("saving");
     try {
       await api.updateWatchlistEntry(entry.id, { notes: withHeardNote(entry.notes, heard()) });
-      if (alive.current) setNote("kept");
+      if (live()) setNote("kept");
     } catch {
-      if (alive.current) setNote("failed");
+      if (live()) setNote("failed");
     }
   };
 
@@ -174,7 +184,7 @@ export function useHypeBooth({ demoMode, rows, onAdded }: { demoMode: boolean; r
 
   const running = opening !== null && Object.values(opening).includes("running");
   return {
-    names, tip, reading, failed, partly, holdingId, entry, who, setWho, detail, setDetail, note, opening, summary, problem, running,
+    names, tip, reading, failed, partly, unread, holdingId, entry, who, setWho, detail, setDetail, note, opening, summary, problem, running,
     test, testItem: (item: CatalogueItem) => test(tipOf(item)), retry: () => tip && void read(tip, holdingId), another, keepNote, openStall,
   };
 }

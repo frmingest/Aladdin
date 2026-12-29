@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Portrait } from "../../components/fortress/AdvisorsCard";
 import ObjectArtImage from "../../components/ObjectArtImage";
 import SalPortrait from "../../components/marketplace/SalPortrait";
 import { GATE_ORDER, gateLook, gatesFor } from "../../lib/hypeGates";
 import { CURRENCIES, checkTicker, type Mood } from "../../lib/salesRep";
 import { ALL, filterCatalogue } from "../../lib/salShop";
-import type { GateId } from "../../lib/marketplace";
+import type { Gate, GateId } from "../../lib/marketplace";
 import type { Watchlist, WatchlistRow } from "../../lib/types";
 import { HYPE_WORDS as T, PARTNER_V3, SAL_WORDS, WHISPERERS, WINDOW_WORDS, gateLineV3, runnersLineV3 } from "../salHypeWordsV3";
 import GateArt, { WhisperArt } from "./GateArt";
@@ -55,7 +55,13 @@ export default function HypeWindow({
   const wall = gates ?? GATE_ORDER.map((g) => ({ ...g, status: null }));
   const chosen = gates?.find((g) => g.id === gate) ?? null;
   const fresh = reading?.key === "nothing";
-  const partner = reading ? PARTNER_V3[reading.key] : null;
+  // With a gate unread the Partner only says what still holds: a closed big gate, or too foggy.
+  const partner = reading ? PARTNER_V3[b.unread.length > 0 && reading.key !== "pass" ? "unknown" : reading.key] : null;
+  const lineOf = (g: Gate) => (b.unread.includes(g.id) ? T.gateUnread : gateLineV3(g));
+  const verdict = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (gate) verdict.current?.scrollIntoView({ block: "nearest" });
+  }, [gate]);
   const slip = !tip && !demoMode && (typing || b.names.status === "none");
 
   let mood: Mood = "pitch";
@@ -67,7 +73,7 @@ export default function HypeWindow({
   else if (b.running) line = T.running;
   else if (b.opening && !b.running) {
     mood = b.opening.stall === "failed" ? "oops" : "think";
-    line = b.opening.stall === "failed" ? T.openFailed : b.opening.analysis === "ok" ? T.fetched : (b.problem ?? T.queueFailed);
+    line = b.opening.stall === "failed" ? T.openFailed : b.partly ? T.partly : b.opening.analysis === "ok" ? T.fetched : (b.problem ?? T.queueFailed);
     small = b.summary ? runnersLineV3(b.summary) : null;
   } else if (reading) {
     mood = reading.key === "ready" ? "pitch" : "think";
@@ -120,12 +126,12 @@ export default function HypeWindow({
               {tip ? (
                 <p className="ww-rumour"><i>{T.psst}</i> <b>{tip.name || tip.ticker}</b><span className="tabular">{tip.ticker}</span></p>
               ) : slip ? (
-                <TickerSlip onTest={(t) => pick(() => b.test(t))} onNames={b.names.status === "ready" ? () => setTyping(false) : undefined} />
+                <TickerSlip first={query} onTest={(t) => pick(() => b.test(t))} onNames={b.names.status === "ready" ? () => setTyping(false) : undefined} />
               ) : (
                 <>
                   <label className="ww-ask">
                     <i>{T.psst}</i>
-                    <input className="ww-input" data-first type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={T.which} aria-label={T.which} autoComplete="off" spellCheck={false} disabled={demoMode} />
+                    <input className="ww-input" data-first type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && found.length === 1) pick(() => b.testItem(found[0]!)); }} placeholder={T.which} aria-label={T.which} autoComplete="off" spellCheck={false} disabled={demoMode} />
                   </label>
                   {!demoMode && (
                     <>
@@ -159,14 +165,14 @@ export default function HypeWindow({
 
           {plain && gates ? (
             <ul className="ww-list ww-gatelist" aria-label={T.gates}>
-              {gates.map((g) => <li key={g.id}><b>{g.title}</b><span>{gateLook(g.status).word}</span><span>{gateLineV3(g)}</span></li>)}
+              {gates.map((g) => <li key={g.id}><b>{g.title}</b><span>{gateLook(g.status).word}</span><span>{lineOf(g)}</span></li>)}
             </ul>
           ) : (
             <div className="ww-wall" role="group" aria-label={T.gates} aria-busy={tip !== null && !reading && !b.failed}>
-              {wall.map((g) => {
+              {wall.map((g, i) => {
                 const look = g.status ? gateLook(g.status) : null;
                 return (
-                  <button key={g.id} type="button" className="ww-gate" data-status={g.status ?? "blank"} disabled={!look} aria-pressed={gate === g.id} aria-label={look ? `${g.title}: ${look.word}` : g.title} onClick={() => setGate(gate === g.id ? null : g.id)}>
+                  <button key={g.id} type="button" className="ww-gate" data-first={(i === 0 && look !== null) || undefined} data-status={g.status ?? "blank"} disabled={!look} aria-pressed={gate === g.id} aria-label={look ? `${g.title}: ${look.word}` : g.title} onClick={() => setGate(gate === g.id ? null : g.id)}>
                     <GateArt shape={look?.shape ?? null} />
                     <span className="ww-gate-plate"><b>{g.title}</b>{look && <span>{look.word}</span>}</span>
                   </button>
@@ -175,9 +181,9 @@ export default function HypeWindow({
             </div>
           )}
 
-          <div className="ww-verdict" role="status">
+          <div className="ww-verdict" role="status" ref={verdict}>
             {chosen && !plain ? (
-              <p className="ww-plate"><b>{chosen.title}. {gateLook(chosen.status).word}.</b> {gateLineV3(chosen)}</p>
+              <p className="ww-plate"><b>{chosen.title}. {gateLook(chosen.status).word}.</b> {lineOf(chosen)}</p>
             ) : partner && (
               <div className="ww-plate ww-partner"><Portrait who="partner" /><p><b>{partner.label}.</b> {partner.line}</p></div>
             )}
@@ -199,8 +205,8 @@ export default function HypeWindow({
 }
 
 /** A ticker that is not on Sal's shelves. Only here does the booth need a name and a currency. */
-function TickerSlip({ onTest, onNames }: { onTest: (t: Tip) => void; onNames?: () => void }) {
-  const [raw, setRaw] = useState("");
+function TickerSlip({ first, onTest, onNames }: { first: string; onTest: (t: Tip) => void; onNames?: () => void }) {
+  const [raw, setRaw] = useState(first);
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState<string | null>(null);
   const check = checkTicker(raw);

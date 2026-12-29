@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GATE_ORDER, gateLook, gatesFor } from "./hypeGates";
+import { GATE_ORDER, gateLook, gatesFor, unreadGates } from "./hypeGates";
 import { readTip } from "./hype";
 import type { GateStatus } from "./marketplace";
 
@@ -23,5 +23,16 @@ describe("the Hype Booth wall", () => {
     const r = readTip({ holding: null, row: null, valuation: null, analysis: null, thesis: null, metrics: null, problems: [] }, true);
     expect(gatesFor(r)).toBe(r.gates);
     expect(r.gates.map((g) => g.id)).toEqual(GATE_ORDER.map((g) => g.id));
+  });
+
+  it("a failed read leaves its own gates unread, and never touches a gate that got its answer elsewhere", () => {
+    const empty = { holding: null, row: null, valuation: null, analysis: null, thesis: null, metrics: null };
+    const gates = readTip({ ...empty, problems: [] }, true).gates;
+    expect(unreadGates([], gates)).toEqual([]);
+    expect(unreadGates(["Watchlist entry: down"], gates)).toContain("yourprice");
+    expect(unreadGates(["Thesis monitor: down"], gates)).toEqual(["thesis"]);
+    expect(unreadGates(["Ratios: down"], gates)).toEqual(["walls", "earnings"]);
+    const known = gates.map((g) => (g.id === "moat" ? { ...g, status: "open" as const } : g));
+    expect(unreadGates(["Analysis: down"], known)).not.toContain("moat");
   });
 });
