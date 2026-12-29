@@ -232,6 +232,7 @@ Getting data in: Newsweb/ESEF/XHTML filings, uploads, tag gaps, ETF holdings cap
 - [xhtml-ingestion-validation-2026-10-05.md](ingestion/xhtml-ingestion-validation-2026-10-05.md) — ESEF ingestion validated against the printed annual reports: Aker BP, Orkla, Salmon Evolution, Subsea 7 (2026-10-05)
 - [newsweb-watch-2026-10-28.md](ingestion/newsweb-watch-2026-10-28.md) — Background hourly check of Newsweb for new announcements on owned + watchlist holdings (2026-10-28)
 - [newsweb-auto-report-fetch-2026-11-11.md](ingestion/newsweb-auto-report-fetch-2026-11-11.md) — New annual and quarterly reports fetched automatically after the Newsweb watch, plus a Dashboard card for unread announcements (2026-11-11)
+- [newsweb-fresh-database-window-2026-12-29.md](ingestion/newsweb-fresh-database-window-2026-12-29.md) — Why reports were missing after the fresh database, and the 400-day window (2026-12-29)
 
 ### valuation/
 

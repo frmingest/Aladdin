@@ -359,10 +359,13 @@ class Settings(BaseSettings):
     newsweb_watch_pause_seconds: float = 1.0
     # Automatic report fetch (2026-11-11): after a watch pass the Railway backend
     # imports new annual and half-year/quarterly reports for the same holdings,
-    # at most every N minutes (0 = off). The window is short because reports
-    # already on file are skipped and older ones are the button's job.
+    # at most every N minutes (0 = off). The window is a bit over a year so a
+    # fresh database or a newly bought holding still gets its latest annual
+    # report and the last year of quarterly ones (2026-12-29: with 60 days, a database
+    # set up on 27 December never saw the October Q3 reports). Reports already
+    # on file are skipped by message id; older years are the button's job.
     newsweb_report_fetch_interval_minutes: int = 360
-    newsweb_report_fetch_lookback_days: int = 60
+    newsweb_report_fetch_lookback_days: int = 400
     newsweb_report_fetch_pause_seconds: float = 2.0
     # How many of the most recent announcements go into the analysis
     # evidence packet (all are still stored and shown in the UI).
