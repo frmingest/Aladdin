@@ -10,13 +10,13 @@ export interface StandingTorch {
   z: number;
 }
 
-/** West edge of the way from the spawn to the fountain, in view as you set off, clear of the camp and the gate road. */
+/** West edge of the way from the spawn to the fountain, in view as you set off. The row ends before the side path to the Hourglass (#597). */
 export const STANDING_TORCHES: readonly StandingTorch[] = [
-  { id: "standing-torch-1", x: -4.2, z: 30.6 },
-  { id: "standing-torch-2", x: -4.2, z: 27.6 },
-  { id: "standing-torch-3", x: -4.2, z: 24.6 },
-  { id: "standing-torch-4", x: -4.2, z: 21.6 },
-  { id: "standing-torch-5", x: -4.2, z: 18.6 },
+  { id: "standing-torch-1", x: -4.2, z: 33.4 },
+  { id: "standing-torch-2", x: -4.2, z: 31.1 },
+  { id: "standing-torch-3", x: -4.2, z: 28.8 },
+  { id: "standing-torch-4", x: -4.2, z: 26.5 },
+  { id: "standing-torch-5", x: -4.2, z: 24.2 },
 ];
 
 /** Radius of the post you walk round. */

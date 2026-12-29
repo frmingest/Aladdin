@@ -1,5 +1,5 @@
 /**
- * Courtyard scenery (game3d, S6): torches, banners and everyday clutter from the KayKit packs
+ * Courtyard scenery (game3d, S6): torches, banners and flags from the KayKit packs
  * (CC0, see public/models/CREDITS.md). Pure data, no three.js. It is decoration only: none of it
  * depends on a holding, none of it carries a fact, and it never replaces a prop or a tower.
  * If scenery.glb fails to load, the courtyard looks like it did before.
@@ -71,23 +71,13 @@ export const SCENERY: readonly SceneryPiece[] = [
   // The gate: light either side of the way in.
   gateTorch("gate-torch-w", -1),
   gateTorch("gate-torch-e", 1),
-  // The Partner's corner (west, near the Partner): a camp of crates, barrels and a tent.
-  { id: "tent", model: "tent", x: -19.5, y: 0, z: 30, yaw: 0.6, scale: 6, solid: 1.9 },
-  { id: "weaponrack", model: "weaponrack", x: -16.5, y: 0, z: 20.25, yaw: 0.9, scale: 6, solid: 0.8 },
-  { id: "barrel-camp", model: "barrel", x: -6, y: 0, z: 32.25, yaw: 0, scale: 6, solid: 0.65 },
-  { id: "crate-camp", model: "crate_A_big", x: -15, y: 0, z: 35.25, yaw: 0.3, scale: 6, solid: 0.8 },
-  { id: "crate-small", model: "crate_B_small", x: -12.75, y: 0, z: 36.75, yaw: -0.4, scale: 6, solid: 0.55 },
-  { id: "sack-camp", model: "sack", x: -18.75, y: 0, z: 24, yaw: 0.2, scale: 8, solid: 0.4 },
-  // Beside the quest board.
-  { id: "barrel-board", model: "barrel", x: 13.5, y: 0, z: 30.75, yaw: 0.5, scale: 6, solid: 0.65 },
-  { id: "bucket", model: "bucket_water", x: 14.1, y: 0, z: 27.45, yaw: 0, scale: 7, solid: 0.4 },
-  // The gate road: a wheelbarrow and two flags.
-  { id: "wheelbarrow", model: "wheelbarrow", x: 11.25, y: 0, z: 41.25, yaw: -0.5, scale: 6, solid: 0.9 },
-  { id: "flag-w", model: "flag_blue", x: -10.5, y: 0, z: 40.5, yaw: 0, scale: 7, solid: 0.3 },
-  { id: "flag-e", model: "flag_yellow", x: 16.5, y: 0, z: 37.5, yaw: 0, scale: 7, solid: 0.3 },
-  // The marketplace corner: a flag at each end of the square, blue and yellow only.
-  { id: "market-flag-n", model: "flag_blue", x: 23.6, y: 0, z: 13.6, yaw: 0.2, scale: 7, solid: 0.3 },
-  { id: "market-flag-s", model: "flag_yellow", x: 24.2, y: 0, z: 28.6, yaw: -0.2, scale: 7, solid: 0.3 },
+  // Four flags in two matched pairs, blue and yellow only: one pair at the way in from the gate, one where the market's
+  // side path opens into its square. Loose crates, barrels, tools and the tent were taken out (#597): they stood between
+  // the things you can use and said nothing.
+  { id: "flag-w", model: "flag_blue", x: -12.5, y: 0, z: 42, yaw: 0, scale: 7, solid: 0.3 },
+  { id: "flag-e", model: "flag_yellow", x: 12.5, y: 0, z: 42, yaw: 0, scale: 7, solid: 0.3 },
+  { id: "market-flag-n", model: "flag_blue", x: 23, y: 0, z: 18.4, yaw: 0, scale: 7, solid: 0.3 },
+  { id: "market-flag-s", model: "flag_yellow", x: 23, y: 0, z: 23.6, yaw: 0, scale: 7, solid: 0.3 },
 ];
 
 /** Smallest gap a standing piece keeps from a pad, the keep, a person or the spawn point. */

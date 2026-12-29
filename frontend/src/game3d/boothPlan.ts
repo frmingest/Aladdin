@@ -8,7 +8,6 @@
  */
 import { CLIP } from "./animClips";
 import type { ModelId } from "./modelFit";
-import { yawToward } from "./npcs";
 
 export type BoothId = "sal" | "hype";
 
@@ -16,7 +15,7 @@ export interface Booth {
   id: BoothId;
   x: number;
   z: number;
-  /** Faces the middle of the courtyard, like the stalls. */
+  /** Square to the road and facing it, both the same way (#597). */
   yaw: number;
   /** The word on the sign over the counter (short; the dialog has the real words). */
   sign: string;
@@ -37,17 +36,18 @@ export const BOOTH_LEAVE_RANGE = 4.2;
 /** Half the footprint of a stand you walk round. */
 export const BOOTH_SOLID = { hx: 1.2, hz: 0.9 } as const;
 
-const MIDDLE = { x: 0, z: 0 } as const;
+/** Due west: the road from the gate. */
+const FACE_ROAD = -Math.PI / 2;
 
-/** Where the stands go: the near end of the street, clear of every stall plot, prop, person and tower (test). */
+/** Where the stands go: one row along the east side of the road, clear of every stall plot, prop, person and tower (test). */
 const AT: Record<BoothId, { x: number; z: number }> = {
-  sal: { x: 14.5, z: 34.5 },
-  hype: { x: 19, z: 29 },
+  sal: { x: 15.5, z: 35 },
+  hype: { x: 15.5, z: 27.5 },
 };
 
 export const BOOTHS: readonly Booth[] = [
-  { id: "sal", ...AT.sal, yaw: yawToward(AT.sal, MIDDLE), sign: "Sal's counter", prompt: "Press E to talk to Sal: open a new stall", cloth: "#0ca5b0", merchant: { model: "merchantSal", pose: CLIP.interact, height: 1.9 } },
-  { id: "hype", ...AT.hype, yaw: yawToward(AT.hype, MIDDLE), sign: "Hype Booth", prompt: "Press E to test a tip at the Hype Booth", cloth: "#e6b93a", merchant: { model: "merchantHype", pose: CLIP.cheer, height: 1.9 } },
+  { id: "sal", ...AT.sal, yaw: FACE_ROAD, sign: "Sal's counter", prompt: "Press E to talk to Sal: open a new stall", cloth: "#0ca5b0", merchant: { model: "merchantSal", pose: CLIP.interact, height: 1.9 } },
+  { id: "hype", ...AT.hype, yaw: FACE_ROAD, sign: "Hype Booth", prompt: "Press E to test a tip at the Hype Booth", cloth: "#e6b93a", merchant: { model: "merchantHype", pose: CLIP.cheer, height: 1.9 } },
 ];
 
 /** The stand you can reach: the nearest one inside `range`, or null. Ties go to the earlier stand. */

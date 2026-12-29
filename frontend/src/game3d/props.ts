@@ -25,8 +25,8 @@ export const PROPS: readonly Prop[] = [
   // Either side of the fountain.
   { id: "lamp-mid-w", kind: "lamp", x: -10.5, z: -1.5, height: 4, solid: 0.35 },
   { id: "lamp-mid-e", kind: "lamp", x: 10.5, z: -1.5, height: 4, solid: 0.35 },
-  // Just in front of where you arrive. The quest log panel says what it is for; the board is blank.
-  { id: "board", kind: "board", x: 8.25, z: 28.5, height: 3.4, solid: 1.5 },
+  // In the advisors' corner, west of the road (#597): the two who give quests stand beside it. The board is blank.
+  { id: "board", kind: "board", x: -15, z: 24.6, height: 3.4, solid: 1.5 },
   // Where the ravens would land, east of the fountain.
   { id: "perch", kind: "perch", x: 19.5, z: 18, height: 3.3, solid: 0.5 },
 ];

@@ -1,6 +1,6 @@
 /**
- * The marketplace corner of the 3D courtyard (south-east, near the gate road): a blue-awning stall, a well,
- * a canopy, tables with food and bottles, stacked crates, kegs and barrels, all from the KayKit packs
+ * The marketplace corner of the 3D courtyard (south-east, at the end of its side path): a blue-awning stall, a well,
+ * a canopy, a table with food and bottles, stacked crates and barrels, all from the KayKit packs
  * (CC0, see public/models/CREDITS.md). Pure data, no three.js.
  *
  * It is decoration only. Nothing here depends on a holding, shows a price or says whether a price is in range:
@@ -42,18 +42,14 @@ export const MARKET_CENTER = { x: 30, z: 21 } as const;
 export const MARKET_REACH = 10;
 
 export const MARKET: readonly MarketPiece[] = [
-  // The big stall: awnings, crates of produce. Its back is to the wall side, its front to the square.
-  { id: "market-stall", model: "market_stalls", x: 34.8, z: 15.6, yaw: -1.45, scale: 5.4, solid: { kind: "box", hx: 4.6, hz: 3.3 } },
-  // The well at the north end of the square.
-  { id: "market-well", model: "well", x: 26.4, z: 14.8, yaw: 0.3, scale: 4.5, solid: { kind: "circle", r: 1.45 } },
-  // A canopy at the south end, open to the square.
-  { id: "market-canopy", model: "tent_market", x: 31, z: 25, yaw: -2.4, scale: 5, solid: { kind: "circle", r: 1.6 } },
-  // Two laid tables on the west side of the square.
-  { id: "market-table-a", model: "stall_table_long", x: 26.9, z: 24.6, yaw: 1.5, scale: 1.1, solid: { kind: "box", hx: 1.15, hz: 2.3 } },
-  { id: "market-table-b", model: "stall_table_medium", x: 28.6, z: 29.6, yaw: 0.35, scale: 1.15, solid: { kind: "box", hx: 1.15, hz: 1.15 } },
-  { id: "market-stool", model: "stool", x: 30.4, z: 28.4, yaw: 0.9, scale: 1.2, solid: { kind: "circle", r: 0.45 } },
-  // Goods: stacked crates and a keg by the stall, barrels by the canopy.
-  { id: "market-crates", model: "crates_stacked", x: 27.6, z: 18, yaw: -0.4, scale: 1.1, solid: { kind: "circle", r: 1.2 } },
-  { id: "market-keg", model: "keg_decorated", x: 36.2, z: 21.9, yaw: -0.2, scale: 0.9, solid: { kind: "box", hx: 1.5, hz: 0.9 } },
-  { id: "market-barrels", model: "barrel_stack", x: 34.6, z: 24.2, yaw: 0.5, scale: 1.1, solid: { kind: "box", hx: 1.0, hz: 0.6 } },
+  // Everything stands square to the side path (#597): the stall closes the far end and looks back down it.
+  { id: "market-stall", model: "market_stalls", x: 35.5, z: 20.6, yaw: -Math.PI / 2, scale: 5.4, solid: { kind: "box", hx: 4.6, hz: 3.3 } },
+  // The well, north of the square, on the way to the Market Quarter's arch.
+  { id: "market-well", model: "well", x: 28, z: 14.4, yaw: 0, scale: 4.5, solid: { kind: "circle", r: 1.45 } },
+  // The eating corner, south of the square: a laid table, then the canopy.
+  { id: "market-table-a", model: "stall_table_long", x: 25.6, z: 26.4, yaw: 0, scale: 1.1, solid: { kind: "box", hx: 1.15, hz: 2.3 } },
+  { id: "market-canopy", model: "tent_market", x: 30.6, z: 26.6, yaw: Math.PI, scale: 5, solid: { kind: "circle", r: 1.6 } },
+  // The goods: crates at one end of the stall, barrels at the other.
+  { id: "market-crates", model: "crates_stacked", x: 33.9, z: 26.6, yaw: 0, scale: 1.1, solid: { kind: "circle", r: 1.2 } },
+  { id: "market-barrels", model: "barrel_stack", x: 35.4, z: 14, yaw: 0, scale: 1.1, solid: { kind: "box", hx: 1.0, hz: 0.6 } },
 ];
