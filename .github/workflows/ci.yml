@@ -254,7 +254,12 @@ jobs:
           python-version: "3.12"
       - run: pip install pip-audit==2.9.0
       - name: Python (backend/requirements.txt)
-        run: pip-audit -r backend/requirements.txt --progress-spinner off
+        # Skips one advisory only (Faiz's decision, 2026-12-29, #585): a crash in
+        # Pillow's ImageMath, which neither the backend nor python-pptx uses.
+        # No fixed Pillow existed then. Remove the skip once one is released.
+        run: >-
+          pip-audit -r backend/requirements.txt --progress-spinner off
+          --ignore-vuln CVE-2026-137940
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
