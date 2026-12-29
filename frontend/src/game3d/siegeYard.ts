@@ -70,6 +70,8 @@ export interface YardView {
   /** The whole-book figures, or null when the book could not be modelled at all. */
   book: YardBook | null;
   towers: number;
+  /** The market fall this answer is for (the backend's own echo), so a picture never pairs a new fall with an old answer. */
+  drop: number;
   /** The whole-percent fall that reaches the storm line, or null when it is never reached inside the range (the flat page's own preset). */
   toStorm: number | null;
   /** The same for the siege line. */
@@ -131,6 +133,7 @@ export function yardView(sim: SiegeSim, maxRows: number = YARD_MAX_ROWS): YardVi
     fog,
     book,
     towers: sim.holdings.length,
+    drop: Number(sim.market_drop),
     toStorm: presetDrop(sim.drop_to_gathering, dropMin(sim), dropMax(sim)),
     toSiege: presetDrop(sim.drop_to_besieged, dropMin(sim), dropMax(sim)),
     dropMin: dropMin(sim),

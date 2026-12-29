@@ -47,6 +47,7 @@ import {
   rowX,
   sectionsFor,
   tierSolid,
+  towerPitch,
   worldToField,
 } from "./siegeFieldLogic";
 import type { BreachTier } from "./siegeFieldLogic";
@@ -117,7 +118,7 @@ describe("the wall line", () => {
     expect(s.map((x) => x.tier)).toEqual([3, 2, 1, 0]);
     expect(new Set(s.map((x) => x.z))).toEqual(new Set([FIELD_WALL_Z]));
     expect(s.reduce((sum, x) => sum + x.x, 0)).toBeCloseTo(0);
-    for (let i = 1; i < s.length; i++) expect(s[i].x - s[i - 1].x).toBeCloseTo(SECTION_WIDTH);
+    for (let i = 1; i < s.length; i++) expect(s[i].x - s[i - 1].x).toBeCloseTo(towerPitch(4));
     expect(s[3].height).toBeCloseTo(SECTION_HEIGHT);
     expect(s[0].solid).toBe(false);
     expect(s[1].solid).toBe(true);
@@ -134,6 +135,14 @@ describe("the wall line", () => {
     const s = sectionsFor(rows);
     expect(s).toHaveLength(FIELD_MAX_SECTIONS);
     for (const x of s) expect(Math.abs(x.x) + SECTION_WIDTH / 2).toBeLessThan(FIELD_HALF_WIDTH);
+  });
+
+  it("spreads a short line and never lets towers overlap or leave the field", () => {
+    for (let n = 1; n <= FIELD_MAX_SECTIONS; n++) {
+      expect(towerPitch(n)).toBeGreaterThanOrEqual(SECTION_WIDTH);
+      expect(((n - 1) / 2) * towerPitch(n) + SECTION_WIDTH / 2).toBeLessThan(FIELD_HALF_WIDTH);
+      if (n > 1) expect(towerPitch(n)).toBeLessThanOrEqual(towerPitch(n - 1));
+    }
   });
 
   it("shows a gaining tower unhurt, not as a made-up breach", () => {

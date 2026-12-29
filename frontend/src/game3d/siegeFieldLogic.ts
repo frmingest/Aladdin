@@ -2,18 +2,19 @@
  * The Siege Field (asset plan A5, 2026-11-04). Pure data and maths, no three.js and no React.
  *
  * Part of the main map since issue #466: a compact camp on the south-west meadow, with an entrance and no gate of its own (it used to be a place
- * reached through a gate; see `SIEGE_PLOT`): a wall line with one section per
- * holding, a camp of siege engines, skeleton attackers and a command tent. It puts art we already own on the map:
+ * reached through a gate; see `SIEGE_PLOT`): a line of towers, one per
+ * holding (towers since issue #581, plain wall pieces before), a camp of siege engines, skeleton attackers and a command tent. It puts art we already own on the map:
  * `siege.glb` (Kenney Castle Kit: wall, pillar, rocks, banners, the five engines), the four KayKit Skeletons and
  * the tent from `camp.glb`.
  *
  * What carries a fact, and what never does:
- * - A wall section carries ONE fact: how much of that holding the fall takes. The number is the backend's
- *   (`damageWidth`, via the siege yard); this file only turns it into a shape (a height and some rubble).
- * - The engines, attackers, tent and banners are a fixed list. They never grow, multiply or move with the fall,
- *   a holding or a verdict (the enemy camp stays a fixed size, decision of 2026-10-31). A test pins this.
- * - A holding with no usable beta stands in fog: a pale ghost and a "?", never a made-up height.
- * Breach reads from shape, not colour: height, a gap and rubble. No red or green.
+ * - A tower carries ONE fact: how much of that holding the fall takes. The number is the backend's
+ *   (`damageWidth`, via the siege yard); this file only turns it into a shape (which parts still stand, and some rubble).
+ * - The engines, attackers, tent and banners are a fixed list. They never grow or multiply with the fall, a holding
+ *   or a verdict (the enemy camp stays a fixed size, decision of 2026-10-31). A test pins this. The skeletons stand
+ *   still at every fall but the largest; there they charge the towers it hurts (issue #581, `siegeAssaultLogic.ts`).
+ * - A holding with no usable beta stands in fog: a pale ghost and a "?", the same for every one, never a made-up height.
+ * Breach reads from shape, not colour: height, missing parts, a gap and rubble. No red or green.
  */
 import { FALL_DEFAULT } from "./stormDrill";
 import type { YardRow, YardFog } from "./siegeYard";
@@ -74,11 +75,14 @@ export const FIELD_PRELOAD_RANGE = 55;
 // --- The field itself ----------------------------------------------------------------------------------------
 export const FIELD_WALL_Z = -10;
 export const FIELD_FOG_Z = -15.5;
-/** One wall section is this wide (a native 1 x 1.31 x 1 piece, scaled). */
+/** Each tower's plot along the line. */
 export const SECTION_WIDTH = 3.4;
-export const SECTION_THICKNESS = 1.7;
-/** Full height of an unhurt section: 1.31 native x 3.4. */
-export const SECTION_HEIGHT = 4.45;
+/** How deep a tower is, front to back (the hexagon's flats, scaled by `TOWER_SCALE`). */
+export const SECTION_THICKNESS = 2.5;
+/** Full height of an unhurt tower: base, crown and roof. */
+export const SECTION_HEIGHT = 6.2;
+/** Side to side, the Kenney hexagon pieces are a little under one unit wide. */
+export const TOWER_SCALE = 3.2;
 
 export const NEAR_ZERO_BAR = 10;
 export type BreachTier = 0 | 1 | 2 | 3;
@@ -94,11 +98,48 @@ export function breachTier(bar: number): BreachTier {
   return 3;
 }
 
-/** How much of the wall's height is left, by tier. Never rises with the tier. */
-export const TIER_HEIGHT: Readonly<Record<BreachTier, number>> = { 0: 1, 1: 0.8, 2: 0.45, 3: 0.12 };
-/** Rubble heaps at the foot of the section, by tier. */
-export const TIER_RUBBLE: Readonly<Record<BreachTier, number>> = { 0: 0, 1: 1, 2: 2, 3: 3 };
-/** A section you can walk through: only the breached one. */
+/** How much of the tower's height is left, by tier. Never rises with the tier. Tier 1 is the tower without its roof. */
+export const TIER_HEIGHT: Readonly<Record<BreachTier, number>> = { 0: 1, 1: 0.7, 2: 0.45, 3: 0.12 };
+/** Rubble heaps at the foot of the tower, by tier. */
+export const TIER_RUBBLE: Readonly<Record<BreachTier, number>> = { 0: 0, 1: 1, 2: 3, 3: 5 };
+
+export interface TowerPart {
+  node: "tower_hexagon_base" | "tower_hexagon_mid" | "tower_hexagon_roof";
+  /** Bottom and height as shares of `SECTION_HEIGHT`. */
+  from: number;
+  share: number;
+}
+const BASE = 0.52;
+const CROWN = 0.18;
+/** The parts still standing, by tier: whole; roof gone; a broken shaft; a stump. They add up to `TIER_HEIGHT`. */
+export const TIER_PARTS: Readonly<Record<BreachTier, readonly TowerPart[]>> = {
+  0: [
+    { node: "tower_hexagon_base", from: 0, share: BASE },
+    { node: "tower_hexagon_mid", from: BASE, share: CROWN },
+    { node: "tower_hexagon_roof", from: BASE + CROWN, share: 1 - BASE - CROWN },
+  ],
+  1: [
+    { node: "tower_hexagon_base", from: 0, share: BASE },
+    { node: "tower_hexagon_mid", from: BASE, share: CROWN },
+  ],
+  2: [{ node: "tower_hexagon_base", from: 0, share: TIER_HEIGHT[2] }],
+  3: [{ node: "tower_hexagon_base", from: 0, share: TIER_HEIGHT[3] }],
+};
+/** Each part's own height in the model file, so a share of the tower becomes a scale. */
+export const PART_NATIVE_HEIGHT: Readonly<Record<TowerPart["node"], number>> = {
+  tower_hexagon_base: 1.31,
+  tower_hexagon_mid: 0.46,
+  tower_hexagon_roof: 0.83,
+};
+/** Where the heaps lie, from the tower's middle, in the order they fall. The first `rubble` of them are drawn. */
+export const RUBBLE_SPOTS: readonly { x: number; y: number; z: number; yaw: number; scale: number; node: "rocks_small" | "rocks_large" }[] = [
+  { x: -1.0, y: 0, z: 1.5, yaw: 0, scale: 1.5, node: "rocks_small" },
+  { x: 0.9, y: 0, z: 1.6, yaw: 1.7, scale: 1.6, node: "rocks_large" },
+  { x: 0, y: 0, z: -1.4, yaw: 3.1, scale: 1.8, node: "rocks_large" },
+  { x: 0.1, y: 0.3, z: 0.2, yaw: 0.8, scale: 2.6, node: "rocks_large" },
+  { x: -0.3, y: 1.0, z: -0.1, yaw: 2.2, scale: 1.7, node: "rocks_small" },
+];
+/** A tower you can walk through: only the breached one. */
 export const tierSolid = (t: BreachTier): boolean => t < 3;
 
 export interface Section {
@@ -107,7 +148,7 @@ export interface Section {
   x: number;
   z: number;
   tier: BreachTier;
-  /** The wall's drawn height in world units. */
+  /** The tower's drawn height in world units. */
   height: number;
   rubble: number;
   solid: boolean;
@@ -129,10 +170,15 @@ export function rowX(n: number, width: number = SECTION_WIDTH): number[] {
   return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * width);
 }
 
-/** One section per modelled tower, worst first from west to east. The caller passes rows in the panel's order. */
+/** How far apart `n` towers stand: a short line spreads out so the winch and the engines hide less of it, a full one is shoulder to shoulder. */
+export function towerPitch(n: number): number {
+  return Math.min(5.4, Math.max(SECTION_WIDTH, (FIELD_MAX_SECTIONS * SECTION_WIDTH) / Math.max(1, n)));
+}
+
+/** One tower per modelled holding, worst first from west to east. The caller passes rows in the panel's order. */
 export function sectionsFor(rows: readonly YardRow[]): Section[] {
   const shown = rows.slice(0, FIELD_MAX_SECTIONS);
-  const xs = rowX(shown.length);
+  const xs = rowX(shown.length, towerPitch(shown.length));
   return shown.map((r, i) => {
     const tier = breachTier(r.bar);
     return {
@@ -195,7 +241,7 @@ export interface Attacker {
 
 const ATTACKER_FILES: readonly AttackerFile[] = ["Skeleton_Warrior", "Skeleton_Minion", "Skeleton_Rogue", "Skeleton_Mage"];
 
-/** Eight skeletons in two ranks in front of the engines. Fixed count, fixed places; they only breathe. */
+/** Eight skeletons in two ranks in front of the engines. Fixed count, fixed places; they breathe here until the fall is at its largest. */
 export const ATTACKERS: readonly Attacker[] = Array.from({ length: 8 }, (_, i) => {
   const rank = i < 4 ? 0 : 1;
   const col = i % 4;
