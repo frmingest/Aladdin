@@ -18,6 +18,7 @@ export default function ScoreboardWorld({ onPlain }: HallProps) {
   const shape = useMemo(() => (p ? hill(p.series, p.benchmark_available) : null), [p]);
   const total = p?.total_return_pct ?? null;
   const pct = formatPct100(total === null ? null : Math.abs(Number(total)));
+  // The reading at the end of the dashed line, from the server.
   const lastOther = p?.benchmark_available ? [...p.series].reverse().find((d) => d.benchmark_return_pct !== null)?.benchmark_return_pct ?? null : null;
   return (
     <Hall onPlain={onPlain}>
@@ -40,7 +41,7 @@ export default function ScoreboardWorld({ onPlain }: HallProps) {
             <Day label={T.worst} day={p.worst_day} />
             <li className={lastOther === null ? "ww-tag fog" : "ww-tag"}><b className="tabular">{lastOther === null ? T.otherFog : T.other(formatPct100(lastOther))}</b></li>
           </ul>
-          <p className="wp-key">{T.key}</p>
+          <p className="wp-key">{T.key} {shape.other && T.keyOther} {shape.otherFrom && T.otherLate(formatDate(shape.otherFrom))}</p>
           <p className="wp-key">{T.caveat} {p.covered_pct !== null && T.covered(formatPct100(p.covered_pct))}</p>
         </>
       )}
@@ -49,4 +50,6 @@ export default function ScoreboardWorld({ onPlain }: HallProps) {
 }
 
 const Day = ({ label, day }: { label: string; day: DailyValue | null }) =>
-  day && day.daily_pnl_nok !== null ? <li className="ww-tag"><span>{label}</span><b className="tabular">{formatNok(day.daily_pnl_nok)}</b><span>{formatDate(day.on)}</span></li> : null;
+  day && day.daily_pnl_nok !== null
+    ? <li className="ww-tag"><span>{label}</span><b className="tabular">{formatNok(day.daily_pnl_nok)}</b><span>{formatDate(day.on)}</span></li>
+    : <li className="ww-tag fog"><span>{label}</span><b>{T.dayFog}</b></li>;

@@ -5,7 +5,7 @@ import type { BoardZone, MacroRegime, ThesisStatus, WatchlistStatus } from "../l
 export const HALL_WORDS = {
   loading: "Fetching the ledger…",
   unread: "Couldn't read that page. Try again.",
-  numbers: "Every number behind it",
+  noDate: "day unknown",
 } as const;
 
 export const PURSE_WORDS = {
@@ -13,6 +13,8 @@ export const PURSE_WORDS = {
   key: "One coin: 5% of what you own.",
   share: (p: string) => `${p} of the lot`,
   noValue: "Value in fog",
+  bare: "Empty",
+  missing: (n: number) => `${n} without a value, left out.`,
   positions: (n: number) => (n === 1 ? "1 position" : `${n} positions`),
   counted: (d: string) => `Counted ${d}`,
   stale: "An old count",
@@ -31,9 +33,12 @@ export const SCORE_WORDS = {
   you: "You",
   other: (p: string) => `The big American index: ${p}`,
   otherFog: "The other climber is in fog",
+  otherLate: (d: string) => `The index joins ${d}.`,
   best: "Best day",
   worst: "Worst day",
-  key: "Solid line: you. Dashed line: the index. Flat line: where you started.",
+  dayFog: "In fog",
+  key: "Solid line: you. Flat line: where you started.",
+  keyOther: "Dashed line: the index.",
   caveat: "Today's holdings, played backwards. Not your real trades.",
   covered: (p: string) => `Drawn from ${p} of your shares by value.`,
   empty: "Not enough days to draw a hill yet.",
@@ -49,6 +54,8 @@ export const STORM_WORDS = {
   skyFog: "Sky in fog",
   skyFogWhy: "Some readings are missing.",
   cost: (p: string, kr: string | null) => (kr ? `A bad storm: ${p}, about ${kr}` : `A bad storm: ${p}`),
+  tested: (n: number, all: number) => `Only ${n} of ${all} walls could be tested. The rest are left out.`,
+  under: "Already under the gloomy guess",
   costFog: "Can't tell what a storm would cost.",
   wall: "Dashed bricks: what a bad storm takes, to the nearest brick.",
   unknown: "Too little history",
@@ -56,6 +63,7 @@ export const STORM_WORDS = {
   ropesWhy: "They tend to move as one.",
   rope: (p: string) => `${p} of the lot`,
   noRopes: "None of your biggest are roped together.",
+  ropesFog: "Ropes in fog: too few prices to tell for all of them.",
   empty: "Nothing to test yet. Bring in your holdings first.",
 } as const;
 
@@ -69,10 +77,12 @@ export const CUSHION_WORDS = {
   } as Record<BoardZone, string>,
   under: (p: string) => `${p} under it`,
   over: (p: string) => `${p} over it`,
-  price: "Price",
-  guess: "Middle guess",
-  soft: (n: number, all: number) => `${n} of ${all} ${all === 1 ? "sits" : "sit"} on a cushion`,
-  key: "Cushions, a thin mat or bare spikes: where the price sits among the guesses.",
+  farUnder: (p: string) => `${p} under the middle one`,
+  farOver: (p: string) => `${p} over the middle one`,
+  price: (p: string, d: string) => `Price ${p}, ${d}`,
+  soft: (n: number, all: number) => `${n} of ${all} under the middle guess`,
+  noGuess: (n: number) => `${n} with no guess`,
+  key: "Two cushions, one, a thin mat or bare stone: where the price sits among the guesses.",
   caveat: "Guesses come from a sum on past reports. They can be wrong.",
   empty: "Nothing to weigh yet. Bring in your holdings first.",
 } as const;
@@ -83,8 +93,8 @@ export const REASON_WORDS = {
   looked: (d: string) => `Last look ${d}`,
   never: "Never looked at",
   round: (d: string) => `The night guard last walked ${d}.`,
-  noRound: "The night guard hasn't walked yet.",
-  key: "Flag up: still standing. Half down: read again. Snapped: a tripwire went off.",
+  noRound: "The night guard hasn't walked yet, so this is from each last look.",
+  key: "Flag up: still standing. Half down: read again. Snapped: a tripwire went off. \"?\": in fog.",
   empty: "No reasons on the wall yet.",
 } as const;
 
@@ -99,16 +109,19 @@ export const WATCH_WORDS = {
   } as Record<WatchlistStatus, string>,
   away: (p: string) => `${p} above`,
   under: (p: string) => `${p} under`,
-  now: "Now",
+  now: (p: string, d: string) => `${p}, ${d}`,
   yours: "Your price",
   owned: "You own some",
-  key: "The post is the price you named. The cart is today's price.",
+  key: "The post is the price you named. The cart is the last price we saw.",
+  ends: "The road ends at 30% under and 50% above. An arrow means further.",
   add: "Watch a company, or change a price",
   empty: "Nobody to watch yet.",
 } as const;
 
 export const METAL_WORDS = {
   total: "The whole hoard",
+  without: (m: string) => `The hoard without ${m}`,
+  totalFog: "What the hoard is worth: in fog",
   name: { gold: "Gold", silver: "Silver" } as Record<"gold" | "silver", string>,
   ounces: (n: string) => `${n} oz`,
   spot: (kr: string) => `${kr} an ounce today`,
@@ -124,6 +137,7 @@ export const WEATHER_WORDS = {
   yearFog: "A year ago: in fog",
   old: "Old reading",
   fog: "In fog",
+  regionFog: "In fog: no readings yet.",
   key: "The arrow is the year's move. Up is not good, down is not bad.",
   trades: "Your trades",
   news: "Read the news behind it",
@@ -133,8 +147,8 @@ export const WEATHER_WORDS = {
 export const SECTOR_WORDS = {
   back: "← The Wide Weather",
   yours: "Yours in this trade",
-  share: (p: string) => `Together ${p} of the lot.`,
   none: "You own nothing in this trade.",
   unread: "Couldn't read your towers.",
-  key: "A taller step is a bigger share. The water is its moat.",
+  key: "Taller tower: bigger share. The water is its moat.",
+  about: "What's stirring in this trade",
 } as const;

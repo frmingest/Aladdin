@@ -32,8 +32,14 @@ describe("hill", () => {
     const h = hill([day("0", "0"), day("5", null), day("5", "5"), day("5", "5")], true)!;
     expect(h.other?.match(/M/g)).toHaveLength(2);
     expect(h.otherEnd).toEqual(h.youEnd);
+    expect(h.otherFrom).toBeNull();
+    expect(hill([day("0"), day("5", "0"), day("5", "5")], true)?.otherFrom).toBe("2026-01-01");
     expect(hill([day("0", "0"), day("5", "9")], false)).toMatchObject({ other: null, otherEnd: null });
     expect(hill([day("0"), day("5")], true)).toMatchObject({ other: null, otherEnd: null });
+  });
+  it("half a percent never looks like forty", () => {
+    const rise = (v: string) => { const h = hill([day("0"), day(v)], false)!; return h.zero - h.youEnd.y; };
+    expect(rise("0.5")).toBeLessThan(rise("40") / 10);
   });
   it("a flat line stays inside the picture", () => {
     const h = hill([day("0"), day("0")], false)!;

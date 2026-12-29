@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { api } from "../../../lib/api";
-import { formatDecimal, formatPct100 } from "../../../lib/format";
+import { formatDate, formatDecimal, formatPct100 } from "../../../lib/format";
 import { useCachedQuery } from "../../../lib/queryCache";
 import type { Watchlist } from "../../../lib/types";
-import { WATCH_WORDS as T } from "../../hallPagesWordsV1";
+import { HALL_WORDS, WATCH_WORDS as T } from "../../hallPagesWordsV1";
 import { Hall, waiting, type HallProps } from "./Hall";
 import { RoadArt } from "./HallArt";
 
-/** The Watchlist. Visual verb and scene: watch the carts come down the road. The post is the price you named. */
+/** The Watchlist. Visual verb and scene: watch the carts come down the road. The post is the price you named, the cart the last price seen. */
 export default function WatchlistWorld({ onPlain }: HallProps) {
   const q = useCachedQuery<Watchlist>("watchlist", () => api.getWatchlist());
   const w = q.data;
@@ -26,7 +26,7 @@ export default function WatchlistWorld({ onPlain }: HallProps) {
                     <RoadArt distance={d} named={r.buy_below_price !== null} />
                     <span className="tabular">
                       {d !== null && <b>{d > 0 ? T.away(formatPct100(d)) : T.under(formatPct100(-d))}</b>}
-                      {r.price !== null && <span>{T.now} {formatDecimal(r.price)} {r.price_currency}</span>}
+                      {r.price !== null && <span>{T.now(`${formatDecimal(r.price)} ${r.price_currency ?? ""}`.trim(), r.price_as_of ? formatDate(r.price_as_of) : HALL_WORDS.noDate)}</span>}
                       {r.buy_below_price !== null && <span>{T.yours} {formatDecimal(r.buy_below_price)} {r.buy_below_currency}</span>}
                     </span>
                   </Link>
@@ -34,7 +34,7 @@ export default function WatchlistWorld({ onPlain }: HallProps) {
               );
             })}
           </ul>
-          <p className="wp-key">{T.key}</p>
+          <p className="wp-key">{T.key} {T.ends}</p>
         </>
       )}
     </Hall>

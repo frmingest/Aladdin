@@ -600,10 +600,10 @@ def demo_valuation(holding_id: uuid.UUID) -> HoldingValuationOut | None:
         discount_rate=row["discount_rate"] / Decimal(100),
         risk_free_rate_pct=Decimal("4.20"),
         beta=Decimal("1.05"),
-        equity_risk_premium=Decimal("4.50"),
+        equity_risk_premium=Decimal("0.045"),
         current_price_per_share=row["price"],
         dcf=_dcf_out(row),
-        reverse_dcf_implied_growth=Decimal("6.00"),
+        reverse_dcf_implied_growth=Decimal("0.06"),
         multiples=[
             PeriodMultiplesOut(
                 period="FY2025",
@@ -1112,7 +1112,7 @@ def demo_macro_indicators() -> MacroIndicatorsOut:
     def indicator(key, label, region, group, unit, value, prior) -> MacroIndicatorOut:
         return MacroIndicatorOut(
             key=key, label=label, region=region, group=group, display_unit=unit, frequency="monthly",
-            change_kind="level", description=DEMO_NOTE, source_name="Demo data", source_series_id="demo",
+            change_kind="pp", description=DEMO_NOTE, source_name="Demo data", source_series_id="demo",
             source_url="https://example.com/demo", derived=False, value=_d(value),
             observed_on=_TODAY - timedelta(days=15), value_3m_ago=_d(prior), change_3m=(_d(value) - _d(prior)).quantize(Decimal("0.01")),
             value_12m_ago=_d(prior), change_12m=(_d(value) - _d(prior)).quantize(Decimal("0.01")), stale=False,

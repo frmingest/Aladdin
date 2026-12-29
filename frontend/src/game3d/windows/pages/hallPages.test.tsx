@@ -45,18 +45,20 @@ describe("every state has its own shape, not only its own colour", () => {
     expect(bare(<CoinPile metal="gold" coins={3} />)).not.toBe(bare(<CoinPile metal="silver" coins={3} />));
   });
   it("unknown is a question mark", () => {
-    for (const el of [<SkyArt sky="unknown" />, <CushionArt zone="unavailable" />, <VaneArt drift="unknown" />, <ChestArt coins={0} />, <RoadArt distance={null} named={false} />]) expect(bare(el)).toContain(">?<");
+    for (const el of [<SkyArt sky="unknown" />, <CushionArt zone="unavailable" />, <VaneArt drift="unknown" />, <ChestArt coins={null} />, <RoadArt distance={null} named />, <RoadArt distance={null} named={false} />]) expect(bare(el)).toContain(">?<");
   });
 });
 
 describe("the pages", () => {
   it("Purse: a chest per account, and a chest worth nothing known is fog", () => {
     const account = { account_id: "a", name: "ASK", value_nok: "750", position_count: 1, snapshot_at: "2026-12-01T00:00:00Z", stale: true };
-    put("overview", { total_value_nok: "1000", stale: false, accounts: [account, { ...account, account_id: "b", name: "Other", value_nok: "0", stale: false }] });
+    put("overview", { total_value_nok: "1000", positions_missing_value: 1, accounts: [account, { ...account, account_id: "b", name: "Other", value_nok: "0", stale: false }, { ...account, account_id: "c", name: "Bare", value_nok: "0", position_count: 0, stale: false }] });
     const h = page(<PurseWorld onPlain={none} />);
     expect(h).toContain('data-coins="15"');
     expect(h).toContain('data-coins="unknown"');
-    expect(h).toContain(WORDS.PURSE_WORDS.noValue);
+    expect(h).toContain('data-coins="0"');
+    expect(h).toContain(WORDS.PURSE_WORDS.missing(1));
+    expect(h.match(new RegExp(WORDS.PURSE_WORDS.noValue, "g"))).toHaveLength(1);
     expect(h.match(new RegExp(WORDS.PURSE_WORDS.stale, "g"))).toHaveLength(1);
   });
 
@@ -67,28 +69,37 @@ describe("the pages", () => {
     expect(h).toContain(WORDS.SCORE_WORDS.slid("4.0%"));
     expect(h).toContain(WORDS.SCORE_WORDS.otherFog);
     expect(h).toContain(WORDS.SCORE_WORDS.caveat);
-    expect(h).not.toContain(WORDS.SCORE_WORDS.best);
+    expect(h).toContain(WORDS.SCORE_WORDS.dayFog);
+    expect(h).not.toContain(WORDS.SCORE_WORDS.keyOther);
   });
 
-  const storm = (over: object, regime: object = {}) => ({ as_of: "2026-12-01T00:00:00Z", regime: { regime: "baseline", data_complete: true, ...regime }, clusters: [], stress: { portfolio_shock_pct: null, portfolio_drawdown_nok: null, holdings: [{ holding_id: "h", name: "Test AS", shock_pct: null, contribution_nok: null }], ...over } });
+  const storm = (over: object, regime: object = {}) => ({ as_of: "2026-12-01T00:00:00Z", regime: { regime: "baseline", data_complete: true, ...regime }, clusters: [], correlation: { pairs: [], excluded: [] }, stress: { portfolio_shock_pct: null, portfolio_drawdown_nok: null, holdings: [{ holding_id: "h", name: "Test AS", shock_pct: null, contribution_nok: null }], ...over } });
   it("Storm: missing readings are never calm skies, and an untested wall says so", () => {
     put("risk", storm({}, { data_complete: false }));
     const h = page(<StormWorld onPlain={none} />);
     expect(h).toContain(WORDS.STORM_WORDS.skyFog);
     expect(h).not.toContain(WORDS.STORM_WORDS.sky.baseline);
     expect(h).toContain(WORDS.STORM_WORDS.costFog);
+    expect(h).toContain(WORDS.STORM_WORDS.ropesFog);
     expect(h).toContain(WORDS.STORM_WORDS.unknown);
     put("risk", storm({ portfolio_shock_pct: "-0.146", portfolio_drawdown_nok: "-1000" }));
     expect(page(<StormWorld onPlain={none} />)).toMatch(/A bad storm: .14\.6%/);
+    const w = (id: string, shock_pct: string | null) => ({ holding_id: id, name: id, method: "dcf_bear", shock_pct, contribution_nok: null });
+    put("risk", { ...storm({ portfolio_shock_pct: "-0.1", holdings: [w("a", "0"), w("b", null)] }), correlation: { pairs: [{}], excluded: [] } });
+    const part = page(<StormWorld onPlain={none} />);
+    expect(part).toContain(WORDS.STORM_WORDS.tested(1, 2));
+    expect(part).toContain(WORDS.STORM_WORDS.under);
+    expect(part).toContain(WORDS.STORM_WORDS.noRopes);
   });
 
   it("Cushion: the gap is a fraction from the server, and a company with no guess shows none", () => {
-    const row = { holding_id: "h", name: "Test AS", price: "10", base: "8", valuation_currency: "NOK", zone: "base_to_bull", margin_of_safety_base: "-0.25" };
+    const row = { holding_id: "h", name: "Test AS", price: "10", base: "8", valuation_currency: "NOK", price_as_of: null, zone: "base_to_bull", margin_of_safety_base: "-0.25" };
     put("board", { rows: [row, { ...row, holding_id: "i", zone: "unavailable" }], zone_counts: { below_bear: 0, bear_to_base: 0, base_to_bull: 1, above_bull: 0, unavailable: 1 } });
     const h = page(<CushionWorld onPlain={none} />);
     expect(h.match(new RegExp(WORDS.CUSHION_WORDS.over("25.0%"), "g"))).toHaveLength(1);
-    expect(h.match(new RegExp(WORDS.CUSHION_WORDS.guess, "g"))).toHaveLength(1);
-    expect(h).toContain("0 of 2 sit on a cushion");
+    expect(h).toContain("0 of 1 under the middle guess · 1 with no guess");
+    put("board", { rows: [{ ...row, zone: "below_bear", margin_of_safety_base: "0.4" }], zone_counts: { below_bear: 1, bear_to_base: 0, unavailable: 0 } });
+    expect(page(<CushionWorld onPlain={none} />)).toContain(WORDS.CUSHION_WORDS.farUnder("40.0%"));
   });
 
   it("Reasons: what went off comes first", () => {
@@ -116,6 +127,9 @@ describe("the pages", () => {
     expect(h).toContain('data-metal="gold" data-coins="5"');
     expect(h).toContain('data-metal="silver" data-coins="0"');
     expect(h).toContain(WORDS.METAL_WORDS.spotFog);
+    expect(h).toContain(WORDS.METAL_WORDS.totalFog);
+    put("metals-overview", { total_oz_by_metal: { gold: "5", silver: "3" }, total_value_nok: "900", spots: [{ metal: "gold", available: true, price_nok_per_oz: "180" }], holdings: [] });
+    expect(page(<MetalWorld onPlain={none} />)).toContain(WORDS.METAL_WORDS.without("silver"));
   });
 
   it("The Wide Weather: a reading that is missing or old says so", () => {
@@ -125,17 +139,19 @@ describe("the pages", () => {
     const h = page(<WeatherWorld onPlain={none} />);
     expect(h).toContain(WORDS.WEATHER_WORDS.fog);
     expect(h.match(new RegExp(WORDS.WEATHER_WORDS.old, "g"))).toHaveLength(1);
+    expect(h).toContain(WORDS.WEATHER_WORDS.regionFog);
     expect(h).toContain('href="/sectors/Energy"');
     expect(h).not.toContain("Diversified");
   });
 
-  it("A trade: only your towers in it, and no sum when a share is not known", () => {
+  it("A trade: only your towers in it, and a share that is not known is fog", () => {
     const t = { holding_id: "h", name: "Test AS", sector: "Energy", weight_pct: "0", value_nok: "0", size_class: "tiny", wall: "brick", moat: "wide", thesis: "intact" };
     put("game-state", { towers: [t, { ...t, holding_id: "i", name: "Bank ASA", sector: "Financials" }] });
     const h = renderToStaticMarkup(<MemoryRouter initialEntries={["/sectors/Energy"]}><Routes><Route path="/sectors/:sector" element={<SectorWorld />} /></Routes></MemoryRouter>);
     expect(h).toContain("Test AS");
     expect(h).not.toContain("Bank ASA");
-    expect(h).not.toContain("Together");
+    expect(h).toContain("Share in fog");
+    expect(h).toContain("Wide moat");
   });
 
   it("outside the 3D world the page is left alone", () => {

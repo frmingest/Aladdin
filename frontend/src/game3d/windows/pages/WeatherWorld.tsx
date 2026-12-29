@@ -15,16 +15,17 @@ export default function WeatherWorld({ onPlain }: HallProps) {
   const m = q.data;
   if (!m) return waiting(q);
   const all = [...m.indicators, ...m.derived];
-  const regions = [...new Set(all.map((i) => i.region))].sort();
+  // Both skies are always named, so one that was never read shows as fog instead of vanishing.
+  const regions = [...new Set(["NO", "US", ...all.map((i) => i.region)])];
   // "Diversified Fund" is a fund bucket, not a trade: it has no page (same rule as the plain list).
   const trades = [...new Set((names.data ?? []).map((h) => h.sector).filter((s): s is string => Boolean(s) && s !== "Diversified Fund"))].sort();
   return (
     <Hall onPlain={onPlain} act={T.news}>
       {all.length === 0 && <p className="wp-line">{T.empty}</p>}
-      {regions.map((r) => (
+      {all.length > 0 && regions.map((r) => (
         <div key={r}>
           <h2>{T.region[r] ?? r}</h2>
-          <ul className="hall-cards">{all.filter((i) => i.region === r).map((i) => <li key={i.key}><Vane i={i} /></li>)}</ul>
+          {all.some((i) => i.region === r) ? <ul className="hall-cards">{all.filter((i) => i.region === r).map((i) => <li key={i.key}><Vane i={i} /></li>)}</ul> : <p className="wp-key">{T.regionFog}</p>}
         </div>
       ))}
       {all.length > 0 && <p className="wp-key">{T.key}</p>}

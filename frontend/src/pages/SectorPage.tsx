@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
+import { SECTOR_WORDS } from "../game3d/hallPagesWordsV1";
 import { useInWorld } from "../lib/worldFrame";
 import type { SectorResearch } from "../lib/types";
 import { PageHeader } from "../components/ui";
@@ -49,7 +50,7 @@ export default function SectorPage() {
           ← Macro
         </Link>
       )}
-      <PageHeader title={sector} subtitle="Sector research — Gemini + Google Search grounding." />
+      <PageHeader title={sector} subtitle={inWorld ? SECTOR_WORDS.about : "Sector research — Gemini + Google Search grounding."} />
       <ResearchPanel
         title={`${sector} sector`}
         snapshot={snapshot}

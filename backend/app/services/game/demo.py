@@ -184,7 +184,6 @@ def demo_game_state(version: str) -> GameStateOut:
         )
     now = datetime.now(timezone.utc)
     slot_of = {p.holding_id: slots.get(p.ticker) for p in overview.positions}
-    # The demo board stores margins as percent; the real board stores fractions.
     land = {}
     for r in demo_valuation_board().rows:
         land_slot = slot_of.get(r.holding_id)

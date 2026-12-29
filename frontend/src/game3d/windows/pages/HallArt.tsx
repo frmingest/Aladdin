@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { roadAt, type Drift, type Hill, HILL } from "../../../lib/townHall";
+import { useId, type ReactNode } from "react";
+import { HILL, ROAD, roadAt, type Drift, type Hill } from "../../../lib/townHall";
 import type { BoardZone, MacroRegime } from "../../../lib/types";
 import { LABEL_TOKENS as L, WINDOW_TOKENS as W } from "../../gameTokens";
 
@@ -12,9 +12,9 @@ function Art({ w, h, width, children, ...data }: { w: number; h: number; width?:
   return <svg viewBox={`0 0 ${w} ${h}`} width={width ?? w} aria-hidden focusable="false" className="hall-art" {...data}>{children}</svg>;
 }
 
-/** An account's chest: a coin for each 5% of everything you own. No known value is a chest in fog. */
-export function ChestArt({ coins }: { coins: number }) {
-  if (coins === 0) return <Art w={170} h={120} data-coins="unknown"><path d="M20 62h130v50H20z" {...fog} /><path d="M20 62c0-30 130-30 130 0" {...fog} /><Ask x={85} y={96} /></Art>;
+/** An account's chest: a coin for each 5% of everything you own. Nothing in it is an open, bare chest; null, no known value, is a chest in fog. */
+export function ChestArt({ coins }: { coins: number | null }) {
+  if (coins === null) return <Art w={170} h={120} data-coins="unknown"><path d="M20 62h130v50H20z" {...fog} /><path d="M20 62c0-30 130-30 130 0" {...fog} /><Ask x={85} y={96} /></Art>;
   return (
     <Art w={170} h={120} data-coins={coins}>
       <path d="M22 46L34 8h102l12 38z" fill={W.timberDark} {...line} />
@@ -26,25 +26,28 @@ export function ChestArt({ coins }: { coins: number }) {
   );
 }
 
-const flag = (x: number, y: number, fill: string) => <path d={`M${x} ${y}v-28h22l-5 6 5 6h-22`} fill={fill} {...line} />;
-/** Your return as a hill: solid ground above the start line, a hatched pit below it. The index is a dashed path with a round marker. */
+/** Your return as a hill: solid ground above the start line, a hatched pit below it. You are the climber at the end of it (a flag means "your reason stands" everywhere else). The index is a dashed path with a round marker. */
 export function HillArt({ hill }: { hill: Hill }) {
   const { w, h } = HILL;
+  const id = useId();
+  const over = `${id}over`;
+  const under = `${id}under`;
+  const pit = `${id}pit`;
   return (
     <Art w={w} h={h} width="100%">
       <defs>
-        <clipPath id="hall-over"><path d={`M0 0h${w}v${hill.zero}H0z`} /></clipPath>
-        <clipPath id="hall-under"><path d={`M0 ${hill.zero}h${w}v${h - hill.zero}H0z`} /></clipPath>
-        <pattern id="hall-pit" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v9" stroke={L.outline} strokeWidth="3" opacity="0.6" /></pattern>
+        <clipPath id={over}><path d={`M0 0h${w}v${hill.zero}H0z`} /></clipPath>
+        <clipPath id={under}><path d={`M0 ${hill.zero}h${w}v${h - hill.zero}H0z`} /></clipPath>
+        <pattern id={pit} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v9" stroke={L.outline} strokeWidth="3" opacity="0.6" /></pattern>
       </defs>
-      <path d={hill.area} fill={W.sack} clipPath="url(#hall-over)" />
-      <path d={hill.area} fill={W.slate} clipPath="url(#hall-under)" />
-      <path d={hill.area} fill="url(#hall-pit)" clipPath="url(#hall-under)" />
+      <path d={hill.area} fill={W.sack} clipPath={`url(#${over})`} />
+      <path d={hill.area} fill={W.slate} clipPath={`url(#${under})`} />
+      <path d={hill.area} fill={`url(#${pit})`} clipPath={`url(#${under})`} />
       <path d={`M0 ${hill.zero}h${w}`} {...line} strokeWidth={2} />
       {hill.other && <path d={hill.other} fill="none" {...line} strokeDasharray="7 7" />}
       <path d={hill.you} fill="none" {...line} strokeWidth={4.5} />
       {hill.otherEnd && <circle cx={hill.otherEnd.x} cy={hill.otherEnd.y} r="7" fill={L.plate} {...line} />}
-      {flag(hill.youEnd.x, hill.youEnd.y, W.teal)}
+      <g transform={`translate(${hill.youEnd.x} ${hill.youEnd.y})`}><path d="M-9-2L-5-20h10L9-2z" fill={W.teal} {...line} /><circle cy="-26" r="6.5" fill={W.sack} {...line} /></g>
     </Art>
   );
 }
@@ -66,9 +69,9 @@ export function SkyArt({ sky }: { sky: MacroRegime | "unknown" }) {
 export const RopeArt = () => <Art w={64} h={40}><path d="M8 6h11v30H8zM45 6h11v30H45z" fill={W.slate} {...line} /><path d="M19 16c9 7 17 7 26 0M19 23c9 7 17 7 26 0" fill="none" {...line} strokeWidth={3.5} stroke={W.timberDark} /></Art>;
 
 const pillow = (y: number) => <path d={`M18 ${y}c-9-6-9-14 0-18 20-5 84-5 104 0 9 4 9 12 0 18-20 5-84 5-104 0z`} fill={W.teal} {...line} />;
-/** What the price sits on: two cushions, one, a thin mat, or bare spikes. */
+/** What the price sits on: two cushions, one, a thin mat, or bare stone. */
 export function CushionArt({ zone }: { zone: BoardZone }) {
-  const seat = { below_bear: 48, bear_to_base: 68, base_to_bull: 80, above_bull: 70, unavailable: 84 }[zone];
+  const seat = { below_bear: 48, bear_to_base: 68, base_to_bull: 80, above_bull: 72, unavailable: 84 }[zone];
   return (
     <Art w={140} h={100} data-zone={zone}>
       {zone === "unavailable" ? (
@@ -78,7 +81,7 @@ export function CushionArt({ zone }: { zone: BoardZone }) {
           {zone === "below_bear" && <>{pillow(86)}{pillow(68)}</>}
           {zone === "bear_to_base" && pillow(86)}
           {zone === "base_to_bull" && <path d="M12 82h116v7H12z" fill={W.sack} {...line} />}
-          {zone === "above_bull" && <path d="M16 89l9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20 9-20 9 20z" fill={W.iron} {...line} strokeWidth={2} />}
+          {zone === "above_bull" && <><path d="M16 74h108v15H16z" fill={W.slate} {...line} /><path d="M52 74v15M88 74v15" fill="none" {...line} /></>}
           <g transform={`translate(0 ${seat})`}><path d="M46-6c-9-16 4-26 14-28h20c10 2 23 12 14 28z" fill={W.leather} {...line} /><path d="M58-34l-4-9h32l-4 9z" fill={W.sack} {...line} /></g>
         </>
       )}
@@ -91,10 +94,13 @@ export function CushionArt({ zone }: { zone: BoardZone }) {
 export function RoadArt({ distance, named }: { distance: number | null; named: boolean }) {
   const at = (pct: number) => 24 + pct * 2.72;
   const post = at(roadAt(0));
+  const past = distance === null ? 0 : distance > ROAD.max ? 1 : distance < ROAD.min ? -1 : 0;
   return (
     <Art w={320} h={70} width="100%" data-road={distance === null ? "unknown" : roadAt(distance).toFixed(1)}>
       <path d="M4 52h312v12H4z" fill={W.sack} {...line} /><path d="M14 58h292" fill="none" {...line} strokeWidth={2} strokeDasharray="10 9" />
       {named ? <path d={`M${post} 52V8M${post} 10h26l7 8-7 8h-26z`} fill={W.cream} {...line} /> : <><path d={`M${post - 14} 8h28v32h-28z`} {...fog} /><Ask x={post} y={32} /></>}
+      {past !== 0 && <path d={past > 0 ? "M300 8l12 8-12 8M284 16h26" : "M20 8L8 16l12 8M36 16H10"} fill="none" {...line} strokeWidth={4} />}
+      {named && distance === null && <><path d="M36 22h34v28H36z" {...fog} /><Ask x={53} y={45} /></>}
       {distance !== null && (
         <g transform={`translate(${at(roadAt(distance))} 0)`}><path d="M-16 28h32l-4 16h-24z" fill={W.timberLight} {...line} /><circle cx="-8" cy="47" r="6" fill={W.brass} {...line} /><circle cx="8" cy="47" r="6" fill={W.brass} {...line} /></g>
       )}

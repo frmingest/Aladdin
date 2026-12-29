@@ -15,7 +15,7 @@ export function ouncesPerCoin(ounces: readonly number[]): number {
 }
 export const coinsForOunces = (oz: number, per: number): number => (oz > 0 ? Math.max(1, Math.round(oz / per)) : 0);
 
-export const HILL = { w: 600, h: 190, pad: 26 } as const;
+export const HILL = { w: 700, h: 190, pad: 26 } as const;
 export interface Hill {
   /** Your return, as an SVG path, and the same line closed down to the start line. */
   you: string;
@@ -26,6 +26,8 @@ export interface Hill {
   zero: number;
   youEnd: { x: number; y: number };
   otherEnd: { x: number; y: number } | null;
+  /** The day the index joins, when that is later than your first day. */
+  otherFrom: string | null;
 }
 
 /** The return series as a hill. Null when there are fewer than two days with a return. */
@@ -36,7 +38,8 @@ export function hill(series: readonly DailyValue[], withOther: boolean): Hill | 
   const other = days.map((d) => (withOther && d.benchmark_return_pct !== null ? Number(d.benchmark_return_pct) : null));
   const all = [0, ...you, ...other.filter((v): v is number => v !== null)];
   const min = Math.min(...all);
-  const span = Math.max(...all) - min || 1;
+  // At least ten points tall, so half a percent never looks like a mountain.
+  const span = Math.max(Math.max(...all) - min, 10);
   const x = (i: number) => +(HILL.pad + (i / (days.length - 1)) * (HILL.w - 2 * HILL.pad)).toFixed(1);
   const y = (v: number) => +(HILL.h - HILL.pad - ((v - min) / span) * (HILL.h - 2.4 * HILL.pad)).toFixed(1);
   const path = (vs: readonly (number | null)[]) => vs.map((v, i) => (v === null ? "" : `${i === 0 || vs[i - 1] === null ? "M" : "L"}${x(i)} ${y(v)}`)).join("");
@@ -50,6 +53,7 @@ export function hill(series: readonly DailyValue[], withOther: boolean): Hill | 
     zero: y(0),
     youEnd: { x: x(end), y: y(you[end]) },
     otherEnd: last < 0 ? null : { x: x(last), y: y(other[last]!) },
+    otherFrom: last < 0 || other[0] !== null ? null : days[other.findIndex((v) => v !== null)].on,
   };
 }
 

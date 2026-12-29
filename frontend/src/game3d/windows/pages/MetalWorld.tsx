@@ -17,9 +17,13 @@ export default function MetalWorld({ onPlain }: HallProps) {
   if (!m) return waiting(q);
   const oz = METALS.map((k) => Number(m.total_oz_by_metal[k] ?? 0));
   const per = ouncesPerCoin(oz);
+  const priced = (k: (typeof METALS)[number]) => m.spots.some((s) => s.metal === k && s.available && s.price_nok_per_oz !== null);
+  const held = METALS.filter((_, i) => oz[i] > 0);
+  // The server leaves a metal without a price out of the total, so the line says so.
+  const without = held.filter((k) => !priced(k));
   return (
     <Hall onPlain={onPlain} act={T.add}>
-      <p className="wp-line">{T.total}: <span className="tabular">{metalsValueText(m)}</span></p>
+      <p className="wp-line">{without.length > 0 && without.length === held.length ? T.totalFog : <>{without.length > 0 ? T.without(T.name[without[0]].toLowerCase()) : T.total}: <span className="tabular">{metalsValueText(m)}</span></>}</p>
       <ul className="hall-floor piles">
         {METALS.map((k, i) => {
           const spot = m.spots.find((s) => s.metal === k);

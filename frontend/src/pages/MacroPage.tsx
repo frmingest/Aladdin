@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
+import { useInWorld } from "../lib/worldFrame";
 import type { Holding, MacroResearch } from "../lib/types";
 import { PageHeader } from "../components/ui";
 import { ResearchPanel } from "../components/ResearchPanel";
@@ -17,6 +18,8 @@ import { MacroIndicatorsPanel } from "../components/MacroIndicatorsPanel";
  * — only per-sector research scoped by the sectors actually held.
  */
 export default function MacroPage() {
+  // The 3D picture's button says "Read the news behind it", so there the news comes first.
+  const inWorld = useInWorld();
   const [snapshot, setSnapshot] = useState<MacroResearch | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -51,6 +54,7 @@ export default function MacroPage() {
     ),
   ).sort();
 
+  const indicators = <div className="mb-6"><MacroIndicatorsPanel /></div>;
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
       <PageHeader
@@ -58,9 +62,7 @@ export default function MacroPage() {
         subtitle="Official rates, inflation and currency data, plus evidence-first macro & geopolitical research."
       />
 
-      <div className="mb-6">
-        <MacroIndicatorsPanel />
-      </div>
+      {!inWorld && indicators}
 
       <div className="mb-6">
         <ResearchPanel
@@ -72,6 +74,8 @@ export default function MacroPage() {
           emptyHint="Needs a real GOOGLE_AI_STUDIO_API_KEY set on the backend."
         />
       </div>
+
+      {inWorld && indicators}
 
       <div>
         <h2 className="section-title">

@@ -206,6 +206,11 @@ def test_demo_percentages_use_the_same_units_as_the_real_services(client):
     for r in client.get("/watchlist").json()["rows"]:
         if r["margin_of_safety_base"] is not None:
             assert abs(float(r["margin_of_safety_base"])) < 1
+    holding_id = rows[0]["holding_id"]
+    valuation = client.get(f"/valuation/holdings/{holding_id}").json()
+    assert 0 < float(valuation["reverse_dcf_implied_growth"]) < 1
+    assert 0 < float(valuation["equity_risk_premium"]) < 1
+    assert {i["change_kind"] for i in client.get("/macro/indicators").json()["indicators"]} == {"pp"}
     stress = client.get("/risk/portfolio").json()["stress"]
     assert float(stress["portfolio_shock_pct"]) == pytest.approx(
         float(stress["portfolio_drawdown_nok"]) / float(stress["total_value_considered_nok"]), abs=0.0001
