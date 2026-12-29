@@ -1,14 +1,15 @@
 import { useId } from "react";
-import type { FortressMoat, FortressSize, FortressWall } from "../../../lib/types";
-import { LABEL_TOKENS as L, WINDOW_TOKENS as W } from "../../gameTokens";
+import type { FortressMoat, FortressSize, FortressThesis, FortressWall } from "../../../lib/types";
+import { LABEL_TOKENS as L, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../gameTokens";
 import { SIZE_HEIGHT, SIZE_RADIUS, WALL_LOOK } from "../../towerLook";
 
 /**
  * One tower, drawn from the same tables as the 3D towers (`towerLook.ts`): height and width are its share of the portfolio,
- * the wall is its balance sheet, the water at its foot is its moat, a torn banner is a tripwire that went off. Each has its own
- * shape, so colour is never needed. Not known is a pale tower with a "?".
+ * the wall is its balance sheet, the water at its foot is its moat, the flag is its written reason: whole when it stands, a pennant
+ * with "!" when something changed, a snapped pole when a tripwire went off, and no flag when nothing is written. Each has its own
+ * shape, so colour is never needed. Not known is a pale tower with a "?"; its flag still flies.
  */
-export function TowerArt({ size, wall, moat, torn = false, scale = 1 }: { size: FortressSize; wall: FortressWall; moat: FortressMoat; torn?: boolean; scale?: number }) {
+export function TowerArt({ size, wall, moat, thesis, scale = 1 }: { size: FortressSize; wall: FortressWall; moat: FortressMoat; thesis: FortressThesis; scale?: number }) {
   const clip = useId();
   const h = SIZE_HEIGHT[size] * 9;
   const w = SIZE_RADIUS[size] * 28;
@@ -43,12 +44,16 @@ export function TowerArt({ size, wall, moat, torn = false, scale = 1 }: { size: 
       ) : (
         <path d={`M${80 - 8} ${base}v-15a8 8 0 0 1 16 0v15z`} fill={L.outline} />
       )}
-      {!fog && (
-        <>
-          <path d={`M80 ${top - 2}v-20`} stroke={L.outline} strokeWidth="3.500" strokeLinecap="round" />
-          <path d={torn ? `M81 ${top - 21}h20l-7 4 5 4-9 1-3 6-6-3z` : `M81 ${top - 21}h24l-6 7 6 7H81z`} fill={W.teal} stroke={L.outline} strokeWidth="2.500" strokeLinejoin="round" />
-        </>
-      )}
+      <g stroke={L.outline} strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round">
+        {thesis === "intact" && <path d={`M80 ${top - 2}v-20h24l-6 7 6 7H80`} fill={W.teal} />}
+        {thesis === "review" && (
+          <>
+            <path d={`M80 ${top - 2}v-23l30 9-30 9`} fill={L.nowPlate} />
+            <path d={`M87 ${top - 19}v5M87 ${top - 11.500}v.1`} fill="none" />
+          </>
+        )}
+        {thesis === "breached" && <path d={`M80 ${top - 2}v-9l9-9 9 5M89 ${top - 20}l17 9-4 4 5 5-9-1-3 6-13-15`} fill={T.wax} />}
+      </g>
       <path d="M0 151h160v25H0z" fill={W.sack} />
       <path d="M0 151h160" stroke={L.outline} strokeWidth="3" />
       {(moat === "wide" || moat === "narrow") && (

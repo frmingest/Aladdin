@@ -212,7 +212,8 @@ export function yourPriceGate(row: WatchlistRow | null): Gate {
   return { ...base, status: m.status, reading: m.reading, facts };
 }
 
-export function verdictGate(rating: VerdictRating | null): Gate {
+/** `word` says how to write a rating (lib/verdictWord.ts); the exact word unless told otherwise. */
+export function verdictGate(rating: VerdictRating | null, word: (rating: string) => string = (w) => w): Gate {
   const base = {
     id: "verdict" as const,
     title: "Analyst's word",
@@ -221,13 +222,13 @@ export function verdictGate(rating: VerdictRating | null): Gate {
     business: true,
   };
   if (rating === "Strong Buy" || rating === "Buy") {
-    return { ...base, status: "open", reading: `The stored analysis rates it "${rating}". That is the model's reading of the evidence, not a computed figure.`, facts: [`Stored verdict: ${rating}`] };
+    return { ...base, status: "open", reading: `The stored analysis rates it "${word(rating)}". That is the model's reading of the evidence, not a computed figure.`, facts: [`Stored verdict: ${word(rating)}`] };
   }
   if (rating === "Hold") {
-    return { ...base, status: "ajar", reading: 'The stored analysis rates it "Hold": decent, not compelling.', facts: ["Stored verdict: Hold"] };
+    return { ...base, status: "ajar", reading: `The stored analysis rates it "${word(rating)}": decent, not compelling.`, facts: [`Stored verdict: ${word(rating)}`] };
   }
   if (rating === "Sell" || rating === "Avoid") {
-    return { ...base, status: "closed", reading: `The stored analysis rates it "${rating}".`, facts: [`Stored verdict: ${rating}`] };
+    return { ...base, status: "closed", reading: `The stored analysis rates it "${word(rating)}".`, facts: [`Stored verdict: ${word(rating)}`] };
   }
   return { ...base, status: "unknown", reading: "No analysis has been run for this company yet.", facts: [] };
 }
@@ -359,6 +360,7 @@ export interface StoreInput {
   metrics: HoldingMetrics | null;
   /** Milliseconds since epoch; injected so tests are deterministic. */
   now?: number;
+  word?: (rating: string) => string;
 }
 
 export function analysisAgeDays(analysis: AnalysisRun | null, fallbackIso: string | null, now = Date.now()): number | null {
@@ -380,14 +382,14 @@ export function analystMoat(analysis: AnalysisRun | null, row: WatchlistRow | nu
 }
 
 export function buildGates(input: StoreInput): Gate[] {
-  const { instrumentType, row, valuation, analysis, thesis, metrics, now } = input;
+  const { instrumentType, row, valuation, analysis, thesis, metrics, now, word } = input;
   return [
     moatGate(analystMoat(analysis, row)),
     wallsGate(instrumentType, valuation, metrics),
     earningsGate(instrumentType, valuation, metrics),
     priceGate(valuation, row),
     yourPriceGate(row),
-    verdictGate(analystVerdict(analysis, row)),
+    verdictGate(analystVerdict(analysis, row), word),
     thesisGate(thesis ? thesis.status : null),
     evidenceGate(analysisAgeDays(analysis, row?.analyzed_at ?? null, now)),
   ];

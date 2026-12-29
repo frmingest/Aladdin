@@ -15,6 +15,8 @@
 .wp-stand .ww-tag { align-self: center; width: calc(100% - 1rem); max-width: 14rem; min-height: 4.4rem; justify-content: center; margin: 0.35rem 0 0.8rem; }
 .wp-stand:hover .ww-tag, .wp-stand:focus-visible .ww-tag { background: var(--ww-now); }
 .wp-stand:hover .ww-tag b { text-decoration: underline; text-underline-offset: 3px; }
+.wp-stand:focus-visible { outline: 3px solid var(--ww-line) !important; outline-offset: -5px !important; }
+.wp-flag { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .wp-wait p { margin-bottom: 0.5rem; font-size: 0.9rem; }
 .wp-wait ul { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .wp .ww-name { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
@@ -33,7 +35,11 @@
 .wp-load { display: grid; gap: 0.7rem; }
 .wp-wagon { position: relative; display: flex; align-items: flex-end; gap: 3px; margin-bottom: 1.6rem; padding: 0 0.6rem; border-bottom: 14px solid var(--ww-timber); box-shadow: 0 3px 0 var(--ww-line); }
 .wp-crate { flex: 0 1 0; min-width: 0; display: grid; place-items: center; height: 5.4rem; overflow: hidden; border: 3px solid var(--ww-line); border-bottom: 0; background: linear-gradient(var(--ww-timber-dark), var(--ww-timber-dark)) 0 1.1rem / 100% 3px no-repeat, linear-gradient(var(--ww-timber-dark), var(--ww-timber-dark)) 0 3.9rem / 100% 3px no-repeat, var(--ww-timber-light); }
+.wp-crate { container-type: inline-size; }
+.wp-crate.fog { border-style: dashed; border-color: var(--ww-fog-rim); background: var(--ww-fog); }
+.wp em { font-style: normal; font-weight: 800; text-align: center; }
 .wp-crate i { display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid var(--ww-line); border-radius: 8px; background: var(--ww-sack); }
+@container (max-width: 44px) { .wp-crate i { width: 100%; height: auto; min-height: 26px; border-width: 2px; border-radius: 4px; } .wp-crate i svg { width: 80%; height: auto; } }
 .wp-wheel { position: absolute; left: 12%; top: calc(100% - 2px); width: 40px; height: 40px; border: 7px solid var(--ww-timber-dark); outline: 3px solid var(--ww-line); border-radius: 50%; background: var(--ww-brass); }
 .wp-wheel.right { left: auto; right: 12%; }
 .wp-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.4rem 1rem; margin-top: 0.8rem; }

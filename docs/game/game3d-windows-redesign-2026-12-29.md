@@ -163,7 +163,7 @@ Scored 0 to 3 by `game-ux-designer` on 2026-12-29, from pictures of `main` with 
 
 | Order | Windows | Score now |
 |---|---|---|
-| 1, in this PR | Sal's counter, Hype Booth | 1, 1 |
+| 1, PR #591 | Sal's counter, Hype Booth | 1, 1 |
 | 2, next | Talk card, writing desk, old books, quests, "Where to?" | 0 |
 | 2, next | Realm; framed Roll Call, holding page and Big Board | 1 |
 | 3, after that | Hourglass (only its empty state was seen) | 0 |
@@ -218,23 +218,27 @@ Faiz chose "Yes, roll it out" on 2026-12-29.
 - `WorldPanel.tsx` is a stall front: cloth, a hanging board, a counter with "Where to?" and "Open in Plain view". A shutter covers the page until it has loaded.
 - The board uses the world's own name for a place, and the company's name on a holding. The page does not repeat its title.
 - `world-paper.css` re-points the app's colour variables for framed pages (`data-world`) and for the panels in the world (`.g3d-panel`). `worldPaper.test.ts` ties them to the kit's tokens and checks 4.5:1.
-- Escape inside the page goes back to "Where to?". Links keep you inside the frame.
+- Escape inside the page goes back to "Where to?". In a text field Escape only leaves the field. Links keep you inside the frame.
+- While a page is open the 3D view behind it stops redrawing, so the page gets the machine. The gain was not measured.
 
 **The three pages**
 
 | Page | Visual verb and scene | Fact drawn | Before | After |
 |---|---|---|---|---|
-| Roll Call | Call the roll: every company answers from the wall | height is share, stone is balance sheet, water is moat, torn flag is a tripwire that went off | 1 | 3 |
+| Roll Call | Call the roll: every company answers from the wall | height is share, stone is balance sheet, water is moat, flag is your written reason | 1 | 2 to 3 |
 | A holding | Stand at the foot of its tower | the same tower, seven plates beside it | 1 | 2 |
-| The Big Board | Read the slate, look at the wagon | crate width is share of the purse | 1 | 3 |
+| The Big Board | Read the slate, look at the wagon | crate width is share of the purse | 1 | 2 |
 
-- The scores after are the builder's own until the reviewers' scores are in the PR.
+- Scores after are from `game-ux-designer` and `game-designer`. Both gave Roll Call 2, and 3 once their blockers were fixed. The fixes are in; they have not scored it again.
+- **Flags:** whole when your why stands, a pennant with "!" when something changed, a snapped pole when a tripwire went off, none when nothing is written. The plate and the screen-reader name say it too, and fog never hides it.
+- **Share of zero:** the server counts a missing price as zero, so these pages show it as fog (issue #593).
 - **Plain view:** "Plain list" on Roll Call and the Big Board; "Every number behind it" and "Open in Plain view" on a holding.
 - **Unknown:** pale plates with dashed edges and "?". The Big Board does not say "Nothing pinned up" before the tripwires are read.
-- **Rating words:** in a framed page the analyst's rating reads "Analyst loved it / liked it / lukewarm / against it / dead against it". Five words for five ratings, so a change always shows. The exact word is in Plain view. This covers the badge, the verdict card and the Hall of Records; prose written by the analysis is not rewritten (issue #375).
-- **Taps, clicked in a headless browser with the window open:** Roll Call to a holding: 1. The Big Board: 0.
+- **Rating words:** in a framed page the analyst's rating reads "Analyst loved it / liked it / lukewarm / against it / dead against it". Five words for five ratings, so a change always shows. The exact word is in Plain view. This covers the badge, the verdict card, a store's gate, the Hall of Records and the Big Board's pinned note; prose written by the analysis is not rewritten (issue #375).
+- **Taps, clicked in a headless browser with the window open:** Roll Call to a holding: 1. The Big Board: 0. From a cold load: the Big Board 2, a holding 3, which is over the target of 2.
 
 **Not done**
-- The other panels wear the new look but have no picture of their own: issue #592.
+- The other panels wear the new look but have no picture of their own: issue #592. The UX review scores them 1, below the standard's 2. This is a recorded exception.
 - The lower part of a holding's page is still the normal cards, on parchment.
 - **Not seen:** a real graphics card, a real phone, or real data.
+- In sample data the towers and the thesis page disagree about one tripwire, so the Big Board can say "Nothing pinned up" while a flag is down. On real data both start from the same status (`rules.py`), but that was not tried.

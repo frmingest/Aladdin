@@ -6,7 +6,7 @@ import { formatDate, formatPct100 } from "../../../lib/format";
 import { portfolioValueText } from "../../../lib/headlines";
 import { useCachedQuery } from "../../../lib/queryCache";
 import type { FortressMoat, MonitorRow, PortfolioOverview } from "../../../lib/types";
-import { VIEWS, cratesFor, type AllocationView } from "../../../lib/worldPages";
+import { VIEWS, cratesFor, type AllocationView, type Crate } from "../../../lib/worldPages";
 import { SHELL_VARS } from "../shell";
 import { BOARD_WORDS as T, PAGE_WORDS } from "../../worldPagesWordsV1";
 import { MarkArt } from "../GoodsArt";
@@ -55,7 +55,7 @@ export default function BigBoardWorld({ onPlain }: { onPlain: () => void }) {
           <ul>
             {notes.map((n) => (
               <li key={n.id}>
-                {n.to ? <Link to={n.to}><b>{n.title}</b>{n.detail && <span>{n.detail}</span>}</Link> : <p><b>{n.title}</b>{n.detail && <span>{n.detail}</span>}</p>}
+                {n.to ? <Link to={n.to}><b>{plainNote(n.title)}</b>{n.detail && <span>{n.detail}</span>}</Link> : <p><b>{plainNote(n.title)}</b>{n.detail && <span>{n.detail}</span>}</p>}
               </li>
             ))}
             {notes.length === 0 && thesis.data && <li><p>{T.allClear}</p></li>}
@@ -72,11 +72,11 @@ export default function BigBoardWorld({ onPlain }: { onPlain: () => void }) {
           </div>
         </div>
         <div className="wp-wagon" aria-hidden>
-          {crates.map((c) => <span key={c.key} className="wp-crate" style={{ flexGrow: Math.max(c.pct, 0) }}><i><MarkArt mark={c.mark} size={26} /></i></span>)}
+          {crates.map((c) => <span key={c.key} className={`wp-crate${c.unknown ? " fog" : ""}`} style={{ flexGrow: Math.max(c.pct, 0) }}><i><Mark mark={c.mark} size={26} /></i></span>)}
           <b className="wp-wheel" /><b className="wp-wheel right" />
         </div>
         <ul className="wp-legend">
-          {crates.map((c) => <li key={c.key}><MarkArt mark={c.mark} /><b>{c.label}</b><span className="tabular">{c.pctText}</span><span className="tabular">{c.value}</span></li>)}
+          {crates.map((c) => <li key={c.key}><Mark mark={c.mark} size={18} /><b>{c.label}</b><span className="tabular">{c.pctText}</span><span className="tabular">{c.value}</span></li>)}
         </ul>
         <p className="wp-key">{T.wagonWhy}</p>
       </div>
@@ -97,6 +97,11 @@ export default function BigBoardWorld({ onPlain }: { onPlain: () => void }) {
     </section>
   );
 }
+
+const Mark = ({ mark, size }: { mark: Crate["mark"]; size: number }) => (typeof mark === "number" ? <em className="tabular">{mark}</em> : <MarkArt mark={mark} size={size} />);
+
+/** The rule engine's own sentence, without the rating words. */
+const plainNote = (s: string) => s.replace(/^Latest analysis rates (\d+) holding\(s\) Sell or Avoid/, (_, n: string) => T.against(n));
 
 /** The water alone, by width: a tower's moat without its tower. */
 function MoatArt({ moat }: { moat: FortressMoat }) {

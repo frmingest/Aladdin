@@ -22,6 +22,7 @@ import {
   shopFront,
   type Gate,
 } from "../lib/marketplace";
+import { useVerdictWord } from "../lib/verdictWord";
 import {
   METRIC_LABELS,
   MONEY_METRICS,
@@ -94,6 +95,7 @@ function fmtPrice(v: number | null, currency: string | null): string {
 
 export default function MarketStorePage() {
   const { holdingId = "" } = useParams();
+  const word = useVerdictWord();
   const [data, setData] = useState<StoreData | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -129,6 +131,7 @@ export default function MarketStorePage() {
       analysis: data.analysis,
       thesis: data.thesis,
       metrics: data.metrics,
+      word,
     });
     const verdict = judgeStore(gates);
     return {
@@ -137,7 +140,7 @@ export default function MarketStorePage() {
       ladder: buildLadder(data.valuation, data.row),
       steps: nextSteps(gates, data.valuation),
     };
-  }, [data]);
+  }, [data, word]);
 
   if (!data && loading) return <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6"><EmptyState>The merchant is counting his stock…</EmptyState></div>;
   if (!data || !view) return null;
@@ -303,7 +306,7 @@ export default function MarketStorePage() {
           <details className="mt-3 text-sm text-ink-muted">
             <summary className="cursor-pointer text-ink">How the gates are read ({MARKET_RULES_VERSION})</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Moat, analyst word: the stored analysis (Wide / Narrow / None; Strong Buy or Buy, Hold, Sell or Avoid). These are the model&apos;s readings of cited evidence.</li>
+              <li>Moat, analyst word: the stored analysis (Wide / Narrow / None; {["Strong Buy", "Buy", "Hold", "Sell", "Avoid"].map(word).join(", ")}). These are the model&apos;s readings of cited evidence.</li>
               <li>
                 Walls: net debt / EBITDA up to {MARKET_RULES.debtOpenMax}× is open, up to {MARKET_RULES.debtAjarMax}× ajar, above that closed; interest cover under {MARKET_RULES.interestCoverMin}× lowers it one step. Net cash is open. Banks and funds are not judged this way.
               </li>

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDemoMode } from "../lib/demoMode";
 import { WorldFrameContext, inWorldFrame, tellWorld } from "../lib/worldFrame";
 import { FRAME_WORDS } from "../game3d/frameWordsV1";
@@ -501,11 +501,23 @@ function WorldFrameLayout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
   // A layout effect, so it goes out before the page's own header adds its title.
   useLayoutEffect(() => tellWorld({ aladdinWorld: "title", title: "", path: pathname }), [pathname]);
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(pathname);
+  // The link you pressed is gone on the next page: put the keyboard at its top instead of nowhere.
+  useEffect(() => {
+    if (first.current === pathname) return;
+    first.current = pathname;
+    main.current?.focus();
+  }, [pathname]);
   useEffect(() => {
     document.documentElement.dataset.world = "on";
     tellWorld({ aladdinWorld: "ready" });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) tellWorld({ aladdinWorld: "close" });
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector('[role="dialog"], [role="tooltip"]')) return;
+      // In a field Escape only steps out of it: closing the window here would throw away what was typed.
+      const el = document.activeElement;
+      if (el instanceof HTMLElement && el.matches('input, textarea, select, [contenteditable="true"]')) el.blur();
+      else tellWorld({ aladdinWorld: "close" });
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -517,7 +529,7 @@ function WorldFrameLayout({ children }: { children: React.ReactNode }) {
     <WorldFrameContext.Provider value={true}>
       <div className="min-h-screen">
         {demoMode === true && <p role="note" className="world-sample">{FRAME_WORDS.sample}</p>}
-        <main className="mx-auto max-w-6xl px-2 pt-2">{children}</main>
+        <main ref={main} tabIndex={-1} className="mx-auto max-w-6xl px-2 pt-2 focus:outline-none">{children}</main>
       </div>
     </WorldFrameContext.Provider>
   );

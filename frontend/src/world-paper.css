@@ -40,7 +40,7 @@
 /* The board over the window already says the page's name. */
 :root[data-world][data-world] .ui-page-header { margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 0; }
 :root[data-world][data-world] .ui-page-header::after { content: none; }
-:root[data-world][data-world] .ui-page-header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root[data-world][data-world] :is(.ui-page-header, .game-banner) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 :root[data-world][data-world] .ui-card,
 .g3d-panel.g3d-panel.g3d-panel .ui-card {
@@ -68,7 +68,7 @@
 :root[data-world][data-world] .ui-btn-danger { color: rgb(var(--c-negative)); }
 
 /* Tabs are crate signs, like Sal's shelves: the open one hangs lower and is gold. */
-:root[data-world][data-world] .ui-tabbar { gap: 0.35rem; padding-block: 0.35rem 0.6rem; border-bottom: 0; }
+:root[data-world][data-world] .ui-tabbar { top: 0; gap: 0.35rem; padding-block: 0.35rem 0.6rem; border-bottom: 0; }
 :root[data-world][data-world] .ui-tab { min-height: 38px; padding: 0.3rem 0.8rem; border: 2.5px solid var(--wp-line); border-radius: 6px; color: rgb(var(--c-ink)); background: var(--wp-sack); box-shadow: none; }
 :root[data-world][data-world] .ui-tab:is([aria-selected="true"], [aria-current="page"]) { color: rgb(var(--c-ink)); background: var(--wp-now); transform: translateY(4px); box-shadow: 0 3px 0 var(--wp-line); }
 

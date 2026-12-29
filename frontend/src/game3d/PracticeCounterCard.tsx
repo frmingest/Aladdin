@@ -43,11 +43,11 @@ export default function PracticeCounterCard({ onPick, onClose }: { onPick: () =>
         ref={first}
         type="button"
         onClick={onPick}
-        className="g3d-card flex w-full items-center gap-3 text-left hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f2d27a]"
+        className="g3d-card flex w-full items-center gap-3 text-left hover:bg-accent-subtle"
       >
         <span aria-hidden className="text-3xl">🍋</span>
         <span className="flex-1">
-          <span className="block font-semibold text-[#fff1cf]">{w.company.name}</span>
+          <span className="block font-semibold text-ink">{w.company.name}</span>
           <span className="g3d-muted block">{w.company.what}</span>
         </span>
         {/* The key only means something with a keyboard: no keycap on a touch screen. */}

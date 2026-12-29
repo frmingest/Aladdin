@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { VerdictBadge } from "../../../components/ui";
 import { setCached } from "../../../lib/queryCache";
-import type { DecisionRecord, FortressMoat, FortressSize, FortressWall, GameState, GameTower, Holding, PortfolioOverview } from "../../../lib/types";
+import type { DecisionRecord, FortressMoat, FortressSize, FortressThesis, FortressWall, GameState, GameTower, Holding, PortfolioOverview } from "../../../lib/types";
 import { verdictLine } from "../../../lib/rituals";
 import { WorldFrameContext } from "../../../lib/worldFrame";
 import { FRAME_WORDS, VERDICT_WORLD, VERDICT_WORLD_ENDS, VERDICT_WORLD_NONE } from "../../frameWordsV1";
@@ -52,8 +52,8 @@ describe("VerdictBadge", () => {
 });
 
 describe("TowerArt", () => {
-  const art = (wall: FortressWall, moat: FortressMoat, size: FortressSize, torn = false) =>
-    renderToStaticMarkup(<TowerArt wall={wall} moat={moat} size={size} torn={torn} />).replace(/data-[a-z]+="[^"]*"|id="[^"]*"|url\([^)]*\)|(fill|stroke)="[^"]*"/g, "");
+  const art = (wall: FortressWall, moat: FortressMoat, size: FortressSize, thesis: FortressThesis = "intact") =>
+    renderToStaticMarkup(<TowerArt wall={wall} moat={moat} size={size} thesis={thesis} />).replace(/data-[a-z]+="[^"]*"|id="[^"]*"|url\([^)]*\)|(fill|stroke)="[^"]*"/g, "");
   it("every wall, moat and size has its own shape, not just its own colour", () => {
     const walls: FortressWall[] = ["basalt", "granite", "brick", "timber", "rotted", "unsurveyed"];
     expect(new Set(walls.map((w) => art(w, "wide", "medium"))).size).toBe(walls.length);
@@ -61,7 +61,9 @@ describe("TowerArt", () => {
     expect(new Set(moats.map((m) => art("brick", m, "medium"))).size).toBe(4);
     const sizes: FortressSize[] = ["great", "medium", "small", "tiny"];
     expect(new Set(sizes.map((s) => art("brick", "wide", s))).size).toBe(4);
-    expect(art("brick", "wide", "medium", true)).not.toBe(art("brick", "wide", "medium"));
+    const flags: FortressThesis[] = ["intact", "review", "breached", "not_analyzed"];
+    expect(new Set(flags.map((f) => art("brick", "wide", "medium", f))).size).toBe(4);
+    expect(art("unsurveyed", "wide", "medium", "breached")).not.toBe(art("unsurveyed", "wide", "medium", "intact"));
   });
   it("unknown is a question mark, never a guess", () => {
     expect(art("unsurveyed", "wide", "medium")).toContain(">?<");
@@ -78,9 +80,16 @@ describe("the pages", () => {
     setCached("game-state", { towers: [tower()] } as unknown as GameState);
     const h = page(<RollCallWorld onPlain={none} />);
     expect(h.match(/href="\/holdings\/h1"/g)).toHaveLength(1);
-    expect(h).toContain("Test AS. Medium,");
+    expect(h).toMatch(/aria-label="Test AS\. [^"]*Brick\. Wide moat"/);
     expect(h).toContain(ROLL_WORDS.waiting);
     expect(h).toContain("1 tower, present!");
+    setCached("game-state", { towers: [tower({ thesis: "breached", weight_pct: "0" })] } as unknown as GameState);
+    const down = page(<RollCallWorld onPlain={none} />);
+    expect(down).toContain("1 tower. 1 tripwire went off.");
+    expect(down).toMatch(/aria-label="[^"]*Tripwire went off"/);
+    expect(down).toContain(ROLL_WORDS.shareUnknown);
+    setCached("game-state", { towers: [] } as unknown as GameState);
+    expect(page(<RollCallWorld onPlain={none} />)).not.toContain("present");
   });
 
   const overview = (over: object = {}) => ({
@@ -95,6 +104,10 @@ describe("the pages", () => {
     const h = page(<BigBoardWorld onPlain={none} />);
     expect(h).toContain(BOARD_WORDS.allClear);
     expect(h).toContain("In fog");
+    setCached("overview", overview({ summary: [{ tone: "warn", text: "Latest analysis rates 2 holding(s) Sell or Avoid (9.0% of the portfolio): A, B." }] }));
+    const noted = page(<BigBoardWorld onPlain={none} />);
+    expect(noted).toContain(BOARD_WORDS.against("2"));
+    expect(noted).not.toMatch(/Sell|Avoid/);
   });
   it("the Big Board says when values are missing, and points an empty purse to one place", () => {
     setCached("overview", overview({ positions_missing_value: 2 }));

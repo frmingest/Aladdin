@@ -711,7 +711,7 @@ export default function HoldingDetailPage() {
       />
 
       {/* The sector research page is about companies; a fund has no such page worth a link. */}
-      {holding.sector && !isFund && (
+      {!inWorld && holding.sector && !isFund && (
         <Link
           to={`/sectors/${encodeURIComponent(holding.sector)}`}
           className="mb-6 inline-block text-sm text-accent hover:text-accent-hover"
@@ -824,6 +824,12 @@ export default function HoldingDetailPage() {
           </Button>
         </div>
       </Card>
+      {/* Inside the 3D world the tower comes first, so the way to the sector page is at the bottom. */}
+      {inWorld && holding.sector && !isFund && (
+        <Link to={`/sectors/${encodeURIComponent(holding.sector)}`} className="mt-6 inline-block text-sm text-accent hover:text-accent-hover">
+          {holding.sector} sector research →
+        </Link>
+      )}
     </div>
   );
 }

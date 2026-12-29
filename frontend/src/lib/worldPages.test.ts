@@ -26,6 +26,7 @@ describe("cratesFor", () => {
     const c = cratesFor(o, "sector");
     expect(c.map((x) => [x.key, x.pct])).toEqual([["Technology", 75], ["Energy", 25]]);
     expect(new Set(c.map((x) => x.mark)).size).toBe(2);
+    expect(cratesFor(o, "account").map((x) => x.mark)).toEqual([1, 2]);
   });
   it("an account's share is its value over the total, and a zero total never divides", () => {
     expect(cratesFor(o, "account").map((c) => [c.label, c.pct])).toEqual([["Big", 75], ["Small", 25]]);

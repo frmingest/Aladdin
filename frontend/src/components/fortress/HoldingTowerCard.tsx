@@ -5,6 +5,8 @@ import { useGameMode } from "../../lib/gameMode";
 import type { GameTower } from "../../lib/types";
 import { useInWorld } from "../../lib/worldFrame";
 import HoldingAdvisorsCard from "./HoldingAdvisorsCard";
+import { HOLDING_WORDS, PAGE_WORDS } from "../../game3d/worldPagesWordsV1";
+import { Button } from "../ui";
 import TowerSurvey from "./TowerSurvey";
 
 const HoldingWorldCard = lazy(() => import("../../game3d/windows/pages/HoldingWorldCard"));
@@ -17,6 +19,8 @@ export default function HoldingTowerCard({ holdingId }: { holdingId: string }) {
   const { gameMode } = useGameMode();
   const inWorld = useInWorld();
   const [tower, setTower] = useState<GameTower | null>(null);
+  const [unread, setUnread] = useState(false);
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!gameMode) {
@@ -24,19 +28,29 @@ export default function HoldingTowerCard({ holdingId }: { holdingId: string }) {
       return;
     }
     let live = true;
+    setUnread(false);
     api
       .getGameState()
       .then((s) => {
         if (live) setTower(s.towers.find((t) => t.holding_id === holdingId) ?? null);
       })
       .catch(() => {
-        if (live) setTower(null);
+        if (!live) return;
+        setTower(null);
+        setUnread(true);
       });
     return () => {
       live = false;
     };
-  }, [gameMode, holdingId]);
+  }, [gameMode, holdingId, tries]);
 
+  if (gameMode && inWorld && unread)
+    return (
+      <p role="alert" className="mb-6 flex flex-wrap items-center gap-3 text-sm text-ink">
+        {HOLDING_WORDS.unread}
+        <Button variant="secondary" onClick={() => setTries((n) => n + 1)}>{PAGE_WORDS.retry}</Button>
+      </p>
+    );
   if (!gameMode || !tower) return null;
   if (inWorld)
     return (
