@@ -1,0 +1,208 @@
+/* Windows that open from the 3D world: a stall front (2026-12-29). Every colour comes from gameTokens.ts through the --ww-*
+   variables WorldWindow sets; cloth, timber and stone are ornament, never status. Text always sits on a plate. */
+.ww-veil { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 0.75rem 1.4rem; font-family: "Space Grotesk", Inter, system-ui, sans-serif; color: var(--ww-ink); }
+.ww-out { position: absolute; inset: 0; background: rgb(20 19 28 / 0.28); }
+.ww { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 46rem; max-height: min(94vh, 54rem); max-height: min(94dvh, 54rem); outline: none; filter: drop-shadow(0 16px 18px rgb(20 19 28 / 0.45)); }
+.ww-wide { max-width: 70rem; min-height: min(94vh, 43rem); }
+.ww :is(button, input, select):focus-visible { outline: 3px solid var(--ww-now); outline-offset: 1px; box-shadow: 0 0 0 5px var(--ww-line) !important; }
+.ww h2, .ww h3, .ww p, .ww ul { margin: 0; }
+.ww ul { list-style: none; padding: 0; }
+
+/* The cloth and its board */
+.ww-head { position: relative; z-index: 3; flex: none; height: 4.6rem; margin: 0 -1.1rem -1.5rem; }
+.ww-awning { display: block; width: 100%; height: 3.9rem; }
+.ww-board { position: absolute; left: 50%; top: 0.55rem; transform: translateX(-50%); padding: 0.35rem 1.5rem 0.45rem; white-space: nowrap; border: 3px solid var(--ww-line); border-radius: 6px; font-size: 1.35rem; line-height: 1.2; font-weight: 800; color: var(--ww-plate); background: var(--ww-timber-dark); box-shadow: 0 4px 0 var(--ww-line); }
+.ww-x { position: absolute; right: 0.35rem; top: 0.45rem; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ww-line); border-radius: 50%; color: var(--ww-ink); background: var(--ww-plate); box-shadow: 0 3px 0 var(--ww-line); }
+.ww-x:hover:not(:disabled) { background: var(--ww-now); }
+.ww-x:disabled { opacity: 0.5; }
+
+/* Posts and inside */
+.ww-body { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; margin: 0 0.35rem; border: solid var(--ww-line); border-width: 0 3px; background: var(--ww-timber); padding: 0 14px; box-shadow: inset 5px 0 0 var(--ww-timber-light), inset -5px 0 0 var(--ww-timber-dark); }
+.ww-stall { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); padding-top: 1.1rem; border: solid var(--ww-line); border-width: 0 3px; background: repeating-linear-gradient(90deg, var(--ww-shade) 0 74px, var(--ww-timber-dark) 74px 77px); }
+.ww-keeper { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.6rem; min-height: 0; padding: 1.3rem 0 0 0.75rem; overflow: hidden; }
+.ww-bust { flex: none; margin-bottom: -0.6rem; }
+.ww-say { position: relative; width: 100%; padding: 0.6rem 0.75rem; border: 3px solid var(--ww-line); border-radius: 12px; background: var(--ww-plate); font-size: 0.98rem; font-weight: 700; line-height: 1.3; }
+.ww-say::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 14px; height: 14px; border: solid var(--ww-line); border-width: 0 3px 3px 0; background: var(--ww-plate); transform: rotate(45deg); }
+.ww-say-small { margin-top: 0.25rem !important; font-size: 0.82rem; font-weight: 500; }
+.ww-inside { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.1rem 0.9rem 0; }
+
+/* Plates, tags, buttons, fields */
+.ww-tag { display: inline-flex; flex-direction: column; gap: 1px; max-width: 100%; padding: 0.2rem 0.5rem 0.25rem; border: 2px solid var(--ww-line); border-radius: 5px; color: var(--ww-ink); background: var(--ww-plate); font-size: 0.78rem; line-height: 1.2; text-align: center; }
+.ww-tag b { font-size: 0.86rem; font-weight: 700; overflow-wrap: anywhere; }
+.ww-tag.fog { color: var(--ww-fog-ink); background: var(--ww-fog); border: 2px dashed var(--ww-fog-rim); }
+.ww-btn { min-height: 44px; padding: 0.4rem 1rem; border: 3px solid var(--ww-line); border-radius: 9px; font-size: 0.95rem; font-weight: 700; color: var(--ww-ink); background: var(--ww-plate); box-shadow: 0 4px 0 var(--ww-line); }
+.ww-btn.big { background: var(--ww-now); font-size: 1.02rem; }
+.ww-btn:hover:not(:disabled) { background: var(--ww-now); }
+.ww-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ww-line); }
+.ww-btn:disabled { color: var(--ww-fog-ink); background: var(--ww-fog); border-style: dashed; box-shadow: none; }
+.ww-quiet { min-height: 44px; padding: 0.3rem 0.7rem; border-radius: 8px; font-size: 0.86rem; font-weight: 600; color: var(--ww-plate); text-decoration: underline; text-underline-offset: 3px; }
+.ww-quiet:hover { background: var(--ww-timber-dark); }
+.ww-link { align-self: flex-start; min-height: 36px; font-size: 0.86rem; font-weight: 600; color: var(--ww-ink); text-decoration: underline; text-underline-offset: 3px; }
+/* The candlelit skin (stitch-skin.css) paints every field dark with a six-class selector, so these four say !important. */
+.ww-input { width: 100%; min-height: 44px; padding: 0.4rem 0.7rem; font-size: 1rem; font-weight: 500; border: 3px solid var(--ww-line) !important; border-radius: 8px !important; color: var(--ww-ink) !important; background: var(--ww-paper) !important; box-shadow: none; }
+.ww-input::placeholder { color: var(--ww-soft) !important; opacity: 1 !important; font-style: normal !important; text-transform: none; }
+.ww-input:disabled { background: var(--ww-fog) !important; }
+.ww-upper { text-transform: uppercase; }
+.ww-hint { font-size: 0.85rem; line-height: 1.35; }
+
+/* The counter lip */
+.ww-foot { position: relative; z-index: 2; flex: none; margin: 0 -0.7rem; }
+.ww-lip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; padding: 0.6rem 1rem 0.65rem; border: 3px solid var(--ww-line); border-radius: 8px; background: var(--ww-timber); box-shadow: inset 0 6px 0 var(--ww-timber-light); }
+.ww-foot-note { flex: 1 1 auto; text-align: right; font-size: 0.86rem; font-weight: 600; color: var(--ww-plate); }
+.ww-rules { position: absolute; right: 0.6rem; bottom: calc(100% - 4px); z-index: 4; display: grid; gap: 0.35rem; max-width: 30rem; padding: 0.8rem 1rem !important; border: 3px solid var(--ww-line); border-radius: 8px; background: var(--ww-plate); font-size: 0.86rem; line-height: 1.35; }
+.ww-rules li { padding-left: 0.9rem; text-indent: -0.9rem; }
+.ww-rules li::before { content: "• "; }
+
+/* Sal: signs, tools, planks */
+.ww-signs { display: flex; flex-wrap: wrap; gap: 0.3rem 0.35rem; padding-bottom: 0.65rem; }
+.ww-sign { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 34px; padding: 0.2rem 0.55rem; border: 2.5px solid var(--ww-line); border-radius: 5px; font-size: 0.82rem; font-weight: 700; color: var(--ww-ink); background: var(--ww-sack); }
+.ww-sign:hover { background: var(--ww-plate); }
+.ww-sign[aria-pressed="true"] { transform: translateY(6px); background: var(--ww-now); box-shadow: 0 3px 0 var(--ww-line); }
+.ww-sign[aria-pressed="true"]::before { content: ""; position: absolute; left: 50%; top: -10px; width: 4px; height: 9px; margin-left: -2px; background: var(--ww-line); }
+.ww-count { font-size: 0.74rem; font-weight: 600; }
+.ww-tools { display: grid; grid-template-columns: minmax(9rem, 1fr) auto; gap: 0.6rem; align-items: center; padding-bottom: 0.4rem; }
+.ww-sizes { display: flex; border: 3px solid var(--ww-line); border-radius: 8px; overflow: hidden; background: var(--ww-plate); }
+.ww-size { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; min-height: 38px; padding: 0 0.65rem; font-size: 0.84rem; font-weight: 700; }
+.ww-size + .ww-size { border-left: 2px solid var(--ww-line); }
+.ww-size:hover { background: var(--ww-cream); }
+.ww-size[aria-pressed="true"] { background: var(--ww-now); box-shadow: inset 0 -5px 0 var(--ww-line); }
+.ww-size:focus-visible { outline-offset: -4px !important; box-shadow: inset 0 0 0 3px var(--ww-line) !important; }
+
+.ww-planks, .ww-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--ww-timber-light) var(--ww-timber-dark); }
+.ww-planks { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); align-content: start; padding-bottom: 0.8rem !important; }
+.ww-planks li { display: flex; }
+.ww-good { display: flex; flex-direction: column; align-items: center; width: 100%; padding-bottom: 0.65rem; }
+.ww-stand { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.ww-good .ww-stand { width: 100%; height: 6rem; padding-bottom: 0; border-bottom: 3px solid var(--ww-line); }
+.ww-good .ww-tag { position: relative; width: calc(100% - 0.7rem); min-height: 3.2rem; justify-content: center; margin-top: 7px; }
+/* The plank runs on under the whole row: each place draws its own piece, edge to edge. */
+.ww-good .ww-stand::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px; margin-top: 3px; background: var(--ww-timber-light); border-bottom: 3px solid var(--ww-line); }
+.ww-flag { position: absolute; bottom: 0; right: calc(50% - 3.6rem); }
+.ww-good:hover:not(:disabled) .ww-tag, .ww-good:focus-visible .ww-tag { background: var(--ww-now); }
+.ww-good:hover:not(:disabled) .ww-stand > svg:first-child { transform: translateY(-5px); }
+.ww .ww-good:focus-visible { outline: none; box-shadow: none !important; }
+.ww .ww-good:focus-visible .ww-tag { outline: 3px solid var(--ww-now); outline-offset: 2px; }
+.ww-rope { position: absolute; left: 0; right: 0; bottom: 4.5rem; z-index: 2; width: 100%; height: 5rem; pointer-events: none; }
+.ww-inside:has(> .ww-rope) { position: relative; }
+/* A slate on two ropes over Sal's head, or a lantern: the wall behind the keeper. */
+.ww-keeper { position: relative; }
+.ww .ww-slate { position: relative; display: grid; gap: 0.1rem; margin: 2.6rem 0 auto; padding: 0.6rem 0.9rem; border: 6px solid var(--ww-timber-light); outline: 3px solid var(--ww-line); border-radius: 4px; background: var(--ww-line); color: var(--ww-plate); font-size: 0.86rem; font-weight: 600; text-align: center; }
+.ww-slate b { font-size: 1.7rem; line-height: 1.1; }
+.ww-slate::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: calc(100% + 9px); height: 3.4rem; border: solid var(--ww-sack); border-width: 0 4px; }
+.ww-lantern { margin: -0.5rem auto auto; flex: none; }
+.ww-bare { display: grid; justify-items: center; gap: 0.8rem; margin-top: 4rem; padding: 0 1rem 1rem; border-top: 14px solid var(--ww-timber-light); box-shadow: 0 -3px 0 var(--ww-line); padding-top: 1rem; }
+.ww-bare .ww-tag { font-size: 0.95rem; }
+.ww-shutter { min-height: 16rem; margin: 1rem 0.9rem 0; border: 3px solid var(--ww-line); border-bottom-width: 10px; background: repeating-linear-gradient(180deg, var(--ww-timber-light) 0 26px, var(--ww-line) 26px 29px); }
+
+.ww-list { margin-top: 0.5rem !important; border: 3px solid var(--ww-line); border-radius: 8px 8px 0 0; background: var(--ww-plate); }
+.ww-list li + li { border-top: 1.5px solid var(--ww-timber-light); }
+.ww-list button { display: grid; grid-template-columns: minmax(0, 2.2fr) 6rem minmax(0, 1.4fr) 8rem 7rem; gap: 0.6rem; align-items: center; width: 100%; min-height: 44px; padding: 0.3rem 0.8rem; text-align: left; font-size: 0.88rem; }
+.ww-list button:hover:not(:disabled) { background: var(--ww-now); }
+.ww-gatelist li { display: grid; grid-template-columns: 8.5rem 6.5rem minmax(0, 1fr); gap: 0.6rem; padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+
+/* On the counter: slip, picked goods, runners */
+.ww-paper { align-self: center; justify-self: center; gap: 0.6rem; width: min(28rem, 94%); margin: 1.6rem 0; padding: 1.1rem 1.2rem 1.3rem; border: 3px solid var(--ww-line); border-radius: 6px; background: var(--ww-plate); box-shadow: 0 5px 0 var(--ww-line); overflow-y: auto; }
+.ww-paper h3 { font-size: 1.15rem; font-weight: 800; }
+.ww label { display: grid; gap: 0.2rem; font-size: 0.88rem; font-weight: 700; }
+.ww-pair { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; gap: 0.6rem; }
+.ww-counter { align-items: center; justify-content: center; gap: 1rem; min-height: 24rem; padding-bottom: 1.2rem; overflow-y: auto; }
+.ww-onlip { display: grid; justify-items: center; }
+.ww-onlip .ww-stand { min-width: 20rem; border-bottom: 14px solid var(--ww-timber-light); box-shadow: 0 3px 0 var(--ww-line); }
+.ww-onlip .ww-flag { right: calc(50% - 7.6rem); width: 3.2rem; height: 4.2rem; }
+.ww-onlip .ww-tag { margin-top: 0.8rem; padding: 0.4rem 1rem; }
+.ww-onlip .ww-tag b { font-size: 1.15rem; }
+.ww-acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; }
+.ww-counter > .ww-hint, .ww-verdict .ww-hint, .ww-notes { padding: 0.3rem 0.7rem !important; border-radius: 6px; background: var(--ww-plate); font-size: 0.85rem; }
+.ww-raven { display: grid; justify-items: center; gap: 0.6rem; }
+
+/* Hype: the note, the whisperers, the wall */
+.ww-scene { gap: 0.8rem; padding-bottom: 0.9rem; overflow-y: auto; }
+.ww-top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.ww-note { position: relative; display: flex; flex-direction: column; gap: 0.45rem; min-height: 9.6rem; padding: 1.1rem 1rem 0.7rem; border: 3px solid var(--ww-line); border-radius: 3px 3px 22px 3px; background: var(--ww-plate); transform: rotate(-0.8deg); box-shadow: 0 5px 0 var(--ww-line); }
+.ww-pin { position: absolute; left: 50%; top: -9px; width: 20px; height: 20px; margin-left: -10px; border: 3px solid var(--ww-line); border-radius: 50%; background: var(--ww-brass); }
+.ww-ask { grid-template-columns: auto minmax(0, 1fr) !important; align-items: center; gap: 0.6rem !important; }
+.ww-ask i, .ww-rumour i { font-size: 1.25rem; font-weight: 700; }
+.ww-rumour { display: grid; gap: 0.1rem; margin: auto 0 !important; }
+.ww-rumour b { font-size: 1.6rem; line-height: 1.15; font-weight: 800; overflow-wrap: anywhere; }
+.ww-cap { font-size: 0.8rem; font-weight: 700; color: var(--ww-soft); }
+.ww-names { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ww-name { min-height: 38px; padding: 0.2rem 0.65rem; border: 2.5px solid var(--ww-line); border-radius: 6px; font-size: 0.88rem; font-weight: 700; background: var(--ww-cream); text-align: left; }
+.ww-name span { font-weight: 500; font-size: 0.78rem; }
+.ww-name:hover { background: var(--ww-now); }
+.ww-who h3 { display: inline-block; margin-bottom: 0.5rem; padding: 0.15rem 0.7rem; border: 2.5px solid var(--ww-line); border-radius: 5px; background: var(--ww-plate); font-size: 0.95rem; font-weight: 800; }
+.ww-tokens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem 0.3rem; margin-bottom: 0.4rem; }
+.ww-token { display: grid; justify-items: center; gap: 0.15rem; font-size: 0.84rem; font-weight: 700; color: var(--ww-plate); }
+.ww-token > span { display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid var(--ww-line); border-radius: 50%; color: var(--ww-ink); background: var(--ww-cream); box-shadow: 0 4px 0 var(--ww-line); }
+.ww-token:hover:not(:disabled) > span { background: var(--ww-now); }
+.ww-token[aria-pressed="true"] > span { background: var(--ww-now); transform: translateY(3px); box-shadow: 0 0 0 4px var(--ww-plate), 0 0 0 7px var(--ww-line); }
+.ww-token[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+.ww-wall { flex: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); padding: 1.5rem 0.4rem 0.6rem; border: 3px solid var(--ww-line); border-radius: 4px;
+  background: linear-gradient(var(--ww-line), var(--ww-line)) 0 0.7rem / 100% 3px no-repeat, repeating-linear-gradient(90deg, var(--ww-slate-dark) 0 26px, var(--ww-line) 26px 29px, var(--ww-shade) 29px 45px, var(--ww-line) 45px 48px) 0 0 / 100% 0.7rem no-repeat, var(--ww-slate); }
+.ww-gate { display: grid; align-content: start; justify-items: center; gap: 0.3rem; padding: 0.2rem; border-radius: 6px; }
+.ww-gate-art { width: 100%; max-width: 6.2rem; height: auto; }
+.ww-gate-plate { display: grid; width: 100%; min-height: 3.1rem; align-content: center; padding: 0.15rem 0.2rem; border: 2px solid var(--ww-line); border-radius: 5px; background: var(--ww-plate); font-size: 0.8rem; line-height: 1.15; }
+.ww-gate-plate b { font-size: 0.82rem; }
+.ww-gate[data-status="unknown"] .ww-gate-plate { color: var(--ww-fog-ink); background: var(--ww-fog); border: 2px dashed var(--ww-fog-rim); }
+.ww-gate[aria-pressed="true"] .ww-gate-plate, .ww-gate:hover:not(:disabled) .ww-gate-plate { background: var(--ww-now); color: var(--ww-ink); border: 2px solid var(--ww-line); }
+.ww-gate[aria-pressed="true"] .ww-gate-plate { box-shadow: 0 4px 0 var(--ww-line); transform: translateY(-3px); }
+.ww-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; min-height: 4.2rem; }
+.ww-plate { flex: 1 1 16rem; padding: 0.6rem 0.9rem; border: 3px solid var(--ww-line); border-radius: 10px; background: var(--ww-plate); font-size: 1rem; line-height: 1.35; }
+.ww-partner { display: flex; align-items: center; gap: 0.7rem; }
+.ww-threetags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ww-threetags li { padding: 0.35rem 0.7rem; border: 2.5px solid var(--ww-line); border-radius: 6px; background: var(--ww-cream); font-size: 0.88rem; font-weight: 700; }
+.ww-threetags li[data-tag="ok"] { background: var(--ww-now); }
+.ww-threetags li[data-tag="skipped"] { border-style: dashed; background: var(--ww-fog); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ww { animation: ww-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .ww-good .ww-stand > svg:first-child { transition: transform 120ms; }
+  .ww-onlip:not(.busy) .ww-flag { animation: ww-flag 420ms cubic-bezier(0.3, 1.6, 0.5, 1); transform-origin: 20% 100%; }
+}
+@keyframes ww-in { from { transform: translateY(22px); opacity: 0; } }
+@keyframes ww-flag { from { transform: scaleY(0); } }
+
+/* Phone: a full-width sheet; the inside is the one thing that scrolls. */
+@media (max-width: 760px) {
+  .ww-veil { padding: 0; align-items: flex-end; }
+  .ww { max-height: 94vh; max-height: 94dvh; }
+  .ww-head { height: 3.5rem; margin: 0 0 -0.9rem; }
+  .ww-awning { height: 2.7rem; }
+  .ww-board { top: 0.3rem; font-size: 1.05rem; padding: 0.25rem 0.9rem 0.3rem; }
+  .ww-x { top: 0.2rem; right: 0.2rem; }
+  .ww-body { margin: 0; padding: 0 5px; overflow-y: auto; overscroll-behavior: contain; }
+  .ww-stall { grid-template-columns: minmax(0, 1fr); align-content: start; border-width: 0 2px; height: max-content; min-height: 100%; }
+  .ww-keeper { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding: 0.8rem 0.6rem 0; }
+  .ww .ww-slate, .ww-lantern { display: none; }
+  .ww-wide { min-height: 0; }
+  .ww-bust { width: 72px; margin-bottom: 0; }
+  .ww-say { width: auto; flex: 1; align-self: center; }
+  .ww-say::after { left: -9px; bottom: 40%; border-width: 0 0 3px 3px; }
+  .ww-inside { padding: 0.7rem 0.6rem 0; }
+  .ww-planks, .ww-list, .ww-scene, .ww-counter { overflow: visible; }
+  .ww-signs { flex-wrap: nowrap; overflow-x: auto; padding: 0.6rem 0 0.8rem; margin-right: -0.6rem; }
+  .ww-sign { flex: none; min-height: 44px; }
+  .ww-tools { grid-template-columns: minmax(0, 1fr); }
+  .ww-size { flex: 1; min-height: 44px; padding: 0 0.2rem; }
+  .ww-size svg { display: none; }
+  .ww-planks { grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); }
+  .ww-list button { grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; }
+  .ww-gatelist li { grid-template-columns: 1fr auto; }
+  .ww-gatelist li span:last-child { grid-column: 1 / -1; }
+  .ww-tokens { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ww-token { font-size: 0.75rem; }
+  .ww-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 0.4rem; }
+  .ww-gate-plate { font-size: 0.75rem; }
+  .ww-gate-plate b { font-size: 0.75rem; }
+  .ww-name { min-height: 44px; }
+  .ww-link { min-height: 44px; }
+  .ww-counter { min-height: 18rem; }
+  .ww-onlip .ww-stand { min-width: 15rem; }
+  .ww-foot { margin: 0; }
+  .ww-lip { border-radius: 0; border-width: 3px 0 0; padding: 0.7rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom)); }
+  .ww-foot-note { font-size: 0.8rem; }
+  .ww-quiet { padding: 0.3rem 0.35rem; }
+  /* The answer before the optional question: note, gates, verdict, then who whispered. */
+  .ww-top { display: contents; }
+  .ww-who { order: 2; padding-bottom: 0.6rem; }
+  .ww-rules { left: 0.5rem; right: 0.5rem; }
+}

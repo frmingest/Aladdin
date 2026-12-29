@@ -99,8 +99,6 @@ import type { BoardId } from "../game3d/townHallRoomLogic";
 import type { PlaceId } from "../game3d/parity3d";
 import { boothPrompt } from "../game3d/boothPlan";
 import type { BoothId } from "../game3d/boothPlan";
-import SalesRepDialog from "../components/marketplace/SalesRepDialog";
-import HypeBoothDialog from "../components/marketplace/HypeBoothDialog";
 import { useDemoMode } from "../lib/demoMode";
 import { PANEL_KEYS, autoOpenQuests, loadPanels, savePanels, togglePanel } from "../game3d/hudPanels";
 import { HINT_TEXT, countVisit, hintWanted } from "../game3d/hintLine";
@@ -184,6 +182,9 @@ import type { PerfStats } from "../game3d/PerfProbe";
 
 // The 3D engine and the physics are heavy, so they only download on this page.
 const Scene = lazy(() => import("../game3d/Scene"));
+// The stall windows load when you first press E at a stand; nothing of them is needed to draw the world.
+const SalWindow = lazy(() => import("../game3d/windows/SalWindow"));
+const HypeWindow = lazy(() => import("../game3d/windows/HypeWindow"));
 
 /** The frame-rate button is a developer tool: it shows with ?debug. P and F3 still toggle the readout for anyone. */
 const DEBUG_STATS = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("debug");
@@ -993,13 +994,18 @@ export default function Game3DPage() {
     watchedPlace.current = key;
   }, [areaState, refreshWatchlist]);
 
-  // E at a stand: the flat page's own Sal dialog or Hype Booth dialog, over the world.
+  // E at a stand: Sal's counter or the Hype Booth, as a stall front over the world.
   const openBooth = useCallback((id: BoothId) => {
     if (document.pointerLockElement) document.exitPointerLock();
     if (id === "sal") setGuideSaved(markSalVisited);
     setBoothOpen(id);
   }, []);
   const closeBooth = useCallback(() => setBoothOpen(null), []);
+  // "Step inside" from either stand: that company's store in the world panel, so you never leave the world for it.
+  const enterFromBooth = useCallback((holdingId: string) => {
+    setBoothOpen(null);
+    openStore(holdingId);
+  }, [openStore]);
 
   // Through a door, any door: put away what is open where you stood, then go. The scene's watcher forgets the old
   // place's spots on arrival, so there is nothing to clear by hand.
@@ -1889,8 +1895,15 @@ export default function Game3DPage() {
           ← Back outside
         </button>
       )}
-      {boothOpen === "sal" && <SalesRepDialog voice="game" demoMode={demoMode === true} rows={watchlist?.rows ?? []} onClose={closeBooth} onAdded={setWatchlist} />}
-      {boothOpen === "hype" && <HypeBoothDialog voice="game" demoMode={demoMode === true} rows={watchlist?.rows ?? []} onClose={closeBooth} onAdded={setWatchlist} />}
+      {boothOpen && (
+        <Suspense fallback={null}>
+          {boothOpen === "sal" ? (
+            <SalWindow demoMode={demoMode === true} rows={watchlist?.rows ?? []} onClose={closeBooth} onAdded={setWatchlist} onEnter={enterFromBooth} />
+          ) : (
+            <HypeWindow demoMode={demoMode === true} rows={watchlist?.rows ?? []} onClose={closeBooth} onAdded={setWatchlist} onEnter={enterFromBooth} />
+          )}
+        </Suspense>
+      )}
 
       {/* Prompt above hint in one stack, so a hint that wraps on a phone never slides under the prompt (#524). */}
       {/* Touch only (#485): the stick and the seal, while nothing covers the world. The seal acts only when E would. */}

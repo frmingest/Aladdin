@@ -60,12 +60,44 @@ export const TOUCH_TOKENS = {
   outline: "#26253B",
 } as const;
 
+/**
+ * The windows that open from the world (Sal's counter, the Hype Booth): timber, cloth and wall stone, flat like the toon
+ * models. Ornament only: cloth and timber never say how a company is doing. Text always sits on a `LABEL_TOKENS` plate.
+ */
+export const WINDOW_TOKENS = {
+  timber: "#8a5432",
+  timberDark: "#58321c",
+  timberLight: "#b07a45",
+  /** The shade inside a stall, behind the goods. */
+  shade: "#6b4128",
+  teal: "#0ca5b0",
+  tealDark: "#075960",
+  yellow: "#e6b93a",
+  yellowDark: "#8f6a12",
+  cream: "#eee4d3",
+  slate: "#a3a6c0",
+  slateDark: "#6b6e8a",
+  iron: "#3b3a45",
+  brass: "#c79a3a",
+  sack: "#e2c27a",
+  leather: "#a5623a",
+  /** Where you write: a clean sheet on the plate. */
+  paper: "#fffdf6",
+  /** What you see through an open gate. */
+  sky: "#bfe6ee",
+} as const;
+
 /** The (ink, plate) pairs the tokens promise are readable. */
 export const LABEL_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
   ["plate", LABEL_TOKENS.ink, LABEL_TOKENS.plate],
   ["fog", LABEL_TOKENS.fogInk, LABEL_TOKENS.fogPlate],
   ["now", LABEL_TOKENS.nowInk, LABEL_TOKENS.nowPlate],
   ["seal", TOUCH_TOKENS.waxInk, TOUCH_TOKENS.wax],
+  ["window caption", LABEL_TOKENS.soft, LABEL_TOKENS.plate],
+  ["window field", LABEL_TOKENS.soft, WINDOW_TOKENS.paper],
+  ["crate sign", LABEL_TOKENS.ink, WINDOW_TOKENS.sack],
+  ["counter lip", LABEL_TOKENS.plate, WINDOW_TOKENS.timber],
+  ["timber sign", LABEL_TOKENS.plate, WINDOW_TOKENS.timberDark],
 ];
 
 function channel(v: number): number {
