@@ -13,6 +13,8 @@ from __future__ import annotations
 import io
 from decimal import Decimal
 
+import pytest
+
 from app.main import app
 from app.providers.base import (
     FxRate,
@@ -191,6 +193,34 @@ def test_valuation_board_is_fabricated_in_demo_mode(client):
     assert response.status_code == 200
     tickers = {r["ticker"] for r in response.json()["rows"]}
     assert tickers == DEMO_TICKERS
+
+
+def test_demo_percentages_use_the_same_units_as_the_real_services(client):
+    """#607: these fields are fractions in the real services (0.14 = 14%); the sample ones came out 100 times too big."""
+    _enable_demo(client)
+    rows = client.get("/valuation/board").json()["rows"]
+    assert sum(float(r["weight_pct"]) for r in rows) == pytest.approx(1, abs=0.001)
+    for r in rows:
+        price, base = float(r["price"]), float(r["base"])
+        assert float(r["margin_of_safety_base"]) == pytest.approx((base - price) / base, abs=0.0001)
+    for r in client.get("/watchlist").json()["rows"]:
+        if r["margin_of_safety_base"] is not None:
+            assert abs(float(r["margin_of_safety_base"])) < 1
+    stress = client.get("/risk/portfolio").json()["stress"]
+    assert float(stress["portfolio_shock_pct"]) == pytest.approx(
+        float(stress["portfolio_drawdown_nok"]) / float(stress["total_value_considered_nok"]), abs=0.0001
+    )
+    assert all(-1 < float(h["shock_pct"]) < 0 for h in stress["holdings"])
+
+
+def test_demo_return_series_is_cumulative_and_ends_at_the_total(client):
+    _enable_demo(client)
+    perf = client.get("/performance/portfolio").json()
+    series = perf["series"]
+    assert float(series[0]["portfolio_return_pct"]) == 0
+    assert series[-1]["portfolio_return_pct"] == perf["total_return_pct"]
+    assert series[-1]["portfolio_value_nok"] == perf["ending_value_nok"] == perf["equity_value_nok"]
+    assert float(perf["worst_day"]["daily_pnl_nok"]) < 0 < float(perf["best_day"]["daily_pnl_nok"])
 
 
 def test_watchlist_is_fabricated_in_demo_mode(client):

@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import { WorldPage, WorldSector } from "./components/WorldPage";
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 
@@ -77,15 +78,15 @@ export default function App() {
           <Route path="/fortress/marketplace/:holdingId" element={<MarketStorePage />} />
           <Route path="/holdings" element={<HoldingsListPage />} />
           <Route path="/holdings/:id" element={<HoldingDetailPage />} />
-          <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/margin-of-safety" element={<MarginOfSafetyPage />} />
-          <Route path="/macro" element={<MacroPage />} />
-          <Route path="/sectors/:sector" element={<SectorPage />} />
-          <Route path="/watchlist" element={<WatchlistPage />} />
-          <Route path="/thesis" element={<ThesisMonitorPage />} />
-          <Route path="/risk" element={<PortfolioRiskPage />} />
-          <Route path="/performance" element={<PerformancePage />} />
-          <Route path="/precious-metals" element={<PreciousMetalsPage />} />
+          <Route path="/portfolio" element={<WorldPage hall="purse"><PortfolioPage /></WorldPage>} />
+          <Route path="/margin-of-safety" element={<WorldPage hall="cushion"><MarginOfSafetyPage /></WorldPage>} />
+          <Route path="/macro" element={<WorldPage hall="weather"><MacroPage /></WorldPage>} />
+          <Route path="/sectors/:sector" element={<WorldSector><SectorPage /></WorldSector>} />
+          <Route path="/watchlist" element={<WorldPage hall="watchlist"><WatchlistPage /></WorldPage>} />
+          <Route path="/thesis" element={<WorldPage hall="reasons"><ThesisMonitorPage /></WorldPage>} />
+          <Route path="/risk" element={<WorldPage hall="storm"><PortfolioRiskPage /></WorldPage>} />
+          <Route path="/performance" element={<WorldPage hall="scoreboard"><PerformancePage /></WorldPage>} />
+          <Route path="/precious-metals" element={<WorldPage hall="metal"><PreciousMetalsPage /></WorldPage>} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/analysis-queue" element={<AnalysisQueuePage />} />
           <Route path="/status" element={<SystemStatusPage />} />

@@ -110,7 +110,8 @@ def _d(x: str) -> Decimal:
 
 
 def _margin(intrinsic: Decimal, price: Decimal) -> Decimal:
-    return ((intrinsic - price) / intrinsic * Decimal(100)).quantize(Decimal("0.01"))
+    """A fraction (0.1449 = 14.5%), like the real valuation and stress services return."""
+    return ((intrinsic - price) / intrinsic).quantize(Decimal("0.0001"))
 
 
 def _account_id(i: int) -> uuid.UUID:
@@ -648,7 +649,9 @@ def demo_valuation_board() -> MarginOfSafetyBoardOut:
         rows.append(
             BoardRowOut(
                 holding_id=r["id"], ticker=r["ticker"], name=r["name"], sector=r["sector"],
-                market_value_nok=r["value_nok"], weight_pct=r["weight_pct"], valuation_currency="USD",
+                market_value_nok=r["value_nok"],
+                # The board's weight is a fraction of the total, unlike the overview's 0-100 one.
+                weight_pct=(r["weight_pct"] / Decimal(100)).quantize(Decimal("0.0001")), valuation_currency="USD",
                 price=r["price"], price_as_of=_NOW, bear=r["bear"], base=r["base"], bull=r["bull"],
                 margin_of_safety_base=margin_base, margin_of_safety_bear=margin_bear, zone=zone,
                 unavailable_reason=None, verdict_rating=r["verdict"], moat_rating=r["moat"],
@@ -868,7 +871,7 @@ def demo_risk() -> PortfolioRiskOut:
         stress=StressOut(
             std_devs=Decimal("2.00"),
             horizon_note=DEMO_NOTE,
-            portfolio_shock_pct=(total_drawdown / _TOTAL_VALUE_NOK * Decimal(100)).quantize(Decimal("0.01")),
+            portfolio_shock_pct=(total_drawdown / _TOTAL_VALUE_NOK).quantize(Decimal("0.0001")),
             portfolio_drawdown_nok=total_drawdown,
             total_value_considered_nok=_TOTAL_VALUE_NOK,
             holdings=stress_holdings,
@@ -895,6 +898,10 @@ def demo_risk() -> PortfolioRiskOut:
 # --- Portfolio performance (Sprint 13) --------------------------------------
 
 
+# A fixed, invented wobble (kr) so the made-up line has days that fall as well as days that rise.
+_WOBBLE_NOK = (0, 6000, 2000, -3000, -9000, -4000, 3000, 9000, 5000)
+
+
 def demo_performance() -> PortfolioPerformanceOut:
     days = 60
     series: list[DailyValueOut] = []
@@ -904,13 +911,15 @@ def demo_performance() -> PortfolioPerformanceOut:
         # Gentle, deterministic fabricated upward drift — not a real series.
         progress = Decimal(i) / Decimal(days - 1)
         value = (start_value + (_TOTAL_VALUE_NOK - start_value) * progress).quantize(Decimal("0.01"))
+        if i < days - 1:  # the last day stays the total every other page shows
+            value += _WOBBLE_NOK[i % len(_WOBBLE_NOK)]
         prev = series[-1].portfolio_value_nok if series else None
+        first = series[0].portfolio_value_nok if series else value
         series.append(
             DailyValueOut(
                 on=on, portfolio_value_nok=value, partial=False,
-                portfolio_return_pct=(
-                    ((value - prev) / prev * Decimal(100)).quantize(Decimal("0.01")) if prev else None
-                ),
+                # Cumulative since the first day, like the real service: not the day's own change.
+                portfolio_return_pct=((value - first) / first * Decimal(100)).quantize(Decimal("0.01")),
                 daily_pnl_nok=(value - prev).quantize(Decimal("0.01")) if prev else None,
                 benchmark_return_pct=None,
                 real_return_pct=None,

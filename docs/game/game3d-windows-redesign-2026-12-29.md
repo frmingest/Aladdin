@@ -1,5 +1,5 @@
 # Windows in the 3D game: Sal's counter and the Hype Booth (2026-12-29)
-Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) were merged in PR #596. Four more (issue #601, section 11) are written, PR open, not deployed. Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
+Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) were merged in PR #596. Four more (issue #601, section 11) were merged in PR #602. The last nine pages (issue #606, section 12) are written, PR open, not deployed. Faiz approved the look on 2026-12-29. Leftovers are issue #592.
 
 ## In plain words
 You walk up to a bright toon stall, press E, and a dark web form covers it. That breaks the game.
@@ -280,3 +280,24 @@ Faiz chose "Yes, roll it out" on 2026-12-29.
 - The flat Ravens card is the same component and looks as before; the drawings are passed in by the 3D window.
 - On a touch screen, opening Quests closes Towers, and the other way round. They used to share a narrow screen. Quests also makes room for the ravens, the watch, the Hourglass and the drill.
 - **Not seen:** a real graphics card, a real phone, or real data. The Hourglass was seen with a made-up list of nights, because the sample fortress keeps none.
+
+## 12. As built: the last nine pages (issue #606)
+**In plain words.** The town hall pages now open as pictures: chests, a hill, a sky, cushions, flags, carts, coins and weather vanes. The normal page is one tap away, with every number and form.
+
+| Page | Visual verb and scene | Fact drawn |
+|---|---|---|
+| Purse | Open the chests | one chest per account; one coin per 5% of what you own; fog when the value is not known |
+| Scoreboard | Climb the hill | the return since the start; hatched ground below the start line; the index as a dashed path on the same scale |
+| Storm | Look up, then along the walls | the sky is the regime, fog when a reading is missing; 20 bricks per company, dashed where a bad storm takes them; ropes tie what moves together |
+| Cushion | Sit each company down | two cushions, one, a thin mat or bare spikes, by where the price sits among the three guesses |
+| Reasons | Walk the wall | one flag per company: up, half down, snapped or "?"; what went off comes first |
+| Watchlist | Watch the carts come | the post is the price you named, the cart is today's price; the road runs from 30% under to 50% over |
+| Shiny Metal | Count the hoard | one coin per ounce, or per 10 when a pile passes 60; the same scale for both metals |
+| The Wide Weather | Read the vanes | which way each reading moved in a year, never good or bad |
+| A trade (sector) | Walk down its street | your towers in that trade, above the research that was already there |
+
+- One wrapper, `frontend/src/components/WorldPage.tsx`, picks the scene inside the 3D world. Outside it, the pages are unchanged and no scene is loaded.
+- Scenes are in `frontend/src/game3d/windows/pages/`, the drawing sums in `frontend/src/lib/townHall.ts`, the words in `frontend/src/game3d/hallPagesWordsV1.ts`.
+- The Wide Weather does not ask for the news by itself, because that can spend the daily research quota. The news is in the plain list, as before.
+- **Sample numbers (issue #607).** The sample portfolio gave the cushion, the stress total and the board weights 100 times too big, so the flat pages showed "1,449.0%". They now use the same units as the real services. Its return line was each day's own change; it is now the return since the start. Real portfolios were never affected.
+- **Not seen:** a real graphics card, a real phone, or real data.

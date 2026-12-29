@@ -193,7 +193,7 @@ def demo_game_state(version: str) -> GameStateOut:
         land[r.holding_id] = LandFacts(
             zone=zone,
             valuation_status=status,
-            margin_of_safety_base=(r.margin_of_safety_base / D(100)) if r.margin_of_safety_base is not None else None,
+            margin_of_safety_base=r.margin_of_safety_base,
             unavailable_reason="Demo data: valuation withheld as not reliable." if status != "ok" else None,
         )
     thesis: dict = {}
