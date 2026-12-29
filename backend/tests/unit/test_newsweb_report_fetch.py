@@ -4,7 +4,7 @@ downloads nothing, one failing issuer does not stop the others, and the job
 shows on the System status page."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -131,12 +131,50 @@ def test_a_new_quarterly_report_is_imported_once_and_skipped_on_the_next_pass(st
     assert len(db.scalars(select(Document).where(Document.holding_id == holding.id)).all()) == 1
 
 
+def test_the_same_file_under_two_messages_is_stored_once_and_not_fetched_again(storage) -> None:
+    """Orkla posts a Norwegian and an English message with the same PDF."""
+    db = _session()
+    holding = _holding(db, "ORK.OL")
+    _own(db, [holding])
+    provider = FakeFiling(interim={"ORK": [_ref("685841", "Orkla Q3"), _ref("685840", "Orkla 3. kvartal")]})
+    same_file = _pdf("Q3 2026")
+
+    def download(message_id, attachment_id):
+        provider.downloads.append((message_id, attachment_id))
+        return same_file
+
+    provider.download_attachment = download
+
+    first = run_report_fetch(db, provider, storage, lookback_days=400, now=NOW)
+    assert len(first.imported) == 1 and len(provider.downloads) == 2
+    assert len(db.scalars(select(Document).where(Document.holding_id == holding.id)).all()) == 1
+
+    for hours in (6, 12):
+        again = run_report_fetch(db, provider, storage, lookback_days=400, now=NOW + timedelta(hours=hours))
+        assert again.imported == [] and len(provider.downloads) == 2
+
+
 def test_the_window_is_the_lookback_not_the_full_history(storage) -> None:
     db = _session()
     _own(db, [_holding(db, "VAR.OL")])
     provider = FakeFiling()
     run_report_fetch(db, provider, storage, lookback_days=60, now=NOW)
     assert set(provider.since) == {(NOW - timedelta(days=60)).date()}
+
+
+def test_default_window_reaches_the_latest_annual_and_quarterly_report(storage) -> None:
+    """A database set up on 27 December must still get the October Q3 report
+    and the spring annual report on its first pass."""
+    db = _session()
+    _own(db, [_holding(db, "VAR.OL")])
+    provider = FakeFiling()
+    lookback = Settings(_env_file=None).newsweb_report_fetch_lookback_days
+    today = datetime(2026, 12, 29, tzinfo=timezone.utc)
+    run_report_fetch(db, provider, storage, lookback_days=lookback, now=today)
+    q3_2026, annual_2025 = date(2026, 10, 21), date(2026, 3, 1)
+    assert len(provider.since) == 2  # annual and interim
+    assert all(since <= annual_2025 < q3_2026 for since in provider.since)
+    assert lookback > 366  # never a gap between two yearly reports
 
 
 def test_nothing_in_the_window_is_not_a_failure(storage) -> None:

@@ -191,9 +191,19 @@ def _list_newsweb_imports(db: Session, holding: Holding, *, document_type: str) 
 def _already_imported_message_ids(db: Session, holding: Holding, *, document_type: str) -> set[str]:
     ids: set[str] = set()
     for document in _newsweb_documents(db, holding, document_type):
-        message_id = (document.quality_flags or {}).get(NEWSWEB_SOURCE_FLAG, {}).get("message_id")
-        if message_id:
-            ids.add(str(message_id))
+        ids.update(_known_message_ids(document))
+    return ids
+
+
+def _known_message_ids(document: Document) -> set[str]:
+    """Every Newsweb message that delivered this file. Usually one; an issuer
+    that posts a Norwegian and an English message with the same PDF (Orkla)
+    gives two, and both must count as on file or they take turns being
+    downloaded again on every automatic pass (2026-12-29)."""
+    source = (document.quality_flags or {}).get(NEWSWEB_SOURCE_FLAG) or {}
+    ids = {str(i) for i in source.get("same_file_message_ids") or []}
+    if source.get("message_id"):
+        ids.add(str(source["message_id"]))
     return ids
 
 
@@ -280,6 +290,9 @@ def _import_one(
         "report_kind": report_label,
     }
     document = intake.document
+    other_ids = _known_message_ids(document) - {ref.message_id}
+    if other_ids:
+        source_flags["same_file_message_ids"] = sorted(other_ids)
     document.quality_flags = {**(document.quality_flags or {}), NEWSWEB_SOURCE_FLAG: source_flags}
     db.commit()
 

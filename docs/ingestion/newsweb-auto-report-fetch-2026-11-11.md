@@ -2,6 +2,8 @@
 
 Status: **written and tested locally (backend 2,100 passed, frontend 1,984 passed, tsc, lint, build), in a PR. Not merged, not deployed, not run against the real Newsweb from Railway.**
 
+> 2026-12-29: the window is 400 days in the PR for issue #603, see `docs/ingestion/newsweb-fresh-database-window-2026-12-29.md`.
+
 ## What Faiz saw
 
 Vår Energi's report of 21.10.2026 (category HALF YEAR FINANCIAL REPORT, 2 attachments) was on Newsweb but nowhere in the game.

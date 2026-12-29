@@ -5,7 +5,8 @@ new quarterly or annual report never reached the game: Ravens and the library
 read stored `Document` rows, and those came only from the manual "Fetch
 reports" buttons. This job closes that gap. For every holding the watch covers
 (Oslo-listed, owned or on the watchlist) it runs the same importers the
-buttons use, over a short recent window:
+buttons use, over a window a bit longer than a year, so a fresh database or a
+new holding gets its latest annual and quarterly reports on the first pass:
 
 * Reports already on file are skipped by Newsweb message id, so a repeat pass
   downloads nothing. A holding with no report in the window is "nothing new",
@@ -97,7 +98,7 @@ def run_report_fetch(
                 result.failed.append(f"{holding.ticker}: {type(exc).__name__}")
                 log.exception("newsweb report fetch crashed for %s", holding.ticker)
                 continue
-            result.imported.extend(f"{holding.ticker}: {r.title}" for r in bulk.newly_imported)
+            result.imported.extend(f"{holding.ticker}: {r.title}" for r in bulk.newly_imported if not r.was_duplicate)
             result.failed.extend(f"{holding.ticker}: {item}"[:160] for item in bulk.failed)
     record_job_run(db, JOB_KEY, result.summary(), now=now)
     return result
