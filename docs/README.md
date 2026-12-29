@@ -298,6 +298,7 @@ Running the app: hosting, auth gate, page-load, background jobs, audits, live ch
 - [mypy-report-only-2026-10-14.md](ops/mypy-report-only-2026-10-14.md) — Backend type check in CI: mypy, report only (2026-10-14; superseded by the ratchet)
 - [mypy-ratchet-2026-11-17.md](ops/mypy-ratchet-2026-11-17.md) — Backend type check in CI: blocking ratchet; baseline emptied by #455 (2026-11-17, #389)
 - [object-storage-free-tier-alternatives-2026-09-27.md](ops/object-storage-free-tier-alternatives-2026-09-27.md) — Object storage: free-tier alternatives to Supabase Storage (2026-09-27)
+- [railway-setup-runbook-2026-12-28.md](ops/railway-setup-runbook-2026-12-28.md) — How Aladdin is set up on Railway: boxes, variables, the PC worker on Linux, and what to do when it breaks (#580)
 - [test-strategy-2026-11-12.md](ops/test-strategy-2026-11-12.md) — Test strategy and the Playwright framework: levels, demo-stack E2E in CI, rule-to-test map, findings F-0 to F-3 (2026-11-12)
 - [game3d-postcards-2026-11-12.md](game/game3d-postcards-2026-11-12.md) — Postcards: seven pictures of the 3D world attached to every PR from the demo stack (D1 of the roadmap, 2026-11-12)
 - [page-load-root-cause-2026-10-03.md](ops/page-load-root-cause-2026-10-03.md) — Page load: root cause found and options (2026-10-03)
