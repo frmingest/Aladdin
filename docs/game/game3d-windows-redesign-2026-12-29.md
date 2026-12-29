@@ -1,5 +1,5 @@
 # Windows in the 3D game: Sal's counter and the Hype Booth (2026-12-29)
-Status: **the first two windows (issue #588, PR #591) and the shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) are written, not deployed.** Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
+Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) is written, PR open, not deployed. Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
 
 ## In plain words
 You walk up to a bright toon stall, press E, and a dark web form covers it. That breaks the game.
