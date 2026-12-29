@@ -6,7 +6,7 @@ Status: written, PR open, not deployed.
 **Visual verb + scene:** follow the paved road from the gate to your keep. It is ground, so it encodes no fact.
 
 ## What was wrong
-- Eleven loose pieces (tent, weapon rack, barrels, crates, sack, bucket, wheelbarrow) stood between the things you can use and did nothing.
+- Nine loose pieces (tent, weapon rack, barrels, crates, sack, bucket, wheelbarrow) stood between the things you can use and did nothing.
 - The quest board stood right beside the practice yard's gate, so the two read as one lump.
 - Sal, the Hype Booth and the market pieces each faced their own way. The two advisors showed you their backs.
 - Nothing on the ground said where to walk.
@@ -21,7 +21,7 @@ Status: written, PR open, not deployed.
 | East of the road | Sal and the Hype Booth in one row, both facing the road |
 | East side path | Two flags, then the market square: stall at the far end, well to the north, table and canopy to the south |
 
-Taken out: the eleven pieces above, and the market's second table, stool and keg.
+Taken out: the nine pieces above, and the market's second table, stool and keg.
 Every spot you can press E at is still there, with the same reach. Moved: Sal, the Hype Booth, the signpost and the Hourglass.
 The holdings, the keep, the desk, the vault, the raven perch and the Market Quarter's arch did not move.
 
@@ -31,4 +31,4 @@ The holdings, the keep, the desk, the vault, the raven perch and the Market Quar
 - Positions stay in their own files (`props.ts`, `sceneryPieces.ts`, `marketPieces.ts`, `boothPlan.ts`, `signpostLogic.ts`, `hourglassPlan.ts`, `standingTorchesLogic.ts`, `townsfolkLogic.ts`, `npcs.ts`).
 
 ## Not measured
-Draw calls and frame rate: the headless run cannot measure the courtyard. Fourteen pieces left and the paving adds three flat tones. Press P on a real GPU to compare.
+Draw calls and frame rate: the headless run cannot measure the courtyard. Twelve pieces left and the paving adds three flat tones. Press P on a real GPU to compare.
