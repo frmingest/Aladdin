@@ -47,7 +47,8 @@ describe("HourglassPanel", () => {
     expect(h).toContain("Thu 12 Nov 2026");
     expect(h).not.toContain("No picture is kept for this day.");
     expect(h).toContain('aria-label="Thu 12 Nov 2026, no picture kept"');
-    expect(h).toContain("bg-transparent text-ink");
+    expect(h).toMatch(/aria-label="Thu 12 Nov 2026, no picture kept"[^>]*pw-night gap/);
+    expect(h).not.toMatch(/pw-night gap"><svg/);
     // The timeline runs to yesterday, so the 14th (nothing stored) is a gap too.
     expect(h).toContain("2 nights kept, 2 with no picture");
   });

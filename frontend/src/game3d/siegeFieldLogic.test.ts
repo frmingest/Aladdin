@@ -58,6 +58,7 @@ const V2 = { ...V2Mod.FIELD_WORDS, FIELD_WORDS: V2Mod.FIELD_WORDS, FIELD_WORDS_V
 
 const row = (id: string, bar: number, extra: Partial<YardRow> = {}): YardRow => ({
   id,
+  lossPct: bar,
   name: `Tower ${id}`,
   status: "Exposed",
   shock: `-${bar}%`,

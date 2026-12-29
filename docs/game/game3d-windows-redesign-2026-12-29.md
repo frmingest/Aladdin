@@ -1,5 +1,5 @@
 # Windows in the 3D game: Sal's counter and the Hype Booth (2026-12-29)
-Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) are written, PR open, not deployed. Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
+Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) were merged in PR #596. Four more (issue #601, section 11) are written, PR open, not deployed. Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
 
 ## In plain words
 You walk up to a bright toon stall, press E, and a dark web form covers it. That breaks the game.
@@ -262,3 +262,21 @@ Faiz chose "Yes, roll it out" on 2026-12-29.
 - **Not seen:** a real graphics card, a real phone, or real data.
 - **Scores after**, from `game-ux-designer`: all six 2. Marlie's talk card alone is 1, because he shows no fact.
 - **Left for #592:** "Walls" and "Fresh reads" can read Fine when the shares are unknown. That is an old rule (`realm-v1`), and changing it needs a new version.
+
+## 11. As built: towers, Storm Drill, ravens and the Hourglass (issue #601)
+**In plain words.** The towers list shows each tower as it stands outside. The Storm Drill draws the storm you pick and the bricks each tower loses. Ravens sit on a perch and show what moved. The Hourglass runs its sand.
+
+| Window | Visual verb and scene | Fact drawn |
+|---|---|---|
+| Towers | Look at each one | wall, moat, height and flag, as in Roll Call; the raven, smoke, bell or lamp that hangs on it |
+| Storm Drill | Gather the clouds, watch the wall | one cloud per 5% of the fall; 20 bricks per tower, dashed where the fall takes them; fog and "?" when it could not be tested |
+| Ravens | Read what the bird brought | an open letter with one stone per figure (up, down, level, "?"), or a sealed roll for a text-only report |
+| Hourglass | Turn it back | sand left in the top is how far back you stand; a moon per kept night, a dashed place per gap |
+
+- Bricks are rounded to the nearest one. A small loss always takes one; a tower that still stands always keeps one. The exact figure stays beside it (`windows/panels/stand.test.tsx`).
+- In the towers list, what stands well is one quiet line. Only what is thin, broken or unknown gets a chip.
+- **Scores**, from `game-ux-designer`: Towers 1 to 3, Storm Drill 1 to 2, Ravens 1 to 2, Hourglass 1 to 3.
+- A day with no picture says so in the towers list. It used to say "No towers yet".
+- The flat Ravens card is the same component and looks as before; the drawings are passed in by the 3D window.
+- On a touch screen, opening Quests closes Towers, and the other way round. They used to share a narrow screen. Quests also makes room for the ravens, the watch, the Hourglass and the drill.
+- **Not seen:** a real graphics card, a real phone, or real data. The Hourglass was seen with a made-up list of nights, because the sample fortress keeps none.

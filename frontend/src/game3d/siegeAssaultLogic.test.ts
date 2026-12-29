@@ -41,7 +41,7 @@ const row = (id: string, bar: number): YardRow => ({
   shock: `-${bar}%`,
   loss: "1 000 kr",
   line: "line",
-  bar,
+  bar, lossPct: bar,
   rough: false,
   gap: null,
 });
