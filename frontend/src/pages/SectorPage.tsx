@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
+import { SECTOR_WORDS } from "../game3d/hallPagesWordsV1";
+import { useInWorld } from "../lib/worldFrame";
 import type { SectorResearch } from "../lib/types";
 import { PageHeader } from "../components/ui";
 import { ResearchPanel } from "../components/ResearchPanel";
@@ -9,6 +11,7 @@ import { ResearchPanel } from "../components/ResearchPanel";
  * chips or a holding's own sector link. GET /research/sectors/{sector}
  * serves cache-or-refresh-if-stale, same pattern as Macro. */
 export default function SectorPage() {
+  const inWorld = useInWorld();
   const { sector: sectorParam } = useParams<{ sector: string }>();
   const sector = sectorParam ? decodeURIComponent(sectorParam) : "";
   const [snapshot, setSnapshot] = useState<SectorResearch | null>(null);
@@ -42,10 +45,12 @@ export default function SectorPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-      <Link to="/macro" className="mb-4 inline-block text-sm text-ink-muted hover:text-ink">
-        ← Macro
-      </Link>
-      <PageHeader title={sector} subtitle="Sector research — Gemini + Google Search grounding." />
+      {!inWorld && (
+        <Link to="/macro" className="mb-4 inline-block text-sm text-ink-muted hover:text-ink">
+          ← Macro
+        </Link>
+      )}
+      <PageHeader title={sector} subtitle={inWorld ? SECTOR_WORDS.about : "Sector research — Gemini + Google Search grounding."} />
       <ResearchPanel
         title={`${sector} sector`}
         snapshot={snapshot}
