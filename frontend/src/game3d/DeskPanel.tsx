@@ -12,7 +12,7 @@ import type { TowerView } from "./stateToWorld";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
 import { PANEL_WORDS } from "./panelWordsV1";
-import { BookArt, LampArt, PennantArt, ScrollRack, SealArt } from "./windows/panels/PanelArt";
+import { BookArt, LampArt, QuillArt, ScrollRack, SealArt, WireArt } from "./windows/panels/PanelArt";
 
 /**
  * The writing desk panel (Standing 2): pick a holding (the biggest one still unwritten is already
@@ -125,12 +125,12 @@ export default function DeskPanel({
       </div>
 
       <div className="pw-sheet">
-      <label className="g3d-label" htmlFor="desk-why"><PennantArt tone="good" size={24} />Why I own it</label>
+      <label className="g3d-label" htmlFor="desk-why"><QuillArt />Why I own it</label>
       <textarea id="desk-why" className="g3d-field pw-lines" rows={3} value={why} disabled={block !== null || saving} onChange={(e) => setWhy(e.target.value)} />
       </div>
 
       <div className="pw-sheet">
-      <label className="g3d-label" htmlFor="desk-wrong"><PennantArt tone="bad" size={24} />What proves me wrong</label>
+      <label className="g3d-label" htmlFor="desk-wrong"><WireArt />What proves me wrong</label>
       <textarea id="desk-wrong" className="g3d-field pw-lines" rows={3} value={wrongIf} disabled={block !== null || saving} onChange={(e) => setWrongIf(e.target.value)} />
       </div>
 
@@ -159,9 +159,9 @@ export default function DeskPanel({
 
       {onRubLamp && (
         <div className="mt-3">
-          <button type="button" className="g3d-btn pw-tool" title={DESK_LAMP_HINT} onClick={onRubLamp}>
+          <button type="button" className="g3d-btn pw-tool" onClick={onRubLamp}>
             <LampArt />
-            {LAMP_BUTTON}
+            <span className="text-left">{LAMP_BUTTON}<span className="g3d-muted block font-normal">{DESK_LAMP_HINT}</span></span>
           </button>
         </div>
       )}

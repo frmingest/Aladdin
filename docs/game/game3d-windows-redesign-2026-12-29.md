@@ -205,7 +205,7 @@ Scored 0 to 3 by `game-ux-designer` on 2026-12-29, from pictures of `main` with 
 
 - **Taps after, clicked in a headless browser from the open window:** Sal, company added: 1. Hype, a company on your street: 1. Hype, any other: a few letters and 1; opening its stall: 1 more. Opening the window itself is one press on top.
 - **Not seen:** a real graphics card, a real phone, or real data. Browser runs used sample data and made-up catalogue answers.
-- **Status:** written; not merged, not deployed, not seen on real data.
+- **Status:** merged in PR #591 on 2026-12-29; the live site was not checked, and it was not seen on real data.
 - **Direction memory:** updated with section 9, after Faiz approved the look on 2026-12-29.
 - **Debt left:** section 7, in that order (issue #589). The normal page's Hype Booth faults are issue #590.
 
@@ -253,10 +253,12 @@ Faiz chose "Yes, roll it out" on 2026-12-29.
 | Old books | Take a book from the pile | a ribbon when a look-back is due, a dashed page when the wrong-if line is missing | 0 |
 | Quests | Read the notes on the board | the same scrolls on "Write Your Whys" | 0 |
 | "Where to?" | Follow the sign | a building per place, and a mark where you stand | 0 |
-| The whole fortress | Look along the wall | nine flags: up, half down, snapped, or "?" | 1 |
+| The whole fortress | Look along the wall | up to nine flags: up, half down, snapped, or "?" | 1 |
 
 - Every state has its own shape (`windows/panels/panels.test.tsx`). Words and rules are the old ones; new words are in `panelWordsV1.ts`.
 - Flags speak the same language as the towers' flags in section 9.
-- On a touch screen the Quests board steps aside for the desk and for someone talking. They used to share a narrow screen.
+- On a touch screen the Quests board steps aside for the desk and for someone talking. It also steps aside for the old books, the vault and the whole fortress. They used to overlap.
 - The desk is wider: nearly the full width of a phone.
 - **Not seen:** a real graphics card, a real phone, or real data.
+- **Scores after**, from `game-ux-designer`: all six 2. Marlie's talk card alone is 1, because he shows no fact.
+- **Left for #592:** "Walls" and "Fresh reads" can read Fine when the shares are unknown. That is an old rule (`realm-v1`), and changing it needs a new version.

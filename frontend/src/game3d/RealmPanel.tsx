@@ -4,6 +4,7 @@ import { summarizeRealm } from "../lib/realmVerdict";
 import type { GameState } from "../lib/types";
 import { SHELL_VARS } from "./windows/shell";
 import { TowerArt } from "./windows/pages/TowerArt";
+import { PennantArt } from "./windows/panels/PanelArt";
 import { REALM_CLOSE, REALM_PANEL_TITLE } from "./realmWordsV1";
 import { PLAIN_VIEW_LINK } from "./glossaryWordsV1";
 
@@ -32,7 +33,7 @@ export default function RealmPanel({ state, onClose }: { state: GameState; onClo
         </span>
       </header>
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded bg-surface p-2">
-        <RealmVerdict game art={art} verdict={summarizeRealm(state)} count={state.towers.length} onOpenHolding={(id) => navigate(`/holdings/${id}`)} />
+        <RealmVerdict game art={art} pennant={(tone, size) => <PennantArt tone={tone} size={size} />} verdict={summarizeRealm(state)} count={state.towers.length} onOpenHolding={(id) => navigate(`/holdings/${id}`)} />
       </div>
     </aside>
   );

@@ -4,7 +4,7 @@ import { LABEL_TOKENS as L, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../
 import type { PlaceId } from "../../parity3d";
 import "./panels.css";
 
-/** The small windows' drawings (2026-12-29, #592). Flat shapes with one ink line; every state has its own shape, never only a colour. */
+/** The small windows' drawings (2026-12-29, #595). Flat shapes with one ink line; every state has its own shape, never only a colour. */
 const line = { stroke: L.outline, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
 function Art({ w, h, size, children }: { w: number; h: number; size: number; children: ReactNode }) {
@@ -49,6 +49,10 @@ export function BookArt({ due, gap, size = 74 }: { due: boolean; gap: boolean; s
     </Art>
   );
 }
+
+/** A quill for "why", a wire between two pegs for "what proves me wrong". Plain tools: nothing here is judged yet. */
+export const QuillArt = () => <Art w={28} h={28} size={24}><path d="M5 24C8 12 14 5 25 3c0 10-6 16-16 17z" fill={W.paper} {...line} /><path d="M4 26L16 12" fill="none" {...line} /></Art>;
+export const WireArt = () => <Art w={28} h={28} size={24}><path d="M4 8h4v16H4zM20 8h4v16h-4z" fill={W.timberLight} {...line} strokeWidth={2} /><path d="M8 14c4 4 8 4 12 0" fill="none" {...line} /></Art>;
 
 export function LampArt() {
   return (

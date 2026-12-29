@@ -1,16 +1,20 @@
-/* The small windows of the 3D world, each a thing you stand at (2026-12-29, #592). Colours: the g3d and wp variables (gameTokens.ts). */
+/* The small windows of the 3D world, each a thing you stand at (2026-12-29, #595). Colours: the g3d and wp variables (gameTokens.ts). */
 .pw-rack { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.2rem; padding: 0.4rem 0.5rem 0; border-bottom: 7px solid var(--wp-timber); box-shadow: 0 2px 0 var(--g3d-outline); }
 .pw-key { margin-top: 0.4rem; font-size: 0.8rem; color: rgb(var(--c-ink-muted)); }
 
 /* Talk: the speaker leans in, their words in a balloon */
-.g3d-panel.pw-talk { padding: 0; border: 0; background: transparent; box-shadow: none; display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: end; gap: 0.9rem; }
+.g3d-panel.pw-talk { padding: 0; border: 0; background: transparent; box-shadow: none; display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: end; gap: 0.9rem; max-height: calc(100% - 10.5rem); }
 .pw-who { display: grid; justify-items: center; }
 .pw-face { width: 6.5rem; height: 6.5rem; overflow: hidden; border: 4px solid var(--g3d-outline); border-radius: 50% 50% 12px 12px; background: var(--wp-sack); }
-.pw-face > :is(img, svg) { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; border: 0; border-radius: 0; box-shadow: none; }
+.pw-face > :is(img, svg), .pw-face > .object-art.portrait-art { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; border: 0; border-radius: 0; box-shadow: none; }
 .pw-name { position: relative; z-index: 1; margin-top: -0.7rem; padding: 0.15rem 0.6rem; border: 2.5px solid var(--g3d-outline); border-radius: 6px; background: var(--g3d-gold); text-align: center; font-size: 0.86rem; line-height: 1.2; font-weight: 800; }
-.pw-says { position: relative; padding: 0.9rem 1.1rem 1rem; border: 3px solid var(--g3d-outline); border-radius: 18px; background: rgb(var(--c-raised)); box-shadow: 0 5px 0 var(--g3d-outline); }
+.pw-says { position: relative; display: flex; flex-direction: column; max-height: 100%; padding: 0.9rem 1.1rem 1rem; border: 3px solid var(--g3d-outline); border-radius: 18px; background: rgb(var(--c-raised)); box-shadow: 0 5px 0 var(--g3d-outline); }
 .pw-says::before { content: ""; position: absolute; left: -13px; bottom: 2.6rem; width: 20px; height: 20px; border: solid var(--g3d-outline); border-width: 0 0 3px 3px; background: rgb(var(--c-raised)); transform: rotate(45deg) skew(12deg, 12deg); }
+.pw-scroll { min-height: 0; overflow-y: auto; }
 .pw-says .pw-rack { margin-top: 0.7rem; }
+
+.g3d-panel .g3d-x { flex-shrink: 0; }
+.g3d-panel.pw-desk > :not(.pw-sheet) button:focus-visible, .g3d-panel.g3d-quests .g3d-head button:focus-visible { outline-color: var(--g3d-gold); }
 
 /* The writing desk: sheets on timber */
 .g3d-panel.pw-desk { background: repeating-linear-gradient(180deg, var(--wp-timber) 0 58px, var(--g3d-outline) 58px 60px); }
@@ -18,14 +22,13 @@
 .pw-sheet { margin-top: 0.6rem; padding: 0.6rem 0.8rem 0.7rem; border: 2.5px solid var(--g3d-outline); border-radius: 3px 3px 16px 3px; background: rgb(var(--c-raised)); box-shadow: 0 3px 0 var(--g3d-outline); }
 .pw-sheet > .g3d-label { display: flex; align-items: center; gap: 0.4rem; margin-top: 0; font-size: 0.92rem; font-weight: 800; color: var(--g3d-ink); }
 :root[data-skin] .g3d-panel .pw-lines.g3d-field.g3d-field.g3d-field.g3d-field.g3d-field, .g3d-panel .pw-lines.g3d-field { padding: 0 0.2rem; border: 0; border-radius: 0; line-height: 1.7rem; font-size: 0.95rem; background: repeating-linear-gradient(180deg, transparent 0 calc(1.7rem - 1.5px), rgb(var(--c-border)) calc(1.7rem - 1.5px) 1.7rem) local; }
-.pw-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
 .g3d-panel .pw-tool { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; }
 .g3d-panel .pw-seal:not(:disabled) { background: var(--g3d-gold); }
 
 /* The old books */
 .pw-book { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; padding: 0.8rem; border: 2.5px solid var(--g3d-outline); border-radius: 8px; background: rgb(var(--c-raised)); }
 .pw-mark { display: inline-block; margin-top: 0.3rem; padding: 0.05rem 0.5rem; border: 2px solid var(--g3d-outline); border-radius: 5px; background: var(--g3d-gold); font-size: 0.78rem; font-weight: 700; }
-.pw-mark.fog { border: 2px dashed #6b6e8a; background: #d9d4c8; color: #2e2d38; }
+.pw-mark.fog { border: 2px dashed var(--wp-fog-rim); background: var(--wp-fog); color: var(--wp-fog-ink); }
 
 /* Quests: notes pinned to the board */
 .g3d-panel.g3d-quests { background: repeating-linear-gradient(90deg, var(--wp-timber) 0 62px, var(--g3d-outline) 62px 64px); }
@@ -38,7 +41,7 @@
 .pw-place > ul { grid-column: 1 / -1; }
 .pw-here { display: inline-block; padding: 0.05rem 0.5rem; border: 2px solid var(--g3d-outline); border-radius: 5px; background: var(--g3d-gold); font-size: 0.78rem; font-weight: 700; }
 .g3d-panel .pw-sign { position: relative; min-height: 44px; padding: 0.4rem 2.2rem 0.45rem 0.8rem; border-radius: 4px 26px 26px 4px; background: var(--wp-sack); }
-.pw-sign::after { content: "›"; position: absolute; right: 0.9rem; top: 50%; transform: translateY(-54%); font-size: 1.5rem; font-weight: 800; }
+.pw-sign::after { content: "›"; content: "›" / ""; position: absolute; right: 0.9rem; top: 50%; transform: translateY(-54%); font-size: 1.5rem; font-weight: 800; }
 .pw-sign .g3d-muted { color: var(--g3d-ink); }
 
 /* The whole fortress: nine flags on one wall */

@@ -2,8 +2,6 @@ import { useState, type ReactNode } from "react";
 import { REALM_LEVEL_LABEL, REALM_RULES, type RealmLevel, type RealmTone, type RealmVerdict as Verdict } from "../../lib/realmVerdict";
 import { formatPct100 } from "../../lib/format";
 import { Card, VerdictBadge } from "../ui";
-import { PANEL_WORDS } from "../../game3d/panelWordsV1";
-import { PennantArt } from "../../game3d/windows/panels/PanelArt";
 import VerdictKeep from "./kit/VerdictKeep";
 import {
   REALM_HIDE_NUMBERS, REALM_LEVEL_WORD, REALM_LOOK_FIRST, REALM_RULES_CLOSE, REALM_RULES_LINES, REALM_RULES_OPEN,
@@ -24,6 +22,9 @@ const LEVEL_STYLE: Record<RealmLevel, string> = {
   unknown: "bg-border-subtle text-ink-muted",
 };
 
+/** The headline flies the same flag language as the signs under it. */
+const LEVEL_TONE: Record<RealmLevel, RealmTone> = { attention: "bad", mixed: "watch", sound: "good", unknown: "unknown" };
+
 const TONE_MARK: Record<RealmTone, { symbol: string; label: string; cls: string }> = {
   good: { symbol: "●", label: "No flag", cls: "text-positive" },
   watch: { symbol: "▲", label: "Watch", cls: "text-caution" },
@@ -37,6 +38,7 @@ export default function RealmVerdict({
   onOpenHolding,
   game = false,
   art,
+  pennant,
 }: {
   verdict: Verdict;
   count: number;
@@ -45,6 +47,8 @@ export default function RealmVerdict({
   game?: boolean;
   /** The courtyard's drawing of a holding's tower, beside its name. */
   art?: (holdingId: string) => ReactNode;
+  /** The courtyard's flag for one sign, by how it reads. */
+  pennant?: (tone: RealmTone, size?: number) => ReactNode;
 }) {
   const [showRules, setShowRules] = useState(false);
   const [showNumbers, setShowNumbers] = useState(false);
@@ -55,6 +59,7 @@ export default function RealmVerdict({
         count={count}
         onOpenHolding={onOpenHolding}
         art={art}
+        pennant={pennant}
         showNumbers={showNumbers}
         setShowNumbers={setShowNumbers}
         showRules={showRules}
@@ -176,12 +181,13 @@ export default function RealmVerdict({
 }
 
 function GameRealm({
-  verdict, count, onOpenHolding, art, showNumbers, setShowNumbers, showRules, setShowRules,
+  verdict, count, onOpenHolding, art, pennant, showNumbers, setShowNumbers, showRules, setShowRules,
 }: {
   verdict: Verdict;
   count: number;
   onOpenHolding: (id: string) => void;
   art?: (holdingId: string) => ReactNode;
+  pennant?: (tone: RealmTone, size?: number) => ReactNode;
   showNumbers: boolean;
   setShowNumbers: (v: boolean) => void;
   showRules: boolean;
@@ -191,7 +197,7 @@ function GameRealm({
     <div className="flex flex-col gap-3" data-testid="realm-game">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <VerdictKeep level={verdict.level} />
+          {pennant?.(LEVEL_TONE[verdict.level], 56) ?? <VerdictKeep level={verdict.level} />}
           <div>
             <p className="font-display text-lg font-semibold text-ink">All {count} {count === 1 ? "tower" : "towers"}</p>
             <p className="text-sm text-ink">{verdict.headline}</p>
@@ -205,7 +211,7 @@ function GameRealm({
       <ul className="pw-wall" aria-label="What the verdict rests on">
         {verdict.lines.map((l) => (
           <li key={l.id} title={l.text}>
-            <span role="img" aria-label={TONE_MARK[l.tone].label}><PennantArt tone={l.tone} /></span>
+            <span role="img" aria-label={TONE_MARK[l.tone].label}>{pennant?.(l.tone)}</span>
             <span className="pw-stone">
               <b>{REALM_SIGN[l.id] ?? l.title}</b>
               {REALM_TONE_WORD[l.tone]}
@@ -213,7 +219,6 @@ function GameRealm({
           </li>
         ))}
       </ul>
-      <p className="pw-key">{PANEL_WORDS.pennants}</p>
       {showNumbers && (
         <ul className="space-y-1 text-sm">
           {verdict.lines.map((l) => <li key={l.id}><b>{REALM_SIGN[l.id] ?? l.title}:</b> {l.text}</li>)}

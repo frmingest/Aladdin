@@ -1,13 +1,12 @@
 import type { AreaRef } from "./areas";
 import type { PlaceId } from "./parity3d";
 
-/** Words added to the small windows of the world (2026-12-29, #592): talk, desk, old books, quests, "Where to?", the whole fortress. */
+/** Words added to the small windows of the world (2026-12-29, #595): talk, desk, old books, quests, "Where to?", the whole fortress. */
 export const PANEL_WORDS = {
   rackKey: "Sealed: written. Dashed: still to write.",
   here: "You are here",
-  pennants: "Flag up: fine. Half down: watch. Snapped: look now.",
   bookDue: "Look-back due",
-  bookGap: "A page is missing",
+  bookGap: "No wrong-if written",
 } as const;
 
 /** Which place of the signpost you are standing in. */

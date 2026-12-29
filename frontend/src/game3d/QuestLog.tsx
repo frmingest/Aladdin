@@ -287,7 +287,7 @@ export default function QuestLog({
     </>
   );
   return (
-    <aside aria-label="Quest log" className="g3d-panel g3d-quests g3d-slide absolute left-3 top-[7.5rem] z-30 max-h-[calc(100%-8.25rem)] md:top-14 md:max-h-[calc(100%-4.5rem)] w-72 max-w-[40%] overflow-y-auto p-3 text-sm">
+    <aside aria-label="Quest log" className="g3d-panel g3d-quests g3d-slide absolute left-3 top-[7.5rem] z-30 max-h-[calc(100%-8.25rem)] md:top-14 md:max-h-[calc(100%-4.5rem)] w-72 max-w-[62%] sm:max-w-[40%] overflow-y-auto p-3 text-sm">
       <header className="g3d-head">
         <h2>📜 Quests</h2>
         {onClose && (

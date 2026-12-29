@@ -22,7 +22,7 @@ describe("the world's parchment", () => {
     ["--c-background", WINDOW_TOKENS.cream], ["--c-surface", LABEL_TOKENS.plate], ["--c-ink", LABEL_TOKENS.ink], ["--c-border", LABEL_TOKENS.rim],
   ])("%s is the kit's own colour", (name, token) => expect(rgb(name)).toEqual(fromHex(token)));
 
-  it.each([["--wp-line", LABEL_TOKENS.outline], ["--wp-now", LABEL_TOKENS.nowPlate], ["--wp-sack", WINDOW_TOKENS.sack]])("%s is the kit's own colour", (name, token) =>
+  it.each([["--wp-line", LABEL_TOKENS.outline], ["--wp-now", LABEL_TOKENS.nowPlate], ["--wp-sack", WINDOW_TOKENS.sack], ["--wp-timber", WINDOW_TOKENS.timber], ["--wp-fog", LABEL_TOKENS.fogPlate], ["--wp-fog-ink", LABEL_TOKENS.fogInk], ["--wp-fog-rim", LABEL_TOKENS.fogRim]])("%s is the kit's own colour", (name, token) =>
     expect(hexOf(name)).toBe(token.toLowerCase()));
 
   const papers = ["--c-background", "--c-surface", "--c-raised"];
