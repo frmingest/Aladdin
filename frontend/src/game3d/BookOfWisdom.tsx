@@ -185,7 +185,7 @@ export default function BookOfWisdom({
           return (
             <li key={id} className="g3d-card relative flex gap-3">
               {/* Only the drawing is dimmed on a locked page: its words keep full contrast. */}
-              <span className={`shrink-0 pt-1 text-[#fff1cf] ${learned ? "" : "opacity-60"}`}>{learned ? <PageDrawing id={id} /> : <Clasp />}</span>
+              <span className={`shrink-0 pt-1 text-ink ${learned ? "" : "opacity-60"}`}>{learned ? <PageDrawing id={id} /> : <Clasp />}</span>
               <div className="flex-1">
                 <h3 className="font-semibold">
                   {p.title}
@@ -226,7 +226,7 @@ export default function BookOfWisdom({
                 )}
               </div>
               {learned && (
-                <span className="absolute right-2 top-0 text-[#f2d27a]">
+                <span className="absolute right-2 top-0 text-caution">
                   <Ribbon />
                 </span>
               )}
@@ -235,7 +235,7 @@ export default function BookOfWisdom({
         })}
         {/* The page the "Which walls?" card earns (#550), after V4's six. Locked until the card is answered on a real land. */}
         <li className="g3d-card relative flex gap-3">
-          <span className={`shrink-0 pt-1 text-[#fff1cf] ${realRead ? "" : "opacity-60"}`}>{realRead ? <StoneDrawing /> : <Clasp />}</span>
+          <span className={`shrink-0 pt-1 text-ink ${realRead ? "" : "opacity-60"}`}>{realRead ? <StoneDrawing /> : <Clasp />}</span>
           <div className="flex-1">
             <h3 className="font-semibold">
               {b.realPage.title}
@@ -255,7 +255,7 @@ export default function BookOfWisdom({
             )}
           </div>
           {realRead && (
-            <span className="absolute right-2 top-0 text-[#f2d27a]">
+            <span className="absolute right-2 top-0 text-caution">
               <Ribbon />
             </span>
           )}

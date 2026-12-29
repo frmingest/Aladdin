@@ -99,8 +99,8 @@ export default function DeskPanel({
       ) : (
         <div className="mt-1" role="group" aria-label={DESK_PROGRESS_LABEL}>
           <p className="g3d-muted flex justify-between"><span>{DESK_PROGRESS_LABEL}</span><span>{DESK_PROGRESS(written, total)}</span></p>
-          <div className="mt-1 h-1.5 overflow-hidden rounded bg-white/10" aria-hidden="true">
-            <div className="h-full rounded bg-[#f2d27a]" style={{ width: `${total > 0 ? Math.round((written / total) * 100) : 0}%` }} />
+          <div className="mt-1 h-1.5 overflow-hidden rounded border border-ink bg-raised" aria-hidden="true">
+            <div className="h-full rounded bg-accent" style={{ width: `${total > 0 ? Math.round((written / total) * 100) : 0}%` }} />
           </div>
         </div>
       )}

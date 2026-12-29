@@ -11,7 +11,7 @@
 /* The cloth and its board */
 .ww-head { position: relative; z-index: 3; flex: none; height: 4.6rem; margin: 0 -1.1rem -1.5rem; }
 .ww-awning { display: block; width: 100%; height: 3.9rem; }
-.ww-board { position: absolute; left: 50%; top: 0.55rem; transform: translateX(-50%); padding: 0.35rem 1.5rem 0.45rem; white-space: nowrap; border: 3px solid var(--ww-line); border-radius: 6px; font-size: 1.35rem; line-height: 1.2; font-weight: 800; color: var(--ww-plate); background: var(--ww-timber-dark); box-shadow: 0 4px 0 var(--ww-line); }
+.ww-board { position: absolute; left: 50%; top: 0.55rem; transform: translateX(-50%); padding: 0.35rem 1.5rem 0.45rem; white-space: nowrap; max-width: calc(100% - 9rem); overflow: hidden; text-overflow: ellipsis; border: 3px solid var(--ww-line); border-radius: 6px; font-size: 1.35rem; line-height: 1.2; font-weight: 800; color: var(--ww-plate); background: var(--ww-timber-dark); box-shadow: 0 4px 0 var(--ww-line); }
 .ww-x { position: absolute; right: 0.35rem; top: 0.45rem; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--ww-line); border-radius: 50%; color: var(--ww-ink); background: var(--ww-plate); box-shadow: 0 3px 0 var(--ww-line); }
 .ww-x:hover:not(:disabled) { background: var(--ww-now); }
 .ww-x:disabled { opacity: 0.5; }
@@ -211,4 +211,18 @@
   .ww-top { display: contents; }
   .ww-who { order: 2; padding-bottom: 0.6rem; }
   .ww-rules { left: 0.5rem; right: 0.5rem; }
+}
+
+/* A page of the app framed in the world (WorldPanel): the same stall front, with the page on parchment inside. */
+.ww-host { font-family: "Space Grotesk", Inter, system-ui, sans-serif; color: var(--ww-ink); }
+.ww-frame { max-width: 82rem; max-height: none; height: 100%; }
+.ww-frame .ww-body { padding: 0 12px; }
+.ww-page { flex: 1; width: 100%; min-height: 0; border: solid var(--ww-line); border-width: 0 3px; background: var(--ww-cream); padding-top: 1.4rem; }
+.ww-shutter.ww-over { position: absolute; inset: 0 12px; display: grid; place-items: center; min-height: 0; margin: 0; }
+.ww-over .ww-tag { font-size: 0.95rem; padding: 0.4rem 0.9rem; }
+@media (max-width: 760px) {
+  .ww-frame .ww-body { overflow: hidden; }
+  .ww-frame .ww-head { background: linear-gradient(transparent 1rem, var(--ww-timber-dark) 1rem); }
+  .ww-page { padding-top: 0.8rem; border-width: 0 2px; }
+  .ww-shutter.ww-over { inset: 0 5px; }
 }

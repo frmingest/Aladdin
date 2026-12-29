@@ -183,6 +183,8 @@ interface Props extends Omit<WorldProps, "area" | "room" | "hold" | "look" | "on
   area?: AreaRef;
   room?: RoomView | null;
   hold?: boolean;
+  /** A window covers the view: draw only when something asks for it, so the page in the window gets the machine. */
+  still?: boolean;
   look?: SceneLook;
   onFieldPresets?: WorldProps["onFieldPresets"];
   /** The canvas's screen-reader name; a touch screen names the rose, not the keys (#536). */
@@ -505,13 +507,14 @@ function FrameTimeCap() {
 /** The 3D view's name for a screen reader with a keyboard and mouse; a touch screen passes its own (touchWordsV2). */
 const DESK_LABEL = "3D courtyard. Walk with W A S D, look with the mouse.";
 
-export default function Scene({ world, onLockChange, onStats, statsDetail = false, area = COURTYARD, room = null, hold = false, look = EMPTY_LOOK, onFieldPresets = noop, label = DESK_LABEL }: Props) {
+export default function Scene({ world, onLockChange, onStats, statsDetail = false, area = COURTYARD, room = null, hold = false, still = false, look = EMPTY_LOOK, onFieldPresets = noop, label = DESK_LABEL }: Props) {
   const inside = AREAS[area.id].lighting === "indoor";
   // The weather: only the sky and fog colour change (calm keeps the courtyard's own sky); lights stay as they are.
   const wx = weatherLook(look.siegeLevel);
   return (
     <Canvas
       shadows
+      frameloop={still ? "demand" : "always"}
       dpr={[1, 2]}
       camera={{ fov: 60, near: 0.1, far: 500, position: [0, 6, 44] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}

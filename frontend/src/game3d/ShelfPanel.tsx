@@ -39,7 +39,7 @@ export default function ShelfPanel({ name, shelf: s, demo, onClose }: Props) {
       </p>
       <ul className="mt-3 space-y-1.5">
         {s.lines.map((l, i) => (
-          <li key={i} className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-1 text-[#fff1cf]">
+          <li key={i} className="flex items-baseline justify-between gap-3 border-b border-border pb-1">
             <span className="g3d-muted">
               {l.tone !== undefined && <Mark tone={l.tone} />}
               {l.label}

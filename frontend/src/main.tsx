@@ -6,6 +6,7 @@ import { DemoModeProvider } from "./lib/demoMode";
 import { GameModeProvider } from "./lib/gameMode";
 import "./index.css";
 import "./stitch-skin.css";
+import "./world-paper.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

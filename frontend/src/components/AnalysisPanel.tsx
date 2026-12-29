@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
 import { formatDate, formatDecimal, formatRelative } from "../lib/format";
 import { stallFor } from "../lib/queueStall";
+import { useInWorld } from "../lib/worldFrame";
+import { useVerdictWord } from "../lib/verdictWord";
+import { VERDICT_WORLD_ENDS } from "../game3d/frameWordsV1";
 import type {
   AnalysisQueue,
   AnalysisReadiness,
@@ -395,8 +398,10 @@ const VERDICT_SEGMENT: Record<VerdictRating, string> = {
 };
 
 function VerdictScale({ rating }: { rating: VerdictRating }) {
+  const word = useVerdictWord();
+  const [low, high] = useInWorld() ? VERDICT_WORLD_ENDS : ["Avoid", "Strong Buy"];
   return (
-    <div className="mt-3 w-56" role="img" aria-label={`Verdict ${rating} on a scale from Avoid to Strong Buy`}>
+    <div className="mt-3 w-56" role="img" aria-label={`Verdict ${word(rating)} on a scale from ${low} to ${high}`}>
       <div className="flex gap-1">
         {VERDICT_SCALE.map((step) => (
           <div
@@ -406,8 +411,8 @@ function VerdictScale({ rating }: { rating: VerdictRating }) {
         ))}
       </div>
       <div className="mt-1.5 flex justify-between text-[10px] text-ink-faint">
-        <span>Avoid</span>
-        <span>Strong Buy</span>
+        <span>{low}</span>
+        <span>{high}</span>
       </div>
     </div>
   );
@@ -422,6 +427,7 @@ function VerdictCard({
   verdict: VerdictContent;
   evidence: Map<string, EvidenceItem>;
 }) {
+  const word = useVerdictWord();
   const reconciliation = run.reconciliation;
   const blindRating = run.blind_pass?.verdict.rating;
   const changed = reconciliation?.changed_from_blind && blindRating && blindRating !== verdict.rating;
@@ -434,12 +440,12 @@ function VerdictCard({
           <p
             className={`mt-1.5 inline-block rounded-lg px-4 py-1.5 font-display text-2xl font-semibold tracking-tight ${RATING_STYLES[verdict.rating]}`}
           >
-            {verdict.rating}
+            {word(verdict.rating)}
           </p>
           <VerdictScale rating={verdict.rating} />
           {changed && (
             <p className="mt-2 text-xs text-ink-muted">
-              Blind pass said <span className="font-medium text-ink">{blindRating}</span>; changed after
+              Blind pass said <span className="font-medium text-ink">{blindRating && word(blindRating)}</span>; changed after
               weighing your notes.
             </p>
           )}

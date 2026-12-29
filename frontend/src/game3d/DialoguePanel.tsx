@@ -1,3 +1,4 @@
+import { Portrait } from "../components/fortress/AdvisorsCard";
 import { NPCS } from "./npcs";
 import type { NpcId } from "./npcs";
 import { IMPORT_PATH, closeLabel, guideTalk, pointsToImport, talk } from "./dialogueV8";
@@ -35,13 +36,13 @@ export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClo
       className="g3d-panel g3d-slide absolute bottom-16 left-1/2 z-20 w-[30rem] max-w-[92%] sm:max-w-[55%] -translate-x-1/2 p-4 text-sm"
     >
       <header className="flex items-center gap-3">
-        <span aria-hidden className="g3d-portrait">{who?.name.charAt(0)}</span>
+        <Portrait who={npc} />
         <div>
           <h2 className="g3d-name">{who?.name}</h2>
           {who && <p className="g3d-muted">{who.tagline}</p>}
         </div>
       </header>
-      <div className="mt-3 space-y-2 border-t border-[#5a4220] pt-3 text-[0.95rem] leading-relaxed">
+      <div className="mt-3 space-y-2 border-t-2 border-border pt-3 text-[0.95rem] leading-relaxed">
         {talk(npc, quest, reviews, drill, guide).map((p, i) => (
           <p key={i}>{p}</p>
         ))}

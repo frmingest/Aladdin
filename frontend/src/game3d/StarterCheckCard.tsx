@@ -80,12 +80,12 @@ export default function StarterCheckCard({
           ×
         </button>
       </header>
-      <h2 className="mt-2 font-semibold text-[#fff1cf]">{title}</h2>
+      <h2 className="mt-2 font-semibold text-ink">{title}</h2>
       <ul className="mt-2 space-y-1">
         {choices.map((c, i) =>
           c.tried ? (
             // The slot stays, empty: a dashed outline, no words, nothing to pick, hidden from screen readers.
-            <li key={c.id} aria-hidden className="min-h-[44px] rounded border border-dashed border-white/20" />
+            <li key={c.id} aria-hidden className="min-h-[44px] rounded border border-dashed border-border" />
           ) : (
             <li key={c.id}>
               <button
@@ -93,10 +93,10 @@ export default function StarterCheckCard({
                 onClick={(e) => {
                   if (!e.detail || e.detail === 1) pick(c);
                 }}
-                className="g3d-card flex min-h-[44px] w-full items-center gap-3 text-left hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f2d27a]"
+                className="g3d-card flex min-h-[44px] w-full items-center gap-3 text-left hover:bg-accent-subtle"
               >
                 {c.icon && (
-                  <span aria-hidden className="shrink-0 text-[#fff1cf]">
+                  <span aria-hidden className="shrink-0 text-ink">
                     {c.icon}
                   </span>
                 )}

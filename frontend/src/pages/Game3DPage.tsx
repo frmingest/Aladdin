@@ -1657,7 +1657,7 @@ export default function Game3DPage() {
     <div ref={fitRef} style={{ height: fitStyle }} className={`relative ${touch ? "min-h-[160px]" : "min-h-[480px]"} w-full overflow-hidden bg-surface`}>
       <SceneBoundary fallback={<Unavailable />}>
         <Suspense fallback={null}>
-          <Scene world={shownWorld} area={area} room={sceneRoom} hold={isMoving(areaState)} look={look} onFieldPresets={onFieldPresets} onLockChange={setLocked} onStats={setStats} statsDetail={showPerf} label={touch ? TOUCH_WORDS.canvas : undefined} />
+          <Scene world={shownWorld} area={area} room={sceneRoom} hold={isMoving(areaState)} still={whereOpen && worldPage !== null} look={look} onFieldPresets={onFieldPresets} onLockChange={setLocked} onStats={setStats} statsDetail={showPerf} label={touch ? TOUCH_WORDS.canvas : undefined} />
         </Suspense>
         {/* Until the world (or the place just entered) is drawn, say so (#479). Inside the boundary, so a crashed scene shows
             only the "unavailable" card, never a loading line that never ends. */}

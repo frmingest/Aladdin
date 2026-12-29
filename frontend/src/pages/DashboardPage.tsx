@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { useCachedQuery } from "../lib/queryCache";
@@ -11,12 +11,17 @@ import type {
   RatingSlice,
 } from "../lib/types";
 import { ANALYZABLE_TYPES, INSTRUMENT_TYPE_LABELS } from "../lib/types";
-import { Card, Disclosure, EmptyState, PageHeader, SectionTitle, VerdictBadge } from "../components/ui";
+import { Button, Card, Disclosure, EmptyState, PageHeader, SectionTitle, VerdictBadge } from "../components/ui";
 import { CheckTripwiresButton } from "../components/TripwireBanner";
 import { NewswebNewCard } from "../components/NewswebNewCard";
 import { WarningStack } from "../components/WarningStack";
 import { buildAttention } from "../lib/attention";
 import { portfolioValueText } from "../lib/headlines";
+import { useInWorld } from "../lib/worldFrame";
+import { PAGE_WORDS } from "../game3d/worldPagesWordsV1";
+
+// Only a window of the 3D world draws this, so the normal page never downloads it.
+const BigBoardWorld = lazy(() => import("../game3d/windows/pages/BigBoardWorld"));
 
 /** Sprint 5 dashboard, the app's home page. Everything comes from
  * GET /portfolio/overview (backend/app/services/portfolio_overview.py),
@@ -393,7 +398,26 @@ function PositionsCard({ overview }: { overview: PortfolioOverview }) {
   );
 }
 
+/** Inside a window of the 3D world the page is a scene first and this page as its plain list; everywhere else it is just this page. */
 export default function DashboardPage() {
+  const inWorld = useInWorld();
+  const [plain, setPlain] = useState(false);
+  if (!inWorld) return <FlatDashboard />;
+  return (
+    <div className="px-4 py-5 sm:px-6">
+      {plain ? (
+        <>
+          <Button variant="secondary" onClick={() => setPlain(false)}>{PAGE_WORDS.picture}</Button>
+          <FlatDashboard />
+        </>
+      ) : (
+        <Suspense fallback={null}><BigBoardWorld onPlain={() => setPlain(true)} /></Suspense>
+      )}
+    </div>
+  );
+}
+
+function FlatDashboard() {
   // Cached (lib/queryCache.ts): coming back to the Dashboard shows the last
   // data at once and re-checks it in the background.
   const overviewQuery = useCachedQuery<PortfolioOverview>("overview", () => api.getPortfolioOverview(), {

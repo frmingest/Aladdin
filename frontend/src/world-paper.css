@@ -1,0 +1,121 @@
+/* The world's parchment (2026-12-29, #589). Two places wear it: a page framed inside the 3D world (`data-world` on <html>,
+   set by Layout) and the panels that open in the world itself (`.g3d-panel`). Colours only point somewhere else: no page
+   changes its markup, its numbers or its meaning. State colours keep their meaning, one step darker so they read on cream.
+   The normal app never has either, so it never changes. Values follow game3d/gameTokens.ts (LABEL_TOKENS, WINDOW_TOKENS);
+   game3d/worldPaper.test.ts keeps them the same and checks 4.5:1. */
+:root[data-world][data-world][data-world],
+.g3d-panel {
+  color-scheme: light;
+  --c-background: 238 228 211;     /* cream */
+  --c-surface: 246 239 224;        /* plate */
+  --c-raised: 255 253 246;         /* paper */
+  --c-border: 138 106 50;          /* rim */
+  --c-border-subtle: 226 210 176;
+  --c-ink: 42 26 6;                /* ink */
+  --c-ink-muted: 90 74 48;         /* soft */
+  --c-ink-faint: 90 74 48;
+  --c-accent: 88 50 28;            /* timber dark */
+  --c-accent-hover: 42 26 6;
+  --c-accent-subtle: 226 194 122;  /* sack */
+  --c-onfill: 246 239 224;
+  --c-positive: 24 92 46;
+  --c-positive-subtle: 213 232 208;
+  --c-negative: 160 30 24;
+  --c-negative-subtle: 247 214 205;
+  --c-caution: 122 66 4;
+  --c-caution-subtle: 250 224 160;
+  --heat: 0.6;                     /* the correlation squares: dark ink needs a lighter patch */
+  --shadow-card: none;
+  --wp-line: #26253B;
+  --wp-now: #f2d27a;
+  --wp-sack: #e2c27a;
+  --wp-timber: #8a5432;
+}
+
+/* ---- a page inside the frame ---- */
+:root[data-world][data-world] body { background: rgb(var(--c-background)); }
+:root[data-world][data-world] :is(.font-display, .section-title, .ui-tab, h1, h2, h3) { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
+.g3d-panel.g3d-panel.g3d-panel :is(.font-display, .section-title, .ui-tab, h2, h3) { font-family: inherit; font-weight: 700; letter-spacing: 0; }
+.world-sample { padding: 0.3rem 1rem; text-align: center; font-size: 0.8rem; font-weight: 700; color: #2a1a06; background: #f2d27a; border-bottom: 2px solid #26253B; }
+/* The board over the window already says the page's name. */
+:root[data-world][data-world] .ui-page-header { margin-bottom: 1rem; padding-bottom: 0.4rem; border-bottom: 0; }
+:root[data-world][data-world] .ui-page-header::after { content: none; }
+:root[data-world][data-world] :is(.ui-page-header, .game-banner) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+:root[data-world][data-world] .ui-card,
+.g3d-panel.g3d-panel.g3d-panel .ui-card {
+  border: 2.5px solid var(--wp-line);
+  border-radius: 9px;
+  background-image: none;
+  box-shadow: 0 4px 0 var(--wp-line);
+}
+:root[data-world][data-world] .ui-card::before, .g3d-panel.g3d-panel.g3d-panel .ui-card::before { content: none; }
+:root[data-world][data-world] .section-title::before, .g3d-panel.g3d-panel.g3d-panel .section-title::before { background: var(--wp-now); box-shadow: 0 0 0 2px var(--wp-line); }
+:root[data-world][data-world] .section-title::after { background: rgb(var(--c-border)); }
+
+:root[data-world][data-world] .ui-btn,
+.g3d-panel.g3d-panel.g3d-panel .ui-btn {
+  border: 2.5px solid var(--wp-line);
+  border-radius: 8px;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
+  box-shadow: 0 3px 0 var(--wp-line);
+  font-weight: 700;
+}
+:root[data-world][data-world] .ui-btn-primary { background: var(--wp-now); }
+:root[data-world][data-world] .ui-btn:hover:not(:disabled) { background: var(--wp-now); box-shadow: 0 3px 0 var(--wp-line); }
+:root[data-world][data-world] .ui-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--wp-line); }
+:root[data-world][data-world] .ui-btn-danger { color: rgb(var(--c-negative)); }
+
+/* Tabs are crate signs, like Sal's shelves: the open one hangs lower and is gold. */
+:root[data-world][data-world] .ui-tabbar { top: 0; gap: 0.35rem; padding-block: 0.35rem 0.6rem; border-bottom: 0; }
+:root[data-world][data-world] .ui-tab { min-height: 38px; padding: 0.3rem 0.8rem; border: 2.5px solid var(--wp-line); border-radius: 6px; color: rgb(var(--c-ink)); background: var(--wp-sack); box-shadow: none; }
+:root[data-world][data-world] .ui-tab:is([aria-selected="true"], [aria-current="page"]) { color: rgb(var(--c-ink)); background: var(--wp-now); transform: translateY(4px); box-shadow: 0 3px 0 var(--wp-line); }
+
+:root[data-world][data-world] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  border: 2px solid var(--wp-line);
+  border-radius: 7px;
+  color: rgb(var(--c-ink));
+  background-color: rgb(var(--c-raised));
+  box-shadow: none;
+}
+:root[data-world][data-world] :is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--wp-line); outline-offset: 2px; }
+:root[data-world][data-world] thead tr { background: var(--wp-sack); color: rgb(var(--c-ink)); }
+
+/* ---- the panels in the world (quests, towers, desk, vault, talk ...) ---- */
+.g3d-panel {
+  color: var(--g3d-ink);
+  border: 3px solid var(--g3d-outline);
+  border-top: 10px solid var(--wp-timber);
+  border-radius: 10px;
+  background: var(--g3d-plate);
+  box-shadow: 0 0 0 3px var(--g3d-outline), 0 6px 0 3px var(--g3d-outline);
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  scrollbar-color: var(--g3d-rim) transparent;
+}
+.g3d-panel :is(.g3d-head h2, .g3d-name, .g3d-card h3, .g3d-weight, .g3d-duel-count, .g3d-rule) { color: var(--g3d-ink); }
+.g3d-panel .g3d-head h2 { font-size: 1.05rem; font-weight: 800; }
+.g3d-panel :is(.g3d-tag, .g3d-muted, .g3d-label, .g3d-more > summary, .g3d-duel-who, .g3d-duel-vs) { color: rgb(var(--c-ink-muted)); }
+.g3d-panel .g3d-tag { font-size: 0.7rem; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
+.g3d-panel li.g3d-card + li.g3d-card { margin-top: 0.6rem !important; }
+.g3d-panel .g3d-card { border: 2px solid var(--g3d-outline); border-radius: 8px; background: rgb(var(--c-raised)); box-shadow: none; }
+.g3d-panel .g3d-more { border: 0; border-top: 2px solid var(--g3d-rim); border-radius: 0; background: transparent; }
+.g3d-panel .g3d-x { width: 2rem; height: 2rem; border: 2.5px solid var(--g3d-outline); border-radius: 50%; color: var(--g3d-ink); background: rgb(var(--c-raised)); box-shadow: none; font-weight: 800; }
+.g3d-panel .g3d-btn { border: 2.5px solid var(--g3d-outline); border-radius: 8px; color: var(--g3d-ink); background: rgb(var(--c-raised)); box-shadow: 0 3px 0 var(--g3d-outline); font-weight: 700; }
+.g3d-panel :is(.g3d-btn, .g3d-x):hover:not(:disabled) { background: var(--g3d-gold); }
+.g3d-panel .g3d-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--g3d-outline); }
+.g3d-panel .g3d-btn:disabled { opacity: 1; border-style: dashed; color: #2e2d38; background: #d9d4c8; box-shadow: none; }
+.g3d-panel .g3d-demo { border: 2px solid var(--g3d-outline); color: var(--g3d-ink); font-weight: 600; }
+.g3d-panel .g3d-pill, .g3d-panel .g3d-chip { color: var(--g3d-ink); background: rgb(var(--c-raised)); border: 2px solid var(--g3d-outline); box-shadow: none; }
+.g3d-panel .g3d-pill.good, .g3d-panel .g3d-chip.good { background: rgb(var(--c-positive-subtle)); }
+.g3d-panel .g3d-chip.warn { background: rgb(var(--c-caution-subtle)); }
+.g3d-panel .g3d-chip.bad { background: rgb(var(--c-negative-subtle)); }
+.g3d-panel .g3d-chip.fog { color: #2e2d38; background: #d9d4c8; border: 2px dashed #6b6e8a; }
+.g3d-panel .g3d-bar { border: 2px solid var(--g3d-outline); height: 0.8rem; background: rgb(var(--c-raised)); box-shadow: none; }
+.g3d-panel .g3d-bar > i { background: var(--g3d-gold); }
+.g3d-panel .g3d-rule { background: rgb(var(--c-raised)); box-shadow: inset 4px 0 0 var(--g3d-rim); }
+.g3d-panel .g3d-heart path { stroke: var(--g3d-outline); }
+.g3d-panel .g3d-heart.full path { fill: var(--g3d-wax); stroke: var(--g3d-outline); }
+:root[data-skin] .g3d-panel .g3d-field.g3d-field.g3d-field.g3d-field.g3d-field, .g3d-panel .g3d-field { border: 2px solid var(--g3d-outline); border-radius: 7px; color: var(--g3d-ink); background-color: rgb(var(--c-raised)); box-shadow: none; }
+.g3d-panel :is(button, a, select, input, textarea, summary):focus-visible { outline: 3px solid var(--g3d-outline); outline-offset: 2px; }
+.g3d-panel .g3d-portrait { width: 3.4rem; height: 3.4rem; border: 3px solid var(--g3d-outline); box-shadow: none; overflow: hidden; }

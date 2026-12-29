@@ -11,7 +11,7 @@ const row = (status: string) => ({ status, buy_below_price: "100", buy_below_cur
 
 const GATES: Gate[] = [
   ...(["Wide", "Narrow", "None", null] as const).map(moatGate),
-  ...(["Strong Buy", "Buy", "Hold", "Sell", "Avoid", null] as const).map(verdictGate),
+  ...(["Strong Buy", "Buy", "Hold", "Sell", "Avoid", null] as const).map((r) => verdictGate(r)),
   ...([5, 200, 900, null] as const).map(evidenceGate),
   ...(["intact", "review", "tripwire_fired", null] as const).map(thesisGate),
   wallsGate("stock", null, null), wallsGate("fund", null, null), wallsGate("stock", null, metrics({ net_debt: "5", net_debt_to_ebitda: "2.5", interest_coverage: "1.2" })),

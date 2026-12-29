@@ -24,6 +24,8 @@ Definition of done for any new or changed game page: score >= 2, with the score 
 Visuals replace words, they do not add to them. Each added visual must remove or shorten text on the same page, or the page word count must stay inside its budget (`lib/wordBudget.ts`; Records 141 words is the benchmark). Lean is the target, not plain: Records is the lean benchmark for words, not for looks. A scene header carries at most one caption line; the number and its source stay one tap away (tooltip/detail), never only in the picture.
 
 ## 4. Direction memory (read before designing; update when the look changes)
+**Windows inside the 3D world (approved by Faiz 2026-12-29).** A stall front in toon style: scalloped cloth, timber, thick ink outline, cream parchment, dark text, goods and towers drawn flat. Shell: `frontend/src/game3d/windows/`; colours for framed pages and panels: `frontend/src/world-paper.css`. Spec: `docs/game/game3d-windows-redesign-2026-12-29.md`. It never applies to the flat pages.
+
 Today's look, as built on `main`:
 - **Skin.** `data-skin="study"` re-points neutrals to candlelit study (dark `#140F0B/#1F1812/#2A2119`, ink `#EEE4D3`, accent gold `#D6A85A`; light parchment `#ECE3D0/#F6EFE0`, accent `#926218`). State colours (positive/negative/caution) are never overridden. Headings use `font-display` (Marcellus). Defined in `frontend/src/index.css`.
 - **Frame and HUD.** `.game-frame` dark iron with gilded rule and four cast corners; `.game-hud` resource bar (`components/fortress/GameFrame.tsx`). Gold gradient `#fff0b8 > #d9a93e > #6e4a12`, ink `#2a1a06`, seal red `#7a1d18`.

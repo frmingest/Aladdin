@@ -15,6 +15,8 @@
     <script>
       // Apply a saved theme before first paint (no flash). Dark is the default.
       try {
+        // A page framed inside the 3D world starts on its parchment (no dark flash).
+        if (/[?&]embed=world(&|$)/.test(location.search)) document.documentElement.dataset.world = "on";
         if (localStorage.getItem("aladdin-theme") === "light") {
           document.documentElement.dataset.theme = "light";
         }
