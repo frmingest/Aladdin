@@ -3,7 +3,8 @@
  * that mirror each other, east to the market square and west to the Hourglass. Pure data and maths, no three.js.
  *
  * It is ground, not a fact: nothing here depends on a holding or on any number, and you walk over it like the cobbles.
- * Its job is order: everything you can use stands beside the paving, never on it (`pavingPlan.test.ts` checks that).
+ * Its job is order: what you walk round stands beside the paving (`pavingPlan.test.ts` checks that). Two things stand on it on
+ * purpose, in line with the keep door: the fountain and the realm post. The Hourglass is the middle of its own square.
  */
 import { HOURGLASS } from "./hourglassPlan";
 import { COBBLE_RADIUS } from "./layout";

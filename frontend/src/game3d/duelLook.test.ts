@@ -5,6 +5,7 @@ import { startDuel } from "./duelV1";
 import { glbJointNames, glbJson } from "./glbJson";
 import { NPCS, TALK_RANGE, nearestNpc } from "./npcs";
 import { MODELS3D } from "./models3d";
+import { STANDING_TORCHES } from "./standingTorchesLogic";
 import { DUEL_WORDS, EVENT_CALL, MARLIE_RULES, ruleFor } from "./duelWordsV1";
 
 const marlie = NPCS.find((n) => n.id === "partner")!;
@@ -22,6 +23,23 @@ describe("trial by combat in the courtyard", () => {
     expect(Math.sin(spot.face) * (marlie.x - spot.x) + Math.cos(spot.face) * (marlie.z - spot.z)).toBeCloseTo(DUEL_GAP);
     expect(spot.yaw + Math.PI - spot.face).toBeCloseTo(DUEL_CAMERA_TURN);
     expect(DUEL_CAMERA_TURN).toBeLessThan(Math.PI / 2);
+  });
+
+  it("keeps Barren and the Standing torches out of the camera's line to both fighters (#597)", () => {
+    const spot = duelSpot(marlie);
+    // A camera yaw looks along (-sin, -cos), so the camera stands the other way. It follows the hero from about 7 m at most.
+    const cam = { x: spot.x + Math.sin(spot.yaw) * 7, z: spot.z + Math.cos(spot.yaw) * 7 };
+    const oracle = NPCS.find((n) => n.id === "oracle")!;
+    const offLine = (p: { x: number; z: number }, to: { x: number; z: number }) => {
+      const dx = to.x - cam.x;
+      const dz = to.z - cam.z;
+      const t = Math.max(0, Math.min(1, ((p.x - cam.x) * dx + (p.z - cam.z) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(p.x - cam.x - t * dx, p.z - cam.z - t * dz);
+    };
+    for (const fighter of [spot, marlie]) {
+      expect(offLine(oracle, fighter), "Barren").toBeGreaterThan(0.6);
+      for (const t of STANDING_TORCHES) expect(offLine(t, fighter), t.id).toBeGreaterThan(0.4);
+    }
   });
 
   it("swings, winds up, flinches and sits down on the right events", () => {

@@ -47,7 +47,7 @@ export const MARKET: readonly MarketPiece[] = [
   // The well, north of the square, on the way to the Market Quarter's arch.
   { id: "market-well", model: "well", x: 28, z: 14.4, yaw: 0, scale: 4.5, solid: { kind: "circle", r: 1.45 } },
   // The eating corner, south of the square: a laid table, then the canopy.
-  { id: "market-table-a", model: "stall_table_long", x: 25.6, z: 26.4, yaw: 0, scale: 1.1, solid: { kind: "box", hx: 1.15, hz: 2.3 } },
+  { id: "market-table-a", model: "stall_table_long", x: 25.6, z: 27.2, yaw: 0, scale: 1.1, solid: { kind: "box", hx: 1.15, hz: 2.3 } },
   { id: "market-canopy", model: "tent_market", x: 30.6, z: 26.6, yaw: Math.PI, scale: 5, solid: { kind: "circle", r: 1.6 } },
   // The goods: crates at one end of the stall, barrels at the other.
   { id: "market-crates", model: "crates_stacked", x: 33.9, z: 26.6, yaw: 0, scale: 1.1, solid: { kind: "circle", r: 1.2 } },

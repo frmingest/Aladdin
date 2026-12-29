@@ -3,11 +3,11 @@ import type { V3 } from "./Inked";
 import { PAVING_TOKENS } from "./gameTokens";
 import { KERB, PAVED_RECTS, PAVED_ROUNDS, courses } from "./pavingPlan";
 
-/** Heights over the cobbles (their top is y 0.06), a few centimetres apart so nothing flickers. No colliders: you walk over it. */
-const KERB_Y = 0.08;
-const SLAB_Y = 0.11;
-const ROUND_KERB_Y = 0.14;
-const ROUND_Y = 0.17;
+/** Heights over the cobbles (their top is y 0.06), a centimetre apart: enough not to flicker, low enough that the hero's feet stay on top. No colliders: you walk over it. */
+const KERB_Y = 0.07;
+const SLAB_Y = 0.08;
+const ROUND_KERB_Y = 0.09;
+const ROUND_Y = 0.1;
 const FLAT: V3 = [-Math.PI / 2, 0, 0];
 const SLABS = [PAVING_TOKENS.slab, PAVING_TOKENS.slabAlt] as const;
 

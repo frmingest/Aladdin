@@ -22,8 +22,15 @@ Status: written, PR open, not deployed.
 | East side path | Two flags, then the market square: stall at the far end, well to the north, table and canopy to the south |
 
 Taken out: the nine pieces above, and the market's second table, stool and keg.
-Every spot you can press E at is still there, with the same reach. Moved: Sal, the Hype Booth, the signpost and the Hourglass.
+Every spot you can press E at is still there, with the same reach.
+Moved: Sal, the Hype Booth, the signpost, the Hourglass, the quest board, the scout, the Standing torches, the flags and the market's pieces.
+The advisors turned round but stand where they stood. The duel with Marlie keeps its old spot and camera, with a test that nobody stands in the way.
 The holdings, the keep, the desk, the vault, the raven perch and the Market Quarter's arch did not move.
+
+## Review
+- Identity (`game-ux-designer`): courtyard 2 before, 2 after. The paving carries no fact on purpose.
+- Taps: unchanged. The spots you walk to are about as far as before (Sal 14.6 to 15.5 m, Hype Booth 20.2 to 17.7 m from the start).
+- Left open: the raven perch stands in front of the stall as you walk to the market. The board can hide Marlie if you come from the west.
 
 ## Where it lives
 - `frontend/src/game3d/pavingPlan.ts` holds the plan and `Paving.tsx` draws it. Colours: `PAVING_TOKENS` in `gameTokens.ts`.

@@ -20,7 +20,14 @@ describe("the courtyard's paving (#597)", () => {
     const standing = [
       ...PROPS.filter((p) => p.kind !== "fountain").map((p) => ({ id: p.id, x: p.x, z: p.z, r: p.solid })),
       ...SCENERY.filter((s) => s.y === 0).map((s) => ({ id: s.id, x: s.x, z: s.z, r: s.solid })),
-      ...MARKET.map((m) => ({ id: m.id, x: m.x, z: m.z, r: m.solid.kind === "circle" ? m.solid.r : Math.min(m.solid.hx, m.solid.hz) })),
+      ...MARKET.flatMap((m) => {
+        const s = m.solid;
+        if (s.kind === "circle") return [{ id: m.id, x: m.x, z: m.z, r: s.r }];
+        // A box: its corners and the middles of its sides, turned with it.
+        const c = Math.cos(m.yaw);
+        const n = Math.sin(m.yaw);
+        return [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => ({ id: m.id, x: m.x + i * s.hx * c + j * s.hz * n, z: m.z - i * s.hx * n + j * s.hz * c, r: 0 })));
+      }),
       ...NPCS.map((n) => ({ id: n.id, x: n.x, z: n.z, r: NPC_SOLID_RADIUS })),
       ...TOWNSFOLK.map((t) => ({ id: t.id, x: t.x, z: t.z, r: 0.5 })),
       ...STANDING_TORCHES.map((t) => ({ id: t.id, x: t.x, z: t.z, r: STANDING_TORCH_SOLID })),
