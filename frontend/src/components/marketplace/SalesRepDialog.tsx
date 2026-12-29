@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ApiError } from "../../lib/api";
 import { storePath } from "../../lib/marketplace";
 import {
   CURRENCIES,
@@ -17,28 +16,23 @@ import {
   checkTicker,
   hintText,
   introLine,
-  rowHasPrice,
-  summariseCapture,
-  type CaptureSummary,
   type Mood,
 } from "../../lib/salesRep";
-import { addedLineV2, captureLineV2 } from "../../game3d/salHypeWordsV2";
 import {
   BACK_TO_SHELVES_LABEL,
   SHELVES_EMPTY_LINE,
   SHELVES_ERROR_LINE,
   STOCKING_LINE,
   shopIntroLine,
-  stallInput,
-  takenTickers,
 } from "../../lib/salShop";
-import type { Catalogue, CatalogueItem, Watchlist, WatchlistRow } from "../../lib/types";
+import type { Watchlist, WatchlistRow } from "../../lib/types";
 import { CoinBurst, RunnerStrip } from "./SalesRepArt";
 import SalPortrait from "./SalPortrait";
 import SalesShop from "./SalesShop";
+import { useSalBooth } from "./useSalBooth";
 
 /**
- * Sal's booth as a pop-up (game mode, Marketplace and /game3d). One short conversation:
+ * Sal's booth as a pop-up on the flat Marketplace (/game3d draws its own window, game3d/windows/SalWindow). One short conversation:
  *   shop (pick a company from the shelves) or form (type a ticker) → adding → added (price check) → [Newsweb runners → done]
  * The shelves (2026-11-11) are the Oslo ticker catalogue the PC worker stocks; the typed form stays for anything not
  * on them (other exchanges) and for a shelf that is empty or unreachable.
@@ -46,8 +40,6 @@ import SalesShop from "./SalesShop";
  * and fetch its reports from Oslo Børs Newsweb. Nothing is bought or sold. Sal's words are in
  * lib/salesRep.ts; this file only draws and sequences them.
  */
-
-type Phase = "shop" | "form" | "adding" | "added" | "duplicate" | "capturing" | "done";
 
 const reducedMotion = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -97,73 +89,18 @@ export default function SalesRepDialog({
   rows,
   onClose,
   onAdded,
-  voice = "flat",
 }: {
   demoMode: boolean;
-  /** "game" is the /game3d wording; the flat Marketplace keeps "flat". */
-  voice?: "flat" | "game";
   /** The street as loaded, to catch a ticker that already has a stall. */
   rows: WatchlistRow[];
   onClose: () => void;
   /** Called with the freshly priced watchlist so the street can update without a second load. */
   onAdded: (list: Watchlist) => void;
 }) {
-  const [phase, setPhase] = useState<Phase>("shop");
-  const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
-  const [formNote, setFormNote] = useState<"empty" | "error" | null>(null);
-  const [tickerRaw, setTickerRaw] = useState("");
-  const [name, setName] = useState("");
-  const [currency, setCurrency] = useState("NOK");
-  const [currencyTouched, setCurrencyTouched] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [created, setCreated] = useState<WatchlistRow | null>(null);
-  const [hasPrice, setHasPrice] = useState<boolean | null>(null);
-  const [priceChecking, setPriceChecking] = useState(false);
-  const [summary, setSummary] = useState<CaptureSummary | null>(null);
-  const [tick, setTick] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [burstKey, setBurstKey] = useState(0);
-  const [seed] = useState(() => Math.floor(Math.random() * 1000));
-  const mounted = useRef(true);
-  const dupRow = useRef<WatchlistRow | null>(null);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  const check = useMemo(() => checkTicker(tickerRaw), [tickerRaw]);
-  const taken = useMemo(() => takenTickers(rows), [rows]);
-
-  // Stock the shelves once. An empty or unreachable catalogue drops you straight into the typed form, with a word from Sal.
-  useEffect(() => {
-    let alive = true;
-    const fallBack = (note: "empty" | "error") => {
-      if (!alive) return;
-      setFormNote(note);
-      setPhase((p) => (p === "shop" ? "form" : p));
-    };
-    api
-      .getCatalogue()
-      .then((c) => {
-        if (!alive) return;
-        if (c.status === "ready" && c.items.length > 0) setCatalogue(c);
-        else fallBack("empty");
-      })
-      .catch(() => fallBack("error"));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // The symbol decides the currency until the user picks one themselves.
-  useEffect(() => {
-    if (!currencyTouched && check.kind !== "empty" && check.kind !== "invalid" && check.kind !== "fix_oslo") {
-      setCurrency(check.currency ?? "");
-    }
-  }, [check.currency, check.kind, currencyTouched]);
+  const {
+    phase, setPhase, catalogue, formNote, tickerRaw, setTickerRaw, name, setName, currency, setCurrency, setCurrencyTouched, formError, created,
+    hasPrice, priceChecking, summary, tick, elapsed, burstKey, seed, check, taken, canSubmit, submit, pickFromShelf, sendRunners, another, duplicateName,
+  } = useSalBooth({ demoMode, rows, onAdded });
 
   const busy = phase === "adding";
   const close = useCallback(() => {
@@ -177,112 +114,6 @@ export default function SalesRepDialog({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [close]);
-
-  // Banter and a stopwatch while the runners are out.
-  useEffect(() => {
-    if (phase !== "capturing") return;
-    const started = Date.now();
-    const id = window.setInterval(() => {
-      setTick((t) => t + 1);
-      setElapsed(Math.round((Date.now() - started) / 1000));
-    }, 3500);
-    const clock = window.setInterval(() => setElapsed(Math.round((Date.now() - started) / 1000)), 1000);
-    return () => {
-      window.clearInterval(id);
-      window.clearInterval(clock);
-    };
-  }, [phase]);
-
-  const canSubmit = !demoMode && check.valid && name.trim().length > 0 && currency.trim().length === 3;
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!canSubmit) return;
-    await openStall({ ticker: check.ticker, name: name.trim(), currency: currency.trim().toUpperCase() });
-  }
-
-  /** One tap on a shelf card: fill the details in (so a failed add leaves the form ready) and open the stall. */
-  function pickFromShelf(item: CatalogueItem) {
-    if (demoMode) return;
-    const input = stallInput(item);
-    setTickerRaw(input.ticker);
-    setName(input.name);
-    setCurrency(input.currency);
-    setCurrencyTouched(true);
-    void openStall(input);
-  }
-
-  async function openStall(input: { ticker: string; name: string; currency: string; sector?: string | null }) {
-    setFormError(null);
-    const existing = rows.find((r) => r.ticker.toUpperCase() === input.ticker);
-    if (existing) {
-      dupRow.current = existing;
-      setCreated(existing);
-      setPhase("duplicate");
-      return;
-    }
-    setPhase("adding");
-    try {
-      // The shelf's sector rides along so the Map and the sector pages know the company from day one.
-      const row = await api.addToWatchlist({
-        ticker: input.ticker,
-        name: input.name,
-        trading_currency: input.currency,
-        ...(input.sector ? { sector: input.sector } : {}),
-      });
-      if (!mounted.current) return;
-      setCreated(row);
-      setHasPrice(null);
-      setBurstKey((k) => k + 1);
-      setPhase("added");
-      setPriceChecking(true);
-      api
-        .getWatchlist()
-        .then((list) => {
-          if (!mounted.current) return;
-          onAdded(list);
-          setHasPrice(rowHasPrice(list.rows.find((r) => r.holding_id === row.holding_id)));
-        })
-        .catch(() => undefined)
-        .finally(() => mounted.current && setPriceChecking(false));
-    } catch (err) {
-      if (!mounted.current) return;
-      if (err instanceof ApiError && err.status === 409) {
-        setCreated(null);
-        dupRow.current = null;
-        setPhase("duplicate");
-        return;
-      }
-      setFormError(err instanceof ApiError ? err.message : "Could not reach the server.");
-      setPhase("form");
-    }
-  }
-
-  async function sendRunners() {
-    if (!created) return;
-    setSummary(null);
-    setTick(0);
-    setElapsed(0);
-    setPhase("capturing");
-    const [annual, interim] = await Promise.allSettled([api.importNewswebAnnualReports(created.holding_id), api.importNewswebInterimReports(created.holding_id)]);
-    if (!mounted.current) return;
-    const s = summariseCapture(annual, interim);
-    setSummary(s);
-    if (s.outcome === "captured") setBurstKey((k) => k + 1);
-    setPhase("done");
-  }
-
-  function another() {
-    setTickerRaw("");
-    setName("");
-    setCurrencyTouched(false);
-    setCurrency("NOK");
-    setCreated(null);
-    setSummary(null);
-    setHasPrice(null);
-    setFormError(null);
-    setPhase(catalogue ? "shop" : "form");
-  }
 
   // What Sal says, and how he looks while saying it.
   let mood: Mood = "pitch";
@@ -307,16 +138,16 @@ export default function SalesRepDialog({
   } else if (phase === "added" && created) {
     const facts = { name: created.name, ticker: created.ticker, owned: created.owned, hasPrice, oslo: checkTicker(created.ticker).oslo };
     mood = addedMood(facts);
-    line = voice === "game" ? addedLineV2(facts, seed) : addedLine(facts, seed);
+    line = addedLine(facts, seed);
   } else if (phase === "duplicate") {
     mood = "think";
-    line = DUPLICATE_LINE(dupRow.current?.name ?? (check.ticker || "That company"));
+    line = DUPLICATE_LINE(duplicateName);
   } else if (phase === "capturing") {
     mood = "pitch";
     line = tick === 0 ? captureStartLine(seed) : captureProgressLine(tick - 1);
   } else if (phase === "done" && summary) {
     mood = captureMood(summary.outcome);
-    line = voice === "game" ? captureLineV2(summary) : captureLine(summary);
+    line = captureLine(summary);
   }
 
   const storeTo = created ? storePath(created.holding_id) : null;
@@ -553,7 +384,7 @@ export default function SalesRepDialog({
         )}
 
         <p className="border-t border-[#3b2a16] px-4 py-2 text-[0.7rem] leading-snug text-[#a8977a] sm:px-5">
-          Sal is an invented character, not a real person. He opens stalls and fetches {voice === "game" ? "reports" : "filings"}; he never tells you what to buy or sell, and nothing here trades anything. Newsweb reports are free and need no key.
+          Sal is an invented character, not a real person. He opens stalls and fetches filings; he never tells you what to buy or sell, and nothing here trades anything. Newsweb reports are free and need no key.
         </p>
       </div>
     </div>
