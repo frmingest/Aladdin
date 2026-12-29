@@ -3,6 +3,8 @@ import type { RavenDirection } from "../../../lib/types";
 import { LABEL_TOKENS as L, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../gameTokens";
 import type { MarkKind } from "../../marks";
 import { FALL_STEP } from "../../stormDrill";
+import { COLS, lostBricks, ROWS } from "./bricks";
+import "./panels.css";
 
 /** Drawings for the towers, Storm Drill, ravens and Hourglass windows (2026-12-29, #601). Every state has its own shape, never only a colour. */
 const line = { stroke: L.outline, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -27,8 +29,8 @@ const CLOUD = "M4 14c-4-1-3-7 1-7 1-5 9-5 10-1 5-1 6 7 1 8z";
 export function StormArt({ fall }: { fall: number }) {
   const clouds = Math.round(fall / FALL_STEP);
   return (
-    <svg viewBox="0 0 276 74" width="100%" aria-hidden focusable="false" className="pw-storm" data-clouds={clouds}>
-      <path d="M0 74V56h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h10v11z" fill={W.slate} {...line} />
+    <svg viewBox="0 0 276 60" width="100%" aria-hidden focusable="false" className="pw-storm" data-clouds={clouds}>
+      <path transform="translate(0 -14)" d="M0 74V56h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h14v-7h14v7h10v11z" fill={W.slate} {...line} />
       {Array.from({ length: clouds }, (_, i) => (
         <g key={i} transform={`translate(${5 + (i % 12) * 22.5} ${i % 2 ? 12 : 4})`}>
           <path d="M5 20l-3 9M12 20l-3 9" fill="none" {...line} strokeWidth={2} />
@@ -39,14 +41,6 @@ export function StormArt({ fall }: { fall: number }) {
   );
 }
 
-const COLS = 5;
-const ROWS = 4;
-/** How many of the 20 bricks a loss takes: the nearest brick, and at least one when anything is lost, never all when something stands. */
-export function lostBricks(pct: number): number {
-  if (pct <= 0) return 0;
-  if (pct >= 100) return COLS * ROWS;
-  return Math.min(COLS * ROWS - 1, Math.max(1, Math.round((pct / 100) * COLS * ROWS)));
-}
 /** One tower's wall after the fall: bricks go from the top. Null is a tower nobody could test: fog and a "?". */
 export function WallArt({ loss }: { loss: number | null }) {
   if (loss === null) {

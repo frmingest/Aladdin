@@ -65,8 +65,8 @@
 
 /* The ravens: birds on a perch */
 .pw-perch .section-title { display: none; }
-.pw-perch .pw-raven { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; border: 0; border-bottom: 7px solid var(--wp-timber); box-shadow: 0 2px 0 var(--g3d-outline); }
-.pw-perch .pw-raven button, .pw-perch summary { min-height: 44px; }
+.pw-perch ul > li.pw-raven.pw-raven { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; border: 0; border-bottom: 7px solid var(--wp-timber); box-shadow: 0 2px 0 var(--g3d-outline); }
+.pw-perch li button, .pw-perch details button, .pw-perch summary { min-height: 44px; }
 .pw-perch .pw-raven button { text-decoration: underline; }
 .pw-perch summary { display: list-item; padding-top: 0.7rem; }
 .pw-moves { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.4rem; }

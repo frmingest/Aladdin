@@ -39,6 +39,8 @@ export interface YardRow {
   line: string;
   /** 0 to 100, how much of the wall is lost. */
   bar: number;
+  /** The same loss before rounding, so a sliver of loss is never drawn as an untouched wall. */
+  lossPct: number;
   rough: boolean;
   /** The short flag when the fall differs from the saved fortress test, or null. The long note is the hover. */
   gap: string | null;
@@ -90,6 +92,7 @@ function row(h: SiegeSimHolding): YardRow {
     loss: formatNok(h.loss_nok),
     line: holdingLine(h),
     bar: damageWidth(h.shock_pct),
+    lossPct: Math.max(0, -Number(h.shock_pct ?? 0) * 100),
     rough: isRoughGuide(h),
     gap: stressGapNote(h) === null ? null : YARD_GAP,
   };

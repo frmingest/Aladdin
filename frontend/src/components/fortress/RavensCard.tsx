@@ -20,6 +20,8 @@ import { Button, Card } from "../ui";
 export interface RavenLook {
   bird: (raven: Raven) => ReactNode;
   moves: (raven: Raven) => ReactNode;
+  /** The short line that folds the card's small print away. */
+  smallPrint: string;
 }
 
 /** Game mode G15, the Ravens: a raven lands on a tower when a new report is captured and says what
@@ -79,6 +81,9 @@ function RavenRow({ raven, onSeen, compact = false, look }: { raven: Raven; onSe
     </li>
   );
 }
+
+const SMALL_PRINT =
+  "A raven says what moved between two stored reports. It is not a verdict and not a reason to trade. Half-year reports are read as text only, so they carry no comparison.";
 
 const SCOPES: { id: RavenScope; label: string }[] = [
   { id: "all", label: "All" },
@@ -229,10 +234,14 @@ export default function RavensCard({
           )}
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-faint">
-        A raven says what moved between two stored reports. It is not a verdict and not a reason to trade. Half-year
-        reports are read as text only, so they carry no comparison.
-      </p>
+      {look ? (
+        <details className="mt-2 text-xs text-ink-muted">
+          <summary className="cursor-pointer">{look.smallPrint}</summary>
+          <p>{SMALL_PRINT}</p>
+        </details>
+      ) : (
+        <p className="mt-2 text-xs text-ink-faint">{SMALL_PRINT}</p>
+      )}
     </Card>
   );
 }

@@ -275,6 +275,8 @@ Faiz chose "Yes, roll it out" on 2026-12-29.
 
 - Bricks are rounded to the nearest one. A small loss always takes one; a tower that still stands always keeps one. The exact figure stays beside it (`windows/panels/stand.test.tsx`).
 - In the towers list, what stands well is one quiet line. Only what is thin, broken or unknown gets a chip.
+- **Scores**, from `game-ux-designer`: Towers 1 to 3, Storm Drill 1 to 2, Ravens 1 to 2, Hourglass 1 to 3.
+- A day with no picture says so in the towers list. It used to say "No towers yet".
 - The flat Ravens card is the same component and looks as before; the drawings are passed in by the 3D window.
 - On a touch screen, opening Quests closes Towers, and the other way round. They used to share a narrow screen. Quests also makes room for the ravens, the watch, the Hourglass and the drill.
 - **Not seen:** a real graphics card, a real phone, or real data. The Hourglass was seen with a made-up list of nights, because the sample fortress keeps none.

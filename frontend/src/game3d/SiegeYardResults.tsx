@@ -56,7 +56,7 @@ function YardBody({ view, refreshing }: { view: YardView; refreshing: boolean })
       <ul className="mt-2 space-y-1.5">
         {view.rows.map((r) => (
           <li key={r.id} className="pw-hit">
-            <WallArt loss={r.bar} />
+            <WallArt loss={r.lossPct} />
             <div className="min-w-0">
             <Link to={`/holdings/${r.id}`} className="block truncate underline">{r.name}</Link>
             <p className="tabular-nums">{r.shock} · {r.loss}</p>

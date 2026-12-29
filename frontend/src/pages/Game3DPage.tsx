@@ -395,7 +395,7 @@ export default function Game3DPage() {
     if (areaState.current.id === "practice") return;
     const next = autoOpenQuests(panels, true, autoOpened.current);
     autoOpened.current = true;
-    if (next) setPanels(next);
+    if (next) setPanels(touch ? { ...next, towers: false } : next);
   }, [state, demoMode]); // eslint-disable-line react-hooks/exhaustive-deps
   // Not while in the practice yard (#493): the yard changes nothing in this browser but the starter's own key.
   const yardNow = areaState.current.id === "practice";
@@ -1699,11 +1699,11 @@ export default function Game3DPage() {
         <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} hideDoor={doorShut} here={HERE[area.id]} />
       )}
       {whereOpen && !inPast && worldPage && <WorldPanel door={worldPage} onBack={() => setWorldPage(null)} onClose={closeWhere} />}
-      {panels.towers && !inYard && <TowerPanel past={inPast} world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
+      {panels.towers && !inYard && <TowerPanel past={inPast ? past?.status ?? "turning" : undefined} world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
       {/* "Where to?" and the Quest log share the left edge, and the log was drawn over the menu's rows. While the menu is
           open the log steps aside; it comes back as you left it when the menu shuts. It also makes room for the ravens, the watch, the hourglass, the vault, the old books and the whole fortress, and on a
           touch screen for the desk and for someone talking: both need the width. */}
-      {panels.quests && !(touch && (talking || deskOpen || drillOpen)) && !(realmOpen || perchOpen || watchOpen || hourglassOpen || vaultOpen || (deskOpen && booksOpen)) && !inPast && !inYard && !whereOpen && <QuestLog
+      {panels.quests && !(touch && (panels.towers || talking || deskOpen || drillOpen)) && !(realmOpen || perchOpen || watchOpen || hourglassOpen || vaultOpen || (deskOpen && booksOpen)) && !inPast && !inYard && !whereOpen && <QuestLog
           // Opening the Book from Quests puts the Quests panel away, so its words do not show through the Book.
           book={bookOffered(starter) ? { onOpen: () => { flip("quests"); yard.openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={newcomerHidden ? undefined : standingText} wires={!newcomerHidden && standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={guideAbsorbed ? undefined : { status: guide, saved: guideSaved, onReplay: replayGuideNow }} realSteps={realStepsShown(starter, guideAbsorbed) ? realSteps(guideFacts) : undefined} round={newcomerHidden ? undefined : round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
       {vaultOpen && state && <VaultPanel state={state} onChanged={load} onClose={() => setSpotPanel("vault", false)} />}

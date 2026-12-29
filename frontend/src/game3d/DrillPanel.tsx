@@ -48,6 +48,8 @@ export default function DrillPanel({
 
   // What this fall does to each tower, from the same call as the flat Siege Simulator.
   const yard = useSiegeYard(fall);
+  // The clouds move at once; until the walls catch up with them they are dimmed as "counting again".
+  const shown = yard.status === "ready" && Math.abs(yard.view.drop - fall) > 0.001 ? { ...yard, refreshing: true } : yard;
   const draft = { fall, plan };
   const ready = drillReady(draft) && block === null && !saving;
 
@@ -90,6 +92,7 @@ export default function DrillPanel({
         max={FALL_MAX}
         step={FALL_STEP}
         value={fall}
+        aria-valuetext={fallPercent(fall)}
         disabled={block !== null || saving}
         onChange={(e) => {
           setFall(Number(e.target.value));
@@ -99,7 +102,7 @@ export default function DrillPanel({
       <p className="pw-key">{STAND_WORDS.cloud}</p>
       </div>
 
-      <div className="pw-sheet"><YardResults state={yard} /></div>
+      <div className="pw-sheet"><YardResults state={shown} /></div>
 
       <div className="pw-sheet">
       <label className="g3d-label" htmlFor="drill-plan"><QuillArt />{DRILL_PLAN_LABEL}</label>

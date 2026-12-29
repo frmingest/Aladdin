@@ -5,6 +5,8 @@ import { MARK_WORDS } from "./marksWordsV1";
 import { TowerArt } from "./windows/pages/TowerArt";
 import { SHELL_VARS } from "./windows/shell";
 import { MarkArt } from "./windows/panels/StandArt";
+import type { DayStatus } from "./HourglassPanel";
+import { HOURGLASS_FRAME_FAILED, HOURGLASS_GAP, HOURGLASS_LOADING } from "./hourglassWordsV1";
 import type { MarkKind } from "./marks";
 import { MOAT_LABEL, SIZE_LABEL, THESIS_LABEL, WALL_LABEL } from "../lib/fortress";
 
@@ -19,8 +21,8 @@ interface Props {
   /** Watchlist companies whose stall is lit, and the sheets pinned on the Watch Post (0 to 3): the same facts, in words. */
   lit?: ReadonlySet<string>;
   noticeSheets?: number;
-  /** Looking back: the panel hangs lower, under the banner that says which day it is. */
-  past?: boolean;
+  /** Looking back: what the day on screen is. The panel hangs lower, under the banner that says which day it is. */
+  past?: DayStatus | "turning";
 }
 
 type Tone = "good" | "warn" | "bad" | "fog" | "";
@@ -34,6 +36,14 @@ const THESIS_TONE: Record<string, Tone> = { intact: "good", review: "warn", brea
 
 /** The drawing beside each mark's words. "Not reported" has none: it is not a mark. */
 const MARK_OF: Record<string, MarkKind | undefined> = Object.fromEntries((["raven", "smoke", "bell", "lamp"] as const).map((k) => [MARK_WORDS[k], k]));
+
+/** An empty yard in the past is a day with no picture, never "you had no towers". */
+const PAST_EMPTY: Record<DayStatus | "turning", string> = {
+  frame: "No towers stood on this day.",
+  gap: HOURGLASS_GAP,
+  failed: HOURGLASS_FRAME_FAILED,
+  turning: HOURGLASS_LOADING,
+};
 
 function Chip({ tone, children }: { tone: Tone; children: string }) {
   return (
@@ -49,12 +59,12 @@ function Chip({ tone, children }: { tone: Tone; children: string }) {
  * walking, this list says exactly what each tower stands for. Unknown stays
  * "not surveyed" in the words, same as the fog in the picture.
  */
-export default function TowerPanel({ world, loading, error, onRetry, onClose, marks, lit, noticeSheets = 0, past = false }: Props) {
+export default function TowerPanel({ world, loading, error, onRetry, onClose, marks, lit, noticeSheets = 0, past }: Props) {
   return (
     <aside
       aria-label="Your towers in words"
       style={SHELL_VARS}
-      className={`g3d-panel g3d-slide absolute bottom-3 right-3 ${past ? "top-44 md:top-28" : "top-[4.5rem] md:top-14"} z-40 md:z-20 w-[21rem] max-w-[86%] sm:max-w-[40%] overflow-y-auto p-3 text-sm`}
+      className={`g3d-panel g3d-slide absolute bottom-3 right-3 ${past ? "top-60 z-20 md:top-28" : "top-[4.5rem] z-40 md:top-14 md:z-20"} w-[21rem] max-w-[86%] sm:max-w-[40%] overflow-y-auto p-3 text-sm`}
     >
       <header className="g3d-head">
         <h2>🏰 Your towers</h2>
@@ -70,7 +80,7 @@ export default function TowerPanel({ world, loading, error, onRetry, onClose, ma
           <button type="button" onClick={onRetry} className="g3d-btn mt-2">Try again</button>
         </div>
       )}
-      {!loading && !error && world.plain.length === 0 && <p className="g3d-muted mt-2">No towers yet. The pads are bare.</p>}
+      {!loading && !error && world.plain.length === 0 && <p className="g3d-muted mt-2">{past === undefined ? "No towers yet. The pads are bare." : PAST_EMPTY[past]}</p>}
       {marks && (anyUnread(marks) || noticeSheets > 0) && (
         <p className="g3d-muted mt-2">
           {MARK_WORDS.row}: {[noticeSheets > 0 ? MARK_WORDS.notice : null, anyUnread(marks) ? MARK_WORDS.unread : null].filter(Boolean).join(" · ")}
@@ -81,6 +91,7 @@ export default function TowerPanel({ world, loading, error, onRetry, onClose, ma
           const f = t.facts;
           const markLines = marks ? plainMarkLines(t, marks, lit) : [];
           const facts: [Tone, string][] = [
+            [f.size === "unknown" ? "fog" : "good", SIZE_LABEL[f.size]],
             [WALL_TONE[f.wall] ?? "fog", WALL_LABEL[f.wall]],
             [MOAT_TONE[f.moat] ?? "fog", MOAT_LABEL[f.moat]],
             [THESIS_TONE[f.thesis] ?? "fog", THESIS_LABEL[f.thesis]],
@@ -95,7 +106,7 @@ export default function TowerPanel({ world, loading, error, onRetry, onClose, ma
                 </div>
                 {t.slot >= world.towers.length && <p className="g3d-muted">(no room in the yard)</p>}
                 {/* What stands well is said in one quiet line; only what is thin, broken or unknown gets a chip. */}
-                <p className="g3d-muted">{[SIZE_LABEL[f.size], ...facts.filter(([tone]) => tone === "good").map(([, w]) => w)].join(" · ")}</p>
+                <p className="g3d-muted">{facts.filter(([tone]) => tone === "good").map(([, w]) => w).join(" · ")}</p>
                 <ul className="mt-1 flex flex-wrap gap-1 empty:hidden">
                   {facts.filter(([tone]) => tone !== "good").map(([tone, w]) => <Chip key={w} tone={tone}>{w}</Chip>)}
                   {t.gap && <Chip tone="fog">{`Gap: ${t.gap}`}</Chip>}

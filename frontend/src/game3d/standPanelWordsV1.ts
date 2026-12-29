@@ -4,7 +4,9 @@ import type { RavenDirection } from "../lib/types";
 export const STAND_WORDS = {
   cloud: "One cloud: 5% off the market.",
   wall: "Dashed bricks: what the fall takes, to the nearest brick.",
-  kept: "Moon: a picture is kept. Dashed: no picture.",
+  kept: "Moon: a picture is kept.",
+  gap: "Dashed: no picture.",
+  news: "News, not advice.",
 } as const;
 
 /** The key under the ravens' stones: shape first, then the word the list uses. */

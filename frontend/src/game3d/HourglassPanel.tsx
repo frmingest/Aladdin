@@ -71,7 +71,7 @@ export default function HourglassPanel(p: Props) {
   return (
     <aside
       aria-label={HOURGLASS_PANEL_TITLE}
-      className="g3d-panel absolute inset-x-3 top-44 z-40 md:top-28 flex max-h-[calc(100%-12rem)] md:max-h-[calc(100%-8rem)] flex-col overflow-hidden p-2 text-sm md:inset-x-[25%]"
+      className="g3d-panel absolute inset-x-3 top-60 z-40 md:top-28 flex max-h-[calc(100%-16rem)] md:max-h-[calc(100%-8rem)] flex-col overflow-hidden p-2 text-sm md:inset-x-[25%]"
     >
       <header className="g3d-head">
         <h2>{HOURGLASS_PANEL_TITLE}</h2>
@@ -104,7 +104,7 @@ export default function HourglassPanel(p: Props) {
             </div>
             <div>
               <p className="text-ink-muted">{HOURGLASS_STRIP}</p>
-              <ul ref={row} className="mt-1 flex gap-1.5 overflow-x-auto pb-2" aria-label={HOURGLASS_STRIP}>
+              <ul ref={row} className="mt-1 flex gap-1.5 overflow-x-auto pb-2 pt-1" aria-label={HOURGLASS_STRIP}>
                 {strip.map((t) => (
                   <li key={t.day}>
                     <button
@@ -123,7 +123,7 @@ export default function HourglassPanel(p: Props) {
               </ul>
             </div>
             <p className="text-ink-muted">{HOURGLASS_KEPT(kept, gaps)}</p>
-            <p className="pw-key">{STAND_WORDS.kept}</p>
+            <p className="pw-key">{STAND_WORDS.kept}{gaps > 0 ? ` ${STAND_WORDS.gap}` : ""}</p>
           </>
         )}
         </div>

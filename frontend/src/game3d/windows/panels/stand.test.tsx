@@ -8,7 +8,8 @@ import { buildTimeline } from "../../hourglassPlan";
 import type { MarkKind } from "../../marks";
 import RavensPanel from "../../RavensPanel";
 import { FALL_MAX, FALL_MIN, FALL_STEP } from "../../stormDrill";
-import { GlassArt, lostBricks, MarkArt, MoveArt, RavenArt, StormArt, WallArt } from "./StandArt";
+import { lostBricks } from "./bricks";
+import { GlassArt, MarkArt, MoveArt, RavenArt, StormArt, WallArt } from "./StandArt";
 
 const none = () => {};
 const html = (el: React.ReactElement) => renderToStaticMarkup(<MemoryRouter>{el}</MemoryRouter>);
@@ -29,7 +30,7 @@ describe("drawings of the towers, drill, ravens and hourglass windows", () => {
     }
   });
   it("takes bricks to the nearest one, never none for a loss and never all while something stands", () => {
-    expect([0, 1, 30, 36, 99, 100].map(lostBricks)).toEqual([0, 1, 6, 7, 19, 20]);
+    expect([0, 0.4, 30, 36, 99.6, 100].map(lostBricks)).toEqual([0, 1, 6, 7, 19, 20]);
     expect(html(<WallArt loss={null} />)).toContain(">?<");
     expect(html(<WallArt loss={0} />)).not.toContain("dasharray");
   });
@@ -46,10 +47,15 @@ describe("drawings of the towers, drill, ravens and hourglass windows", () => {
     const raven = { id: "r", kind: "figures", holding_id: "h", ticker: "A", name: "A", in_portfolio: true, period: "Q3", previous_period: "Q2", captured_at: "2026-11-01T06:00:00Z", age_days: 0, document_id: null, summary: "s", better: 1, worse: 1, lines: [line("a", "better"), line("b", "worse")] } as Raven;
     const all = (r: Raven): Ravens => ({ rules_version: "v1", demo: false, as_of: "2026-11-01T08:00:00Z", window_days: 30, ravens: [r], notes: [] });
     const panel = (r: Raven) => html(<RavensPanel ravens={all(r)} seen={new Set()} onSeen={none} onClose={none} />);
-    expect(panel(raven).split('class="pw-moves"')[1].split("</span>")[0].match(/<svg/g)).toHaveLength(2);
+    expect(panel(raven).split('class="pw-moves"')[1].split("<details")[0].match(/<svg/g)).toHaveLength(2);
     const text = panel({ ...raven, kind: "text_only", lines: [] });
     expect(text).toContain('data-raven="text"');
     expect(text).not.toContain("data-move");
+    // The first figures report we hold: an open letter and one "?" stone, never the text-only roll.
+    const first = panel({ ...raven, previous_period: null, lines: [] });
+    expect(first).toContain('data-raven="figures"');
+    expect(first.split('class="pw-moves"')[1]).toMatch(/^[^]*?data-move="unknown"/);
+    expect(first).not.toContain('data-move="better"');
     const flat = html(<RavensCard ravens={all(raven)} seen={new Set()} onSeen={none} />);
     expect(flat).toContain("🪶");
     expect(flat).not.toContain("pw-");
