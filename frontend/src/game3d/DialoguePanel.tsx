@@ -8,6 +8,8 @@ import type { DrillQuestState } from "./stormDrill";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
 import { DUEL_WORDS } from "./duelWordsV1";
+import { PANEL_WORDS } from "./panelWordsV1";
+import { ScrollRack } from "./windows/panels/PanelArt";
 
 interface Props {
   npc: NpcId;
@@ -23,7 +25,10 @@ interface Props {
   challenge?: { rule: string; onChallenge: () => void } | null;
 }
 
-/** What the person you are talking to says. A speech scroll over the scene, not in it. */
+/**
+ * What the person you are talking to says: they lean in, and their words stand in a balloon. While whys are missing, the Oracle
+ * has one scroll per holding on the table, sealed or still empty.
+ */
 export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClose, onRetry, challenge = null }: Props) {
   const touch = useTouchScreen();
   const who = NPCS.find((n) => n.id === npc);
@@ -33,20 +38,24 @@ export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClo
     <section
       role="dialog"
       aria-label={`Talking to ${who?.name ?? "someone"}`}
-      className="g3d-panel g3d-slide absolute bottom-16 left-1/2 z-20 w-[30rem] max-w-[92%] sm:max-w-[55%] -translate-x-1/2 p-4 text-sm"
+      className="g3d-panel g3d-slide pw-talk absolute bottom-16 left-1/2 z-20 w-[36rem] max-w-[94%] sm:max-w-[62%] -translate-x-1/2 text-sm"
     >
-      <header className="flex items-center gap-3">
-        <Portrait who={npc} />
-        <div>
-          <h2 className="g3d-name">{who?.name}</h2>
-          {who && <p className="g3d-muted">{who.tagline}</p>}
-        </div>
+      <header className="pw-who" title={who?.tagline}>
+        <span className="pw-face"><Portrait who={npc} /></span>
+        <h2 className="pw-name">{who?.name}</h2>
       </header>
-      <div className="mt-3 space-y-2 border-t-2 border-border pt-3 text-[0.95rem] leading-relaxed">
+      <div className="pw-says">
+      <div className="space-y-2 text-[0.95rem] leading-relaxed">
         {talk(npc, quest, reviews, drill, guide).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
       </div>
+      {!guided && npc === "oracle" && quest.status === "open" && quest.total > 0 && (
+        <>
+          <ScrollRack written={quest.written} total={quest.total} />
+          <p className="pw-key">{PANEL_WORDS.rackKey}</p>
+        </>
+      )}
       {challenge && (
         <p className="g3d-rule">
           <span className="g3d-muted not-italic">{DUEL_WORDS.rulePrefix} </span>“{challenge.rule}”
@@ -63,6 +72,7 @@ export default function DialoguePanel({ npc, quest, reviews, drill, guide, onClo
           <button type="button" onClick={onRetry} className="g3d-btn">Try again</button>
         )}
         <button type="button" onClick={onClose} className="g3d-btn">{keyWords(guided ? "Got it (E)" : closeLabel(npc, quest), touch)}</button>
+      </div>
       </div>
     </section>
   );

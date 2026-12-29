@@ -52,6 +52,8 @@ import { DRILL_GOAL, DRILL_TITLE } from "./stormDrillWordsV1";
 import { STARTER_WORDS } from "./starterWordsV4";
 import { REAL_STEP_ORDER, REAL_WORDS } from "./guideWordsV3";
 import type { RealSteps } from "./starterGateV1";
+import { PANEL_WORDS } from "./panelWordsV1";
+import { ScrollRack } from "./windows/panels/PanelArt";
 import { useTouchScreen } from "./useTouchScreen";
 import { TOUCH_WORDS } from "./touchWordsV2";
 
@@ -125,7 +127,6 @@ export default function QuestLog({
   const questDone = quest.status === "done";
   const reviewsClear = reviews.status === "clear";
   const counted = quest.status === "open" || quest.status === "done";
-  const pct = counted && quest.total > 0 ? Math.round((quest.written / quest.total) * 100) : 0;
   // First Steps still has a step to do: the long quests fold away. With real data First Steps shows alone; in the sample
   // fortress the made-up round stays on top (it opens on a cold load, #423), because there First Steps cannot finish
   // (steps 3 and 5 need real data, #476).
@@ -240,10 +241,10 @@ export default function QuestLog({
         <p className="mt-2"><Pill done={questDone}>{WHYS_STATUS[quest.status]}</Pill></p>
         {counted && (
           <>
-            <div className="g3d-bar" role="progressbar" aria-label={WHYS_BAR_LABEL} aria-valuemin={0} aria-valuemax={quest.total} aria-valuenow={quest.written}>
-              <i style={{ width: `${pct}%` }} />
+            <div role="progressbar" aria-label={WHYS_BAR_LABEL} aria-valuemin={0} aria-valuemax={quest.total} aria-valuenow={quest.written}>
+              <ScrollRack written={quest.written} total={quest.total} />
             </div>
-            <p className="g3d-muted mt-1">{whysCount(quest.written, quest.total)}</p>
+            <p className="g3d-muted mt-1">{whysCount(quest.written, quest.total)}. {quest.status === "open" && PANEL_WORDS.rackKey}</p>
           </>
         )}
         {quest.status === "open" && (

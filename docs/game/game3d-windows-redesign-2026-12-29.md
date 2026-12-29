@@ -1,5 +1,5 @@
 # Windows in the 3D game: Sal's counter and the Hype Booth (2026-12-29)
-Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) is written, PR open, not deployed. Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
+Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) are written, PR open, not deployed. Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
 
 ## In plain words
 You walk up to a bright toon stall, press E, and a dark web form covers it. That breaks the game.
@@ -242,3 +242,21 @@ Faiz chose "Yes, roll it out" on 2026-12-29.
 - The lower part of a holding's page is still the normal cards, on parchment.
 - **Not seen:** a real graphics card, a real phone, or real data.
 - In sample data the towers and the thesis page disagree about one tripwire, so the Big Board can say "Nothing pinned up" while a flag is down. On real data both start from the same status (`rules.py`), but that was not tried.
+
+## 10. As built: six small windows (issue #595)
+**In plain words.** The small windows now look like the thing you stand at. An advisor leans in and talks in a balloon. The desk has sheets of paper and a row of scrolls. Quests are notes on a board. "Where to?" is a signpost.
+
+| Window | Visual verb and scene | Fact drawn | Before |
+|---|---|---|---|
+| Talk card | Lean in and listen: a face and a balloon | one scroll per holding, sealed or still empty (the Oracle, while whys are missing) | 0 |
+| Writing desk | Write on the sheet, seal it | the same scrolls, instead of a bar | 0 |
+| Old books | Take a book from the pile | a ribbon when a look-back is due, a dashed page when the wrong-if line is missing | 0 |
+| Quests | Read the notes on the board | the same scrolls on "Write Your Whys" | 0 |
+| "Where to?" | Follow the sign | a building per place, and a mark where you stand | 0 |
+| The whole fortress | Look along the wall | nine flags: up, half down, snapped, or "?" | 1 |
+
+- Every state has its own shape (`windows/panels/panels.test.tsx`). Words and rules are the old ones; new words are in `panelWordsV1.ts`.
+- Flags speak the same language as the towers' flags in section 9.
+- On a touch screen the Quests board steps aside for the desk and for someone talking. They used to share a narrow screen.
+- The desk is wider: nearly the full width of a phone.
+- **Not seen:** a real graphics card, a real phone, or real data.

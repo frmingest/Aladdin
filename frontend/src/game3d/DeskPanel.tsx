@@ -11,6 +11,8 @@ import { SAVE_FAILED } from "./voiceV2";
 import type { TowerView } from "./stateToWorld";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
+import { PANEL_WORDS } from "./panelWordsV1";
+import { BookArt, LampArt, PennantArt, ScrollRack, SealArt } from "./windows/panels/PanelArt";
 
 /**
  * The writing desk panel (Standing 2): pick a holding (the biggest one still unwritten is already
@@ -88,7 +90,7 @@ export default function DeskPanel({
   };
 
   return (
-    <aside aria-label="Writing desk" className="g3d-panel g3d-slide absolute right-3 top-[4.5rem] z-20 max-h-[calc(100%-5.25rem)] md:top-14 md:max-h-[calc(100%-4.5rem)] w-80 max-w-[44%] overflow-y-auto p-3 text-sm">
+    <aside aria-label="Writing desk" className="g3d-panel g3d-slide pw-desk absolute right-3 top-[4.5rem] z-40 md:z-20 max-h-[calc(100%-5.25rem)] md:top-14 md:max-h-[calc(100%-4.5rem)] w-[23rem] max-w-[94%] md:max-w-[44%] overflow-y-auto p-3 text-sm">
       <header className="g3d-head">
         <h2>✒️ Writing desk</h2>
         <button type="button" className="g3d-x" aria-label="Close the desk" onClick={onClose}>×</button>
@@ -97,14 +99,14 @@ export default function DeskPanel({
       {block ? (
         <p className="g3d-demo" role="status">{DESK_BLOCK_WORDS[block]}</p>
       ) : (
-        <div className="mt-1" role="group" aria-label={DESK_PROGRESS_LABEL}>
+        <div className="pw-sheet" role="group" aria-label={DESK_PROGRESS_LABEL}>
           <p className="g3d-muted flex justify-between"><span>{DESK_PROGRESS_LABEL}</span><span>{DESK_PROGRESS(written, total)}</span></p>
-          <div className="mt-1 h-1.5 overflow-hidden rounded border border-ink bg-raised" aria-hidden="true">
-            <div className="h-full rounded bg-accent" style={{ width: `${total > 0 ? Math.round((written / total) * 100) : 0}%` }} />
-          </div>
+          <ScrollRack written={written} total={total} />
+          <p className="pw-key">{PANEL_WORDS.rackKey}</p>
         </div>
       )}
 
+      <div className="pw-sheet">
       <label className="g3d-label" htmlFor="desk-holding">Holding</label>
       <select
         id="desk-holding"
@@ -120,44 +122,51 @@ export default function DeskPanel({
           <option key={h.holdingId} value={h.holdingId}>{h.name}</option>
         ))}
       </select>
+      </div>
 
-      <label className="g3d-label" htmlFor="desk-why">Why I own it</label>
-      <textarea id="desk-why" className="g3d-field" rows={3} value={why} disabled={block !== null || saving} onChange={(e) => setWhy(e.target.value)} />
+      <div className="pw-sheet">
+      <label className="g3d-label" htmlFor="desk-why"><PennantArt tone="good" size={24} />Why I own it</label>
+      <textarea id="desk-why" className="g3d-field pw-lines" rows={3} value={why} disabled={block !== null || saving} onChange={(e) => setWhy(e.target.value)} />
+      </div>
 
-      <label className="g3d-label" htmlFor="desk-wrong">What proves me wrong</label>
-      <textarea id="desk-wrong" className="g3d-field" rows={3} value={wrongIf} disabled={block !== null || saving} onChange={(e) => setWrongIf(e.target.value)} />
+      <div className="pw-sheet">
+      <label className="g3d-label" htmlFor="desk-wrong"><PennantArt tone="bad" size={24} />What proves me wrong</label>
+      <textarea id="desk-wrong" className="g3d-field pw-lines" rows={3} value={wrongIf} disabled={block !== null || saving} onChange={(e) => setWrongIf(e.target.value)} />
+      </div>
 
       <div className="mt-3 flex items-center gap-2">
-        <button type="button" className="g3d-btn" disabled={!ready} onClick={save}>
+        <button type="button" className="g3d-btn pw-tool pw-seal" disabled={!ready} onClick={save}>
+          <SealArt />
           {saving ? "Writing..." : "Write it down"}
         </button>
-        <button type="button" className="g3d-btn" onClick={onClose}>{keyWords("Close (E)", touch)}</button>
+        <button type="button" className="g3d-btn pw-tool" onClick={onClose}>{keyWords("Close (E)", touch)}</button>
       </div>
 
       <div aria-live="polite">
-        {savedName && !error && <p className="g3d-muted mt-2">Written down for {savedName}.</p>}
+        {savedName && !error && <p className="pw-mark">Written down for {savedName}.</p>}
         {error && <p className="g3d-demo" role="alert" title={error}>{SAVE_FAILED} Your words are still here.</p>}
       </div>
 
       {onReadBooks && (
         <div className="mt-3">
-          <button type="button" className="g3d-btn" onClick={onReadBooks}>
+          <button type="button" className="g3d-btn pw-tool" onClick={onReadBooks}>
+            <BookArt due={due > 0} gap={false} size={30} />
             {DESK_READ_BOOKS}{entries > 0 ? ` (${entries})` : ""}
           </button>
-          {due > 0 && <p className="g3d-muted mt-1" role="status">{deskDueLine(due)}</p>}
+          {due > 0 && <p className="pw-mark" role="status">{deskDueLine(due)}</p>}
         </div>
       )}
 
       {onRubLamp && (
         <div className="mt-3">
-          <button type="button" className="g3d-btn" onClick={onRubLamp}>
+          <button type="button" className="g3d-btn pw-tool" title={DESK_LAMP_HINT} onClick={onRubLamp}>
+            <LampArt />
             {LAMP_BUTTON}
           </button>
-          <p className="g3d-muted mt-1">{DESK_LAMP_HINT}</p>
         </div>
       )}
 
-      <p className="g3d-muted mt-3">
+      <p className="pw-sheet g3d-muted">
         {DESK_JOURNAL_LEAD} <Link to="/journal" className="underline">{DESK_JOURNAL_LINK}</Link>.
       </p>
     </aside>

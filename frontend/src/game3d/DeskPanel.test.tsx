@@ -46,7 +46,7 @@ describe("DeskPanel (writing desk)", () => {
   });
 
   it("cannot save at first: the button is off until both lines are written", () => {
-    expect(html(null)).toMatch(/<button[^>]*disabled=""[^>]*>Write it down/);
+    expect(html(null)).toMatch(/<button[^>]*disabled=""[^>]*>(<svg.*?<\/svg>)?Write it down/);
   });
 
   it("says why it cannot save and turns every field off (sample, unreadable)", () => {

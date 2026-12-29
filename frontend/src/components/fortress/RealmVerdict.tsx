@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { REALM_LEVEL_LABEL, REALM_RULES, type RealmLevel, type RealmTone, type RealmVerdict as Verdict } from "../../lib/realmVerdict";
 import { formatPct100 } from "../../lib/format";
 import { Card, VerdictBadge } from "../ui";
+import { PANEL_WORDS } from "../../game3d/panelWordsV1";
+import { PennantArt } from "../../game3d/windows/panels/PanelArt";
 import VerdictKeep from "./kit/VerdictKeep";
 import {
   REALM_HIDE_NUMBERS, REALM_LEVEL_WORD, REALM_LOOK_FIRST, REALM_RULES_CLOSE, REALM_RULES_LINES, REALM_RULES_OPEN,
@@ -34,12 +36,15 @@ export default function RealmVerdict({
   count,
   onOpenHolding,
   game = false,
+  art,
 }: {
   verdict: Verdict;
   count: number;
   onOpenHolding: (id: string) => void;
   /** The 3D courtyard's reading: a sign and one word per row, numbers one tap away, no analyst Buy/Sell. */
   game?: boolean;
+  /** The courtyard's drawing of a holding's tower, beside its name. */
+  art?: (holdingId: string) => ReactNode;
 }) {
   const [showRules, setShowRules] = useState(false);
   const [showNumbers, setShowNumbers] = useState(false);
@@ -49,6 +54,7 @@ export default function RealmVerdict({
         verdict={verdict}
         count={count}
         onOpenHolding={onOpenHolding}
+        art={art}
         showNumbers={showNumbers}
         setShowNumbers={setShowNumbers}
         showRules={showRules}
@@ -170,11 +176,12 @@ export default function RealmVerdict({
 }
 
 function GameRealm({
-  verdict, count, onOpenHolding, showNumbers, setShowNumbers, showRules, setShowRules,
+  verdict, count, onOpenHolding, art, showNumbers, setShowNumbers, showRules, setShowRules,
 }: {
   verdict: Verdict;
   count: number;
   onOpenHolding: (id: string) => void;
+  art?: (holdingId: string) => ReactNode;
   showNumbers: boolean;
   setShowNumbers: (v: boolean) => void;
   showRules: boolean;
@@ -195,21 +202,23 @@ function GameRealm({
         </span>
       </div>
 
-      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" aria-label="What the verdict rests on">
-        {verdict.lines.map((l) => {
-          const mark = TONE_MARK[l.tone];
-          return (
-            <li key={l.id} className="rounded-md border border-border-subtle bg-raised px-3 py-1.5" title={l.text}>
-              <div className="flex items-center gap-2">
-                <span className={`w-4 shrink-0 text-center ${mark.cls}`} role="img" aria-label={mark.label}>{mark.symbol}</span>
-                <span className="font-medium text-ink">{REALM_SIGN[l.id] ?? l.title}</span>
-                <span className="ml-auto text-xs text-ink-muted">{REALM_TONE_WORD[l.tone]}</span>
-              </div>
-              {showNumbers && <p className="mt-1 pl-6 text-xs text-ink-muted">{l.text}</p>}
-            </li>
-          );
-        })}
+      <ul className="pw-wall" aria-label="What the verdict rests on">
+        {verdict.lines.map((l) => (
+          <li key={l.id} title={l.text}>
+            <span role="img" aria-label={TONE_MARK[l.tone].label}><PennantArt tone={l.tone} /></span>
+            <span className="pw-stone">
+              <b>{REALM_SIGN[l.id] ?? l.title}</b>
+              {REALM_TONE_WORD[l.tone]}
+            </span>
+          </li>
+        ))}
       </ul>
+      <p className="pw-key">{PANEL_WORDS.pennants}</p>
+      {showNumbers && (
+        <ul className="space-y-1 text-sm">
+          {verdict.lines.map((l) => <li key={l.id}><b>{REALM_SIGN[l.id] ?? l.title}:</b> {l.text}</li>)}
+        </ul>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 text-xs">
         <button type="button" className="underline underline-offset-2 text-ink-muted hover:text-ink" aria-expanded={showNumbers} onClick={() => setShowNumbers(!showNumbers)}>
@@ -228,15 +237,16 @@ function GameRealm({
       {verdict.lookFirst.length > 0 && (
         <div>
           <p className="text-xs font-semibold text-ink-faint">{REALM_LOOK_FIRST}</p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+          <ul className="pw-first">
             {verdict.lookFirst.map((l) => (
               <li key={l.holdingId}>
                 <button
                   type="button"
                   onClick={() => onOpenHolding(l.holdingId)}
                   title={l.reasons.join(", ")}
-                  className="rounded-md border border-border bg-raised px-3 py-1 text-sm text-ink hover:border-accent"
+                  className="g3d-btn"
                 >
+                  {art?.(l.holdingId)}
                   {l.name}
                 </button>
               </li>

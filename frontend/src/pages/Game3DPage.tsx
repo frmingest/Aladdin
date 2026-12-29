@@ -33,6 +33,7 @@ import MagicLamp from "../components/fortress/MagicLamp";
 import { summarizeRealm } from "../lib/realmVerdict";
 import { PERCH_PROMPT, WATCH_PROMPT } from "../game3d/watchWordsV1";
 import DrillPanel from "../game3d/DrillPanel";
+import { HERE } from "../game3d/panelWordsV1";
 import WhereToPanel from "../game3d/WhereToPanel";
 import WorldPanel from "../game3d/WorldPanel";
 import { REGISTER } from "../game3d/parity3d";
@@ -1689,13 +1690,14 @@ export default function Game3DPage() {
       {area.id === "mint" && plainOpen && <MintPlainPanel result={mint.view.result} stale={mint.view.wall === "stale"} onClose={() => setPlainOpen(false)} />}
       {cheerStill && area.id === "courtyard" && <CheerNote text={CHEER_WORDS.still} />}
       {whereOpen && !inPast && !worldPage && (
-        <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} hideDoor={doorShut} />
+        <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} hideDoor={doorShut} here={HERE[area.id]} />
       )}
       {whereOpen && !inPast && worldPage && <WorldPanel door={worldPage} onBack={() => setWorldPage(null)} onClose={closeWhere} />}
       {panels.towers && !inYard && <TowerPanel world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
       {/* "Where to?" and the Quest log share the left edge, and the log was drawn over the menu's rows. While the menu is
-          open the log steps aside; it comes back as you left it when the menu shuts. */}
-      {panels.quests && !inPast && !inYard && !whereOpen && <QuestLog
+          open the log steps aside; it comes back as you left it when the menu shuts. On a
+          touch screen it also steps aside for the desk and for someone talking: both need the width. */}
+      {panels.quests && !(touch && (talking || deskOpen)) && !inPast && !inYard && !whereOpen && <QuestLog
           // Opening the Book from Quests puts the Quests panel away, so its words do not show through the Book.
           book={bookOffered(starter) ? { onOpen: () => { flip("quests"); yard.openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={newcomerHidden ? undefined : standingText} wires={!newcomerHidden && standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={guideAbsorbed ? undefined : { status: guide, saved: guideSaved, onReplay: replayGuideNow }} realSteps={realStepsShown(starter, guideAbsorbed) ? realSteps(guideFacts) : undefined} round={newcomerHidden ? undefined : round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
       {vaultOpen && state && <VaultPanel state={state} onChanged={load} onClose={() => setSpotPanel("vault", false)} />}
