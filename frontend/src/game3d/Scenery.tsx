@@ -52,7 +52,7 @@ function Pieces() {
   );
 }
 
-/** Torches, banners and clutter. Decoration only; no piece reads or shows any data. */
+/** Torches, banners and flags. Decoration only; no piece reads or shows any data. */
 export default function Scenery() {
   return (
     <SceneryBoundary>

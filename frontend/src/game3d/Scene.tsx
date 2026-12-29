@@ -19,6 +19,7 @@ import { NO_DUEL, duelSpot } from "./duelLook";
 import type { DuelLook } from "./duelLook";
 import QuestMarks from "./QuestMarks";
 import type { GuideMark } from "./guideQuests";
+import Paving from "./Paving";
 import PropMesh from "./PropMesh";
 import Scenery from "./Scenery";
 import Market from "./Market";
@@ -423,6 +424,7 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
           </group>
           <group userData={{ perfGroup: "courtyard" }}>
             <Courtyard world={world} />
+            <Paving />
             <Village />
             {PROPS.map((p) => (
               <PropMesh key={p.id} prop={p} />

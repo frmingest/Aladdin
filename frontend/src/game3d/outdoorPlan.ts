@@ -3,7 +3,7 @@
  *
  * The holdings stand inside the fortress, spread evenly round the inside of the wall: four along the east wall and four
  * along the west wall, on one ring, the same angle apart. The south (the gate, Sal's corner and the market on the east,
- * the Storm Drill camp on the west) and the keep in the north are left open, so the ring runs from just north of the camp
+ * the advisors and the Hourglass on the west) and the keep in the north are left open, so the ring runs from just north of the Hourglass
  * and the market up to either side of the keep. Every door faces the open middle of the yard. The file keeps its old
  * name (`outdoorPlan`) so the many callers stay put; the holdings no longer stand outside.
  *
@@ -52,7 +52,7 @@ export function footprintOf(theme: Theme3dId): number {
 
 /** The ring the holdings stand on: its outer edge (radius plus the widest footprint) meets the edge of the cobbles. */
 export const HOLDING_RING_RADIUS = 42;
-/** The ring's southern end, either side (radians from the gate): just north of the market (east) and the drill camp (west). */
+/** The ring's southern end, either side (radians from the gate): just north of the market (east) and the Hourglass (west). */
 export const HOLDING_RING_FROM = (92 * Math.PI) / 180;
 /** The ring's northern end, either side: clear of the keep (and of its plain-shape fallback, which is wider). */
 export const HOLDING_RING_TO = (158 * Math.PI) / 180;

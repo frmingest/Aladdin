@@ -12,8 +12,8 @@
 import { yawToward } from "./npcs";
 import { SPAWN } from "./layout";
 
-/** Inside the gate, in the open ground in the west of the yard, clear of the camp and the siege gate; a placement test keeps it clear of everything else. */
-export const HOURGLASS = { x: -29, z: 34 } as const;
+/** The far end of the west side path, on its own round of paving, across the road from the market (#597); a placement test keeps it clear of everything else. */
+export const HOURGLASS = { x: -25, z: 21 } as const;
 export const HOURGLASS_FACING = yawToward(HOURGLASS, SPAWN);
 export const HOURGLASS_RANGE = 3.4;
 /** Wider to leave than to arrive, so standing on the edge does not flicker. */

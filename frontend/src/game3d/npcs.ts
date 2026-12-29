@@ -5,6 +5,8 @@
  * "oracle" and "partner" stay as the internal keys. Where they stand never depends on any holding.
  */
 
+import { SPAWN } from "./layout";
+
 export type NpcId = "oracle" | "partner";
 
 export interface Npc {
@@ -14,7 +16,7 @@ export interface Npc {
   tagline: string;
   x: number;
   z: number;
-  /** Yaw so the front faces the middle of the courtyard. */
+  /** Yaw so the front faces the way in from the gate: you meet their faces, not their backs (#597). */
   facing: number;
   /** Which figure is theirs, and how tall it is in the world. */
   art: "oracle" | "partner";
@@ -25,8 +27,8 @@ export const NPCS: readonly Npc[] = [
   // The two advisors stand side by side just inside the gate, west of the road in, so you meet both on your way in.
   // Barren Wuffet is the one nearer the road. They are about 3 units apart: close enough to read as a pair, far enough
   // that the figures do not overlap, and the nearer one is the one who answers E.
-  { id: "oracle", name: "Barren Wuffet", tagline: "The patient one", x: -7.4, z: 26.4, facing: Math.atan2(7.4, -26.4), art: "oracle", height: 2.0 },
-  { id: "partner", name: "Marlie Chunger", tagline: "The blunt one", x: -10.5, z: 25.5, facing: Math.atan2(7, -17), art: "partner", height: 2.0 },
+  { id: "oracle", name: "Barren Wuffet", tagline: "The patient one", x: -7.4, z: 26.4, facing: Math.atan2(SPAWN.x + 7.4, SPAWN.z - 26.4), art: "oracle", height: 2.0 },
+  { id: "partner", name: "Marlie Chunger", tagline: "The blunt one", x: -10.5, z: 25.5, facing: Math.atan2(SPAWN.x + 10.5, SPAWN.z - 25.5), art: "partner", height: 2.0 },
 ];
 
 

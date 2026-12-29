@@ -42,6 +42,13 @@ export const WORLD_TOKENS = {
   stormPaddock: "#75876a",
 } as const;
 
+/** The courtyard's paving (#597): two close tones of pale stone and a darker kerb, on the cobbles. Ground, never a verdict. */
+export const PAVING_TOKENS = {
+  slab: "#c9bfab",
+  slabAlt: "#bfb49f",
+  kerb: "#857c70",
+} as const;
+
 /**
  * The touch controls (#485): a brass compass rose (the stick) and a red wax seal with cream letters (the action). Brass and
  * wax are ornament; the seal's word and the rose's shape carry the meaning, never the colour.

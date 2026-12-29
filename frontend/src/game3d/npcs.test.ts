@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KEEP, WALL_RADIUS, towerSpots } from "./layout";
+import { SPAWN, KEEP, WALL_RADIUS, towerSpots } from "./layout";
 import { ADVISOR_PAIR_MAX_GAP, ADVISOR_PAIR_MIN_GAP, LEAVE_RANGE, NPC_SOLID_RADIUS, alsoHereNote, NPCS, TALK_RANGE, nearestNpc, yawToward } from "./npcs";
 
 describe("courtyard people", () => {
@@ -48,7 +48,7 @@ describe("courtyard people", () => {
   });
 
   it("turns toward a point with the same convention as their resting facing", () => {
-    for (const n of NPCS) expect(yawToward(n, { x: 0, z: 0 })).toBeCloseTo(n.facing);
+    for (const n of NPCS) expect(yawToward(n, SPAWN)).toBeCloseTo(n.facing);
     expect(yawToward({ x: 0, z: 0 }, { x: 0, z: 5 })).toBeCloseTo(0);
     expect(yawToward({ x: 0, z: 0 }, { x: 5, z: 0 })).toBeCloseTo(Math.PI / 2);
   });

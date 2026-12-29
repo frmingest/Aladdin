@@ -48,12 +48,14 @@ export const DUEL_GAP = 1.7;
 export const DUEL_CAMERA_TURN = 0.75;
 
 /**
- * Where the hero stands: in front of Marlie, the way he faces, turned toward him (`face`). `yaw` is the camera's: behind
- * her and a little to one side, so both fighters are in view.
+ * Where the hero stands: on Marlie's side toward the middle of the courtyard, turned toward him (`face`). `yaw` is the
+ * camera's: behind her and a little to one side, so both fighters are in view. Not the way Marlie faces at rest: he looks
+ * at the gate (#597), and from there Barren stood between the camera and the fight.
  */
-export function duelSpot(marlie: Pick<Npc, "x" | "z" | "facing">): { x: number; z: number; yaw: number; face: number } {
-  const x = marlie.x + Math.sin(marlie.facing) * DUEL_GAP;
-  const z = marlie.z + Math.cos(marlie.facing) * DUEL_GAP;
+export function duelSpot(marlie: Pick<Npc, "x" | "z">): { x: number; z: number; yaw: number; face: number } {
+  const toMiddle = yawToward(marlie, { x: 0, z: 0 });
+  const x = marlie.x + Math.sin(toMiddle) * DUEL_GAP;
+  const z = marlie.z + Math.cos(toMiddle) * DUEL_GAP;
   const face = yawToward({ x, z }, marlie);
   return { x, z, face, yaw: face - Math.PI + DUEL_CAMERA_TURN };
 }
