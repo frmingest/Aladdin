@@ -15,6 +15,10 @@ import {
   DRILL_SAVE,
   DRILL_SAVING,
 } from "./stormDrillWordsV1";
+import { STAND_WORDS } from "./standPanelWordsV1";
+import { QuillArt, SealArt } from "./windows/panels/PanelArt";
+import { SHELL_VARS } from "./windows/shell";
+import { StormArt } from "./windows/panels/StandArt";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
 
@@ -63,19 +67,21 @@ export default function DrillPanel({
   };
 
   return (
-    <aside aria-label="Storm Drill" className="g3d-panel g3d-slide absolute right-3 top-[4.5rem] z-20 max-h-[calc(100%-5.25rem)] md:top-14 md:max-h-[calc(100%-4.5rem)] w-80 max-w-[44%] overflow-y-auto p-3 text-sm">
+    <aside aria-label="Storm Drill" style={SHELL_VARS} className="g3d-panel g3d-slide pw-desk absolute right-3 top-[4.5rem] z-40 md:z-20 max-h-[calc(100%-5.25rem)] md:top-14 md:max-h-[calc(100%-4.5rem)] w-[23rem] max-w-[94%] md:max-w-[44%] overflow-y-auto p-3 text-sm">
       <header className="g3d-head">
         <h2>⚔️ {DRILL_PANEL_TITLE}</h2>
         <button type="button" className="g3d-x" aria-label="Close the drill" onClick={onClose}>×</button>
       </header>
-      <p className="g3d-muted mt-1">{DRILL_PANEL_SUB}</p>
+      <div className="pw-sheet">
+      <p className="g3d-muted">{DRILL_PANEL_SUB}</p>
       {block ? (
         <p className="g3d-demo" role="status">{DRILL_BLOCK_WORDS[block]}</p>
       ) : (
         <p className="g3d-muted mt-1">{count === 0 ? "No drills written yet." : `${count} written so far.`}</p>
       )}
 
-      <label className="g3d-label" htmlFor="drill-fall">{DRILL_FALL_LABEL} {fallPercent(fall)}</label>
+      <label className="g3d-label" htmlFor="drill-fall"><span>{DRILL_FALL_LABEL} <b className="text-lg">{fallPercent(fall)}</b></span></label>
+      <StormArt fall={fall} />
       <input
         id="drill-fall"
         type="range"
@@ -90,28 +96,33 @@ export default function DrillPanel({
           setSaved(false);
         }}
       />
+      <p className="pw-key">{STAND_WORDS.cloud}</p>
+      </div>
 
-      <YardResults state={yard} />
+      <div className="pw-sheet"><YardResults state={yard} /></div>
 
-      <label className="g3d-label" htmlFor="drill-plan">{DRILL_PLAN_LABEL}</label>
+      <div className="pw-sheet">
+      <label className="g3d-label" htmlFor="drill-plan"><QuillArt />{DRILL_PLAN_LABEL}</label>
       <textarea
         id="drill-plan"
-        className="g3d-field"
+        className="g3d-field pw-lines"
         rows={4}
         value={plan}
         disabled={block !== null || saving}
         onChange={(e) => setPlan(e.target.value)}
       />
+      </div>
 
       <div className="mt-3 flex items-center gap-2">
-        <button type="button" className="g3d-btn" disabled={!ready} onClick={save}>
+        <button type="button" className="g3d-btn pw-tool pw-seal" disabled={!ready} onClick={save}>
+          <SealArt />
           {saving ? DRILL_SAVING : DRILL_SAVE}
         </button>
-        <button type="button" className="g3d-btn" onClick={onClose}>{keyWords("Close (E)", touch)}</button>
+        <button type="button" className="g3d-btn pw-tool" onClick={onClose}>{keyWords("Close (E)", touch)}</button>
       </div>
 
       <div aria-live="polite">
-        {saved && !error && <p className="g3d-muted mt-2">Written down.</p>}
+        {saved && !error && <p className="pw-mark">Written down.</p>}
         {error && <p className="g3d-demo" role="alert" title={error}>{SAVE_FAILED} Your words are still here.</p>}
       </div>
 

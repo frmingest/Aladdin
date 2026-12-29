@@ -59,8 +59,8 @@ describe("TowerPanel (plain view of the 3D scene)", () => {
     const html = renderToStaticMarkup(<TowerPanel world={w} loading={false} error={null} onRetry={noop} marks={marks} noticeSheets={2} lit={new Set(["h1"])} />);
     expect(html).toContain("Notice: night changes pinned");
     expect(html).toContain("Lamp: in your range");
-    expect(html).toContain("Marks: Raven: new report · Not reported");
-    expect(html).toContain("Marks: Bell: due a look · Not reported");
+    expect(html).toMatch(/<span class="sr-only">Marks: <\/span><span><svg[^>]*>.*?<\/svg>Raven: new report<\/span><span>Not reported/);
+    expect(html).toMatch(/<span class="sr-only">Marks: <\/span><span><svg[^>]*>.*?<\/svg>Bell: due a look<\/span><span>Not reported/);
     expect(html).toContain("Marks: Notice: night changes pinned · Not reported");
     // Once for the panel, plus the three marked cards (raven, bell, lamp); the other holdings repeat nothing.
     expect(html.match(/Not reported/g)?.length).toBe(4);

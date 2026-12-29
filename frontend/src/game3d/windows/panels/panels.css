@@ -52,8 +52,38 @@
 .pw-first { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
 .pw-first .g3d-btn { display: grid; justify-items: center; gap: 0.2rem; min-width: 7.5rem; }
 
+/* Your towers: each holding as the tower outside */
+.pw-tower { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 0.7rem; align-items: end; }
+.pw-plot { align-self: end; overflow: hidden; border: 2.5px solid var(--g3d-outline); border-radius: 6px; background: var(--ww-sky); }
+.pw-plot svg { display: block; width: 100%; height: auto; }
+.pw-marks { display: flex; flex-wrap: wrap; gap: 0.2rem 0.7rem; margin-top: 0.35rem; font-size: 0.85rem; }
+.pw-marks > span:not(.sr-only) { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* Storm Drill: clouds over a wall, then each tower's wall */
+.pw-storm { display: block; margin: 0.4rem 0 0.5rem; border: 2.5px solid var(--g3d-outline); border-radius: 6px; background: var(--ww-sky); }
+.pw-hit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: center; }
+
+/* The ravens: birds on a perch */
+.pw-perch .section-title { display: none; }
+.pw-perch .pw-raven { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; border: 0; border-bottom: 7px solid var(--wp-timber); box-shadow: 0 2px 0 var(--g3d-outline); }
+.pw-perch .pw-raven button, .pw-perch summary { min-height: 44px; }
+.pw-perch .pw-raven button { text-decoration: underline; }
+.pw-perch summary { display: list-item; padding-top: 0.7rem; }
+.pw-moves { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.4rem; }
+.pw-movekey { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.6rem 0.8rem; font-size: 0.82rem; }
+.pw-movekey li { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+/* The Hourglass: the glass, and one window per night */
+.pw-glass { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: center; padding: 0.4rem 0.8rem 0.6rem; }
+.pw-night { display: grid; justify-items: center; align-content: center; gap: 0.1rem; font-size: 0.78rem; font-weight: 700; border-radius: 18px 18px 4px 4px; border: 2.5px solid var(--g3d-outline); }
+.pw-night.kept { background: var(--g3d-outline); color: var(--g3d-plate); }
+.pw-night.gap { border: 2px dashed var(--wp-fog-rim); background: var(--wp-fog); color: var(--wp-fog-ink); }
+.pw-night[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--g3d-gold); border-color: var(--g3d-wax); transform: translateY(-3px); }
+
 @media (max-width: 640px) {
   .g3d-panel.pw-talk { grid-template-columns: 4.8rem minmax(0, 1fr); gap: 0.7rem; }
   .pw-face { width: 4.6rem; height: 4.6rem; border-width: 3px; }
+  .pw-glass { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .pw-glass > div { width: 100%; }
   .pw-name { font-size: 0.76rem; padding: 0.1rem 0.35rem; }
 }

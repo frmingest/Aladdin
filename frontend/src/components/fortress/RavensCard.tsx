@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   DIRECTION_CLASS,
@@ -16,16 +16,24 @@ import type { Raven, Ravens } from "../../lib/types";
 import { DocumentReadButton } from "../DocumentReader";
 import { Button, Card } from "../ui";
 
+/** The 3D world's own drawing of a raven: the bird, and one stone per figure it compared. The flat page passes none. */
+export interface RavenLook {
+  bird: (raven: Raven) => ReactNode;
+  moves: (raven: Raven) => ReactNode;
+}
+
 /** Game mode G15, the Ravens: a raven lands on a tower when a new report is captured and says what
  * moved between the newest stored period and the one before. Information, never a verdict: no line
  * says what to do. "Seen" is kept per browser; it never changes a stored value. */
 
-function RavenRow({ raven, onSeen, compact = false }: { raven: Raven; onSeen: (id: string) => void; compact?: boolean }) {
+function RavenRow({ raven, onSeen, compact = false, look }: { raven: Raven; onSeen: (id: string) => void; compact?: boolean; look?: RavenLook }) {
   const readable = ravenReadable(raven);
   return (
-    <li className="py-3">
+    <li className={look ? "pw-raven py-3" : "py-3"}>
+      {look?.bird(raven)}
+      <div>
       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span aria-hidden>🪶</span>
+        {!look && <span aria-hidden>🪶</span>}
         {compact ? (
           <span className="font-medium text-ink">{raven.period ? `${raven.period} report` : "A report"}</span>
         ) : (
@@ -39,6 +47,7 @@ function RavenRow({ raven, onSeen, compact = false }: { raven: Raven; onSeen: (i
         </span>
       </p>
       <p className="mt-1 text-sm text-ink-muted">{ravenOneLine(raven)}</p>
+      {look?.moves(raven)}
       {raven.lines.length > 0 && (
         <details className="mt-1 text-sm">
           <summary className="cursor-pointer select-none text-xs text-ink-faint hover:text-ink-muted">
@@ -66,6 +75,7 @@ function RavenRow({ raven, onSeen, compact = false }: { raven: Raven; onSeen: (i
           Mark as seen
         </button>
       </div>
+      </div>
     </li>
   );
 }
@@ -80,10 +90,12 @@ export default function RavensCard({
   ravens,
   seen,
   onSeen,
+  look,
 }: {
   ravens: Ravens | null;
   seen: Set<string>;
   onSeen: (ids: string[]) => void;
+  look?: RavenLook;
 }) {
   const [showSeen, setShowSeen] = useState(false);
   const [scope, setScope] = useState<RavenScope>("all");
@@ -135,7 +147,7 @@ export default function RavensCard({
       ) : (
         <ul className="mt-2 divide-y divide-border-subtle">
           {recent.map((r) => (
-            <RavenRow key={r.id} raven={r} onSeen={(id) => onSeen([id])} />
+            <RavenRow key={r.id} raven={r} look={look} onSeen={(id) => onSeen([id])} />
           ))}
         </ul>
       )}
@@ -169,7 +181,7 @@ export default function RavensCard({
                   <div className="pl-3">
                     <ul className="divide-y divide-border-subtle">
                       {g.ravens.map((r) => (
-                        <RavenRow key={r.id} raven={r} compact onSeen={(id) => onSeen([id])} />
+                        <RavenRow key={r.id} raven={r} compact look={look} onSeen={(id) => onSeen([id])} />
                       ))}
                     </ul>
                     <div className="flex gap-3 pb-1">

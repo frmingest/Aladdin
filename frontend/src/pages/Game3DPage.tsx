@@ -379,8 +379,14 @@ export default function Game3DPage() {
     if (inPast && id === "quests") return;
     // The practice yard shows no real panel: Q and T do nothing there (#493).
     if (areaState.current.id === "practice" && (id === "quests" || id === "towers")) return;
-    setPanels((p) => togglePanel(p, id));
-  }, [inPast, areaState]);
+    setPanels((p) => {
+      const next = togglePanel(p, id);
+      // A touch screen has room for one of the two: opening one puts the other away.
+      if (touch && next[id] && id === "quests") return { ...next, towers: false };
+      if (touch && next[id] && id === "towers") return { ...next, quests: false };
+      return next;
+    });
+  }, [inPast, areaState, touch]);
   // The sample fortress opens the Quests panel once so the made-up round shows with no tap; it never stores that (demo wins).
   const autoOpened = useRef(false);
   useEffect(() => {
@@ -1693,11 +1699,11 @@ export default function Game3DPage() {
         <WhereToPanel onPick={pickDoor} onClose={closeWhere} only={onlyPlace} onlyRoutes={onlyRoutes} hide={hiddenPlaces(starter)} hideDoor={doorShut} here={HERE[area.id]} />
       )}
       {whereOpen && !inPast && worldPage && <WorldPanel door={worldPage} onBack={() => setWorldPage(null)} onClose={closeWhere} />}
-      {panels.towers && !inYard && <TowerPanel world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
+      {panels.towers && !inYard && <TowerPanel past={inPast} world={shownWorld} loading={loading} error={error} onRetry={load} onClose={() => flip("towers")} marks={inPast ? undefined : marks} lit={inPast ? undefined : lit} noticeSheets={inPast ? 0 : sheets} />}
       {/* "Where to?" and the Quest log share the left edge, and the log was drawn over the menu's rows. While the menu is
-          open the log steps aside; it comes back as you left it when the menu shuts. It also makes room for the vault, the old books and the whole fortress, and on a
+          open the log steps aside; it comes back as you left it when the menu shuts. It also makes room for the ravens, the watch, the hourglass, the vault, the old books and the whole fortress, and on a
           touch screen for the desk and for someone talking: both need the width. */}
-      {panels.quests && !(touch && (talking || deskOpen)) && !(realmOpen || vaultOpen || (deskOpen && booksOpen)) && !inPast && !inYard && !whereOpen && <QuestLog
+      {panels.quests && !(touch && (talking || deskOpen || drillOpen)) && !(realmOpen || perchOpen || watchOpen || hourglassOpen || vaultOpen || (deskOpen && booksOpen)) && !inPast && !inYard && !whereOpen && <QuestLog
           // Opening the Book from Quests puts the Quests panel away, so its words do not show through the Book.
           book={bookOffered(starter) ? { onOpen: () => { flip("quests"); yard.openBook(); } } : undefined} quest={quest} reviews={reviews} demo={world.demo} standing={newcomerHidden ? undefined : standingText} wires={!newcomerHidden && standing && !standingFailed ? (standing.wires ?? []) : undefined} onLookAtWire={lookAtWire} onRefreshStanding={refreshStanding} drill={drillQuest} guide={guideAbsorbed ? undefined : { status: guide, saved: guideSaved, onReplay: replayGuideNow }} realSteps={realStepsShown(starter, guideAbsorbed) ? realSteps(guideFacts) : undefined} round={newcomerHidden ? undefined : round} onRoundAgain={roundOff ? startSampleAgain : undefined} onClose={() => flip("quests")} />}
       {vaultOpen && state && <VaultPanel state={state} onChanged={load} onClose={() => setSpotPanel("vault", false)} />}

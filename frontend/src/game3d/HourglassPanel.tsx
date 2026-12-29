@@ -17,6 +17,9 @@ import {
 } from "./hourglassWordsV1";
 import { dayLabel } from "./hourglassPlan";
 import type { TimelineDay } from "./hourglassPlan";
+import { STAND_WORDS } from "./standPanelWordsV1";
+import { GlassArt, MoonArt } from "./windows/panels/StandArt";
+import "./windows/panels/panels.css";
 import { PANEL_CLOSE } from "./watchWordsV1";
 
 export type HistoryStatus = "idle" | "loading" | "ready" | "failed";
@@ -53,6 +56,8 @@ export default function HourglassPanel(p: Props) {
   const gaps = p.timeline.filter((t) => !t.stored).length;
   const kept = p.timeline.length - gaps;
   const index = p.day === null ? -1 : p.timeline.findIndex((t) => t.day === p.day);
+  // How far back you stand, from today (0) to the oldest night kept (1). No history to turn: null.
+  const back = p.status !== "ready" || p.demo || p.timeline.length === 0 ? null : index < 0 ? 0 : (p.timeline.length - index) / p.timeline.length;
   const strip = p.timeline.slice(-STRIP_NIGHTS);
   // The row scrolls sideways; it starts at the newest night and keeps the chosen night in view.
   const row = useRef<HTMLUListElement>(null);
@@ -72,28 +77,30 @@ export default function HourglassPanel(p: Props) {
         <h2>{HOURGLASS_PANEL_TITLE}</h2>
         <button type="button" className="g3d-x" aria-label={PANEL_CLOSE} onClick={p.onClose}>×</button>
       </header>
-      <div className="mt-2 min-h-0 flex-1 space-y-3 overflow-y-auto rounded bg-surface p-3">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto pw-glass">
+        <GlassArt back={back} />
+        <div className="min-w-0 space-y-3">
         <p className="text-ink-muted">{HOURGLASS_INTRO}</p>
         {p.status === "loading" && <p role="status">{HOURGLASS_LOADING}</p>}
         {p.status === "failed" && (
           <p role="alert">
             {HOURGLASS_UNREADABLE}{" "}
-            <button type="button" className="g3d-btn" onClick={p.onRetry}>{HOURGLASS_RETRY}</button>
+            <button type="button" className="g3d-btn pw-tool" onClick={p.onRetry}>{HOURGLASS_RETRY}</button>
           </p>
         )}
         {p.status === "ready" && p.demo && <p>{HOURGLASS_SAMPLE}</p>}
         {p.status === "ready" && !p.demo && p.timeline.length === 0 && <p>{HOURGLASS_EMPTY}</p>}
         {p.status === "ready" && !p.demo && p.timeline.length > 0 && (
           <>
-            <p className="text-base font-semibold text-ink" aria-live="polite">
+            <p className="text-lg font-bold text-ink" aria-live="polite">
               {p.day === null ? HOURGLASS_NOW : dayLabel(p.day)}
             </p>
             {p.turning && <p role="status">{HOURGLASS_LOADING}</p>}
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className="g3d-btn" onClick={p.onEarlier} disabled={index === 0}>{HOURGLASS_EARLIER}</button>
-              <button type="button" className="g3d-btn" onClick={p.onLater} disabled={p.day === null}>{HOURGLASS_LATER}</button>
+              <button type="button" className="g3d-btn pw-tool" onClick={p.onEarlier} disabled={index === 0}>{HOURGLASS_EARLIER}</button>
+              <button type="button" className="g3d-btn pw-tool" onClick={p.onLater} disabled={p.day === null}>{HOURGLASS_LATER}</button>
               {/* Looking back, Play, Pause and the way home live on the banner (once on screen, not twice). */}
-              {p.day === null && <button type="button" className="g3d-btn" onClick={p.onPlayToggle}>{HOURGLASS_PLAY}</button>}
+              {p.day === null && <button type="button" className="g3d-btn pw-tool" onClick={p.onPlayToggle}>{HOURGLASS_PLAY}</button>}
             </div>
             <div>
               <p className="text-ink-muted">{HOURGLASS_STRIP}</p>
@@ -106,18 +113,20 @@ export default function HourglassPanel(p: Props) {
                       title={t.stored ? dayLabel(t.day) : `${dayLabel(t.day)}: ${HOURGLASS_NIGHT_GAP}`}
                       aria-label={t.stored ? dayLabel(t.day) : `${dayLabel(t.day)}, ${HOURGLASS_NIGHT_GAP}`}
                       aria-pressed={t.day === p.day}
-                      // A kept night is a solid block, a gap is an empty outline: the shape says it, not the colour.
-                      className={`h-11 w-9 shrink-0 rounded-sm border border-ink text-xs ${t.stored ? "bg-ink text-surface" : "bg-transparent text-ink"} ${t.day === p.day ? "ring-2 ring-ink ring-offset-2" : ""}`}
+                      // A kept night has a moon, a gap is an empty dashed place: the shape says it, not the colour.
+                      className={`h-11 w-9 shrink-0 pw-night ${t.stored ? "kept" : "gap"}`}
                     >
-                      {Number(t.day.slice(8))}
+                      {t.stored && <MoonArt />}{Number(t.day.slice(8))}
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
             <p className="text-ink-muted">{HOURGLASS_KEPT(kept, gaps)}</p>
+            <p className="pw-key">{STAND_WORDS.kept}</p>
           </>
         )}
+        </div>
       </div>
     </aside>
   );

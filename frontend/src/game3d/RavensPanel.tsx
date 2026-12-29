@@ -1,8 +1,17 @@
 import { Link } from "react-router-dom";
 import RavensCard from "../components/fortress/RavensCard";
+import type { RavenLook } from "../components/fortress/RavensCard";
 import type { Ravens } from "../lib/types";
 import { PANEL_CLOSE, RAVENS_PANEL_TITLE } from "./watchWordsV1";
+import { MOVE_KEY } from "./standPanelWordsV1";
+import { MoveArt, RavenArt } from "./windows/panels/StandArt";
+import "./windows/panels/panels.css";
 import { PLAIN_VIEW_LINK } from "./glossaryWordsV1";
+
+const LOOK: RavenLook = {
+  bird: (r) => <RavenArt figures={r.lines.length > 0} />,
+  moves: (r) => r.lines.length > 0 && <span className="pw-moves" aria-hidden>{r.lines.map((l) => <MoveArt key={l.metric} direction={l.direction} />)}</span>,
+};
 
 /**
  * The ravens panel (S16, PR 2): the flat Fortress's own Ravens card in the world, with its own "Read the report" button
@@ -32,8 +41,11 @@ export default function RavensPanel({
           <button type="button" className="g3d-x" aria-label={PANEL_CLOSE} onClick={onClose}>×</button>
         </span>
       </header>
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded bg-surface p-2">
-        <RavensCard ravens={ravens} seen={seen} onSeen={onSeen} />
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto pw-perch">
+        <RavensCard ravens={ravens} seen={seen} onSeen={onSeen} look={LOOK} />
+        {ravens.ravens.some((r) => r.lines.length > 0) && (
+          <ul className="pw-movekey">{MOVE_KEY.map((k) => <li key={k.direction}><MoveArt direction={k.direction} />{k.word}</li>)}</ul>
+        )}
       </div>
     </aside>
   );

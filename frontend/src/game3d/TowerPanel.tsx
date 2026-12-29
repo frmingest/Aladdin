@@ -2,6 +2,10 @@ import type { WorldModel } from "./stateToWorld";
 import { anyUnread, plainMarkLines } from "./marks";
 import type { HoldingMarks } from "./marks";
 import { MARK_WORDS } from "./marksWordsV1";
+import { TowerArt } from "./windows/pages/TowerArt";
+import { SHELL_VARS } from "./windows/shell";
+import { MarkArt } from "./windows/panels/StandArt";
+import type { MarkKind } from "./marks";
 import { MOAT_LABEL, SIZE_LABEL, THESIS_LABEL, WALL_LABEL } from "../lib/fortress";
 
 interface Props {
@@ -15,6 +19,8 @@ interface Props {
   /** Watchlist companies whose stall is lit, and the sheets pinned on the Watch Post (0 to 3): the same facts, in words. */
   lit?: ReadonlySet<string>;
   noticeSheets?: number;
+  /** Looking back: the panel hangs lower, under the banner that says which day it is. */
+  past?: boolean;
 }
 
 type Tone = "good" | "warn" | "bad" | "fog" | "";
@@ -25,6 +31,9 @@ const MARK: Record<Tone, string> = { good: "✓ ", warn: "! ", bad: "✕ ", fog:
 const WALL_TONE: Record<string, Tone> = { basalt: "good", granite: "good", brick: "warn", timber: "warn", rotted: "bad" };
 const MOAT_TONE: Record<string, Tone> = { wide: "good", narrow: "warn", none: "bad" };
 const THESIS_TONE: Record<string, Tone> = { intact: "good", review: "warn", breached: "bad" };
+
+/** The drawing beside each mark's words. "Not reported" has none: it is not a mark. */
+const MARK_OF: Record<string, MarkKind | undefined> = Object.fromEntries((["raven", "smoke", "bell", "lamp"] as const).map((k) => [MARK_WORDS[k], k]));
 
 function Chip({ tone, children }: { tone: Tone; children: string }) {
   return (
@@ -40,11 +49,12 @@ function Chip({ tone, children }: { tone: Tone; children: string }) {
  * walking, this list says exactly what each tower stands for. Unknown stays
  * "not surveyed" in the words, same as the fog in the picture.
  */
-export default function TowerPanel({ world, loading, error, onRetry, onClose, marks, lit, noticeSheets = 0 }: Props) {
+export default function TowerPanel({ world, loading, error, onRetry, onClose, marks, lit, noticeSheets = 0, past = false }: Props) {
   return (
     <aside
       aria-label="Your towers in words"
-      className="g3d-panel g3d-slide absolute bottom-3 right-3 top-[4.5rem] z-20 md:top-14 w-72 max-w-[40%] overflow-y-auto p-3 text-sm"
+      style={SHELL_VARS}
+      className={`g3d-panel g3d-slide absolute bottom-3 right-3 ${past ? "top-44 md:top-28" : "top-[4.5rem] md:top-14"} z-40 md:z-20 w-[21rem] max-w-[86%] sm:max-w-[40%] overflow-y-auto p-3 text-sm`}
     >
       <header className="g3d-head">
         <h2>🏰 Your towers</h2>
@@ -70,25 +80,33 @@ export default function TowerPanel({ world, loading, error, onRetry, onClose, ma
         {world.plain.map((t) => {
           const f = t.facts;
           const markLines = marks ? plainMarkLines(t, marks, lit) : [];
+          const facts: [Tone, string][] = [
+            [WALL_TONE[f.wall] ?? "fog", WALL_LABEL[f.wall]],
+            [MOAT_TONE[f.moat] ?? "fog", MOAT_LABEL[f.moat]],
+            [THESIS_TONE[f.thesis] ?? "fog", THESIS_LABEL[f.thesis]],
+          ];
           return (
-            <li key={t.holdingId} className="g3d-card !mt-0">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3>{t.name}</h3>
-                {f.weightPct !== null && <span className="g3d-weight">{Math.round(Number(f.weightPct))}%</span>}
+            <li key={t.holdingId} className="g3d-card pw-tower !mt-0">
+              <span className="pw-plot"><TowerArt size={f.size} wall={f.wall} moat={f.moat} thesis={f.thesis} scale={0.5} /></span>
+              <div className="min-w-0">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3>{t.name}</h3>
+                  {f.weightPct !== null && <span className="g3d-weight">{Math.round(Number(f.weightPct))}%</span>}
+                </div>
+                {t.slot >= world.towers.length && <p className="g3d-muted">(no room in the yard)</p>}
+                {/* What stands well is said in one quiet line; only what is thin, broken or unknown gets a chip. */}
+                <p className="g3d-muted">{[SIZE_LABEL[f.size], ...facts.filter(([tone]) => tone === "good").map(([, w]) => w)].join(" · ")}</p>
+                <ul className="mt-1 flex flex-wrap gap-1 empty:hidden">
+                  {facts.filter(([tone]) => tone !== "good").map(([tone, w]) => <Chip key={w} tone={tone}>{w}</Chip>)}
+                  {t.gap && <Chip tone="fog">{`Gap: ${t.gap}`}</Chip>}
+                </ul>
+                {markLines.length > 0 && (
+                  <p className="pw-marks">
+                    <span className="sr-only">{MARK_WORDS.row}: </span>
+                    {markLines.map((l) => <span key={l}>{MARK_OF[l] && <MarkArt kind={MARK_OF[l]} />}{l}</span>)}
+                  </p>
+                )}
               </div>
-              {t.slot >= world.towers.length && <p className="g3d-muted">(no room in the yard)</p>}
-              <ul className="mt-2 flex flex-wrap gap-1">
-                <Chip tone={WALL_TONE[f.wall] ?? "fog"}>{WALL_LABEL[f.wall]}</Chip>
-                <Chip tone={MOAT_TONE[f.moat] ?? "fog"}>{MOAT_LABEL[f.moat]}</Chip>
-                <Chip tone="">{SIZE_LABEL[f.size]}</Chip>
-                <Chip tone={THESIS_TONE[f.thesis] ?? "fog"}>{THESIS_LABEL[f.thesis]}</Chip>
-                {t.gap && <Chip tone="fog">{`Gap: ${t.gap}`}</Chip>}
-              </ul>
-              {markLines.length > 0 && (
-                <p className="g3d-muted mt-1">
-                  {MARK_WORDS.row}: {markLines.join(" · ")}
-                </p>
-              )}
             </li>
           );
         })}
