@@ -153,3 +153,6 @@ export function embedUrl(door: Door): string {
 export function flatUrl(door: Door): string {
   return door.open ?? door.route ?? "/";
 }
+
+/** The board names the place you walked on to: the world's own name for it, or else the title of the page (a company). */
+export const boardTitle = (path: string, title: string): string | null => REGISTER.find((d) => d.route === path)?.title ?? (title || null);

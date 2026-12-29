@@ -8,6 +8,9 @@ import ObjectArtImage from "./ObjectArtImage";
 import { emptyChestId } from "../lib/roomArt";
 import GamePageHeader from "./fortress/kit/GamePageHeader";
 import { InfoTooltip } from "./InfoTooltip";
+import { tellWorld, useInWorld } from "../lib/worldFrame";
+import { VERDICT_WORLD_NONE } from "../game3d/frameWordsV1";
+import { useVerdictWord } from "../lib/verdictWord";
 
 /** Small shared building blocks used by both holding pages — kept here
  * rather than duplicated once a second page needed the same card/badge
@@ -51,6 +54,12 @@ function PlainPageHeader({ title, subtitle, actions }: PageHeaderProps) {
  * Everywhere else, and with game mode off, it is exactly the plain header. */
 function RoutedPageHeader(props: PageHeaderProps) {
   const { pathname } = useLocation();
+  const inWorld = useInWorld();
+  const title = typeof props.title === "string" ? props.title : null;
+  // In a window of the 3D world the hanging board says the title, so the page does not say it again.
+  useEffect(() => {
+    if (inWorld && title) tellWorld({ aladdinWorld: "title", title, path: pathname });
+  }, [inWorld, title, pathname]);
   // The Fortress home and the Marketplace already carry their own painted identity (scene, awnings).
   // The Journal is not a fortress route but is one of the game rooms: it wears the banner too.
   const banner = (isFortressPath(pathname) && pathname !== "/fortress" && !pathname.startsWith("/fortress/marketplace")) || pathname === "/journal";
@@ -211,7 +220,9 @@ const VERDICT_STYLES: Record<string, string> = {
 /** The analysis verdict as a pill. Colour follows the verdict's meaning
  * and the text always names it, so it's never colour-alone. */
 export function VerdictBadge({ rating, title }: { rating: string | null; title?: string }) {
-  if (!rating) return <span className="text-xs text-ink-faint">Not analyzed</span>;
+  const word = useVerdictWord();
+  const inWorld = useInWorld();
+  if (!rating) return <span className="text-xs text-ink-faint">{inWorld ? VERDICT_WORLD_NONE : "Not analyzed"}</span>;
   return (
     <span
       className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -219,7 +230,7 @@ export function VerdictBadge({ rating, title }: { rating: string | null; title?:
       }`}
       title={title}
     >
-      {rating}
+      {word(rating)}
     </span>
   );
 }

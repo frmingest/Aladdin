@@ -1,0 +1,67 @@
+/* Pages drawn as scenes inside the world's frame (2026-12-29, #589). Colours come from gameTokens.ts through the --ww-* variables. */
+.wp { display: grid; gap: 1.1rem; font-family: "Space Grotesk", Inter, system-ui, sans-serif; color: var(--ww-ink); }
+.wp h2 { font-size: 1.1rem; font-weight: 800; }
+.wp-line { font-size: 1.05rem; font-weight: 700; }
+.wp-key { font-size: 0.88rem; line-height: 1.4; color: var(--ww-soft); }
+.wp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.wp-end { margin-left: auto; }
+.wp a.ww-btn { display: inline-flex; align-items: center; }
+
+/* Roll Call: towers on one wall */
+.wp-wall { display: flex; flex-wrap: wrap; overflow: hidden; border: 3px solid var(--ww-line); border-radius: 8px; background: var(--ww-sky); }
+.wp-wall li { flex: 1 1 9.5rem; display: flex; }
+.wp-stand { display: flex; flex-direction: column; width: 100%; background: linear-gradient(var(--ww-sky) 60%, var(--ww-sack) 60%); }
+.wp-sky { display: flex; justify-content: center; align-items: flex-end; overflow: hidden; background: linear-gradient(var(--ww-sky) 86%, var(--ww-sack) 86%); }
+.wp-stand .ww-tag { align-self: center; width: calc(100% - 1rem); max-width: 14rem; min-height: 4.4rem; justify-content: center; margin: 0.35rem 0 0.8rem; }
+.wp-stand:hover .ww-tag, .wp-stand:focus-visible .ww-tag { background: var(--ww-now); }
+.wp-stand:hover .ww-tag b { text-decoration: underline; text-underline-offset: 3px; }
+.wp-wait p { margin-bottom: 0.5rem; font-size: 0.9rem; }
+.wp-wait ul { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.wp .ww-name { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
+
+/* The Big Board: slate, pinned notes, the loaded wagon */
+.wp-board { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; padding: 1rem; border: 3px solid var(--ww-line); border-radius: 8px; background: repeating-linear-gradient(90deg, var(--ww-shade) 0 74px, var(--ww-timber-dark) 74px 77px); }
+.wp-slate { display: grid; align-content: center; gap: 0.25rem; padding: 1.1rem 1.3rem; border: 7px solid var(--ww-timber-light); outline: 3px solid var(--ww-line); border-radius: 5px; color: var(--ww-plate); background: var(--ww-line); font-weight: 600; }
+.wp-total { font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1.1; font-weight: 800; }
+.wp-pinned h2 { display: inline-block; margin-bottom: 0.6rem; padding: 0.1rem 0.7rem; border: 2.5px solid var(--ww-line); border-radius: 5px; background: var(--ww-plate); }
+.wp-pinned ul { display: grid; gap: 0.7rem; }
+.wp-pinned li > * { position: relative; display: grid; gap: 0.1rem; padding: 0.6rem 0.9rem; border: 2.5px solid var(--ww-line); border-radius: 3px 3px 14px 3px; background: var(--ww-plate); box-shadow: 0 3px 0 var(--ww-line); font-size: 0.92rem; line-height: 1.35; }
+.wp-pinned li > *::before { content: ""; position: absolute; left: 50%; top: -8px; width: 13px; height: 13px; border: 2.5px solid var(--ww-line); border-radius: 50%; background: var(--ww-brass); }
+.wp-pinned li > a:hover { background: var(--ww-now); }
+.wp-pinned li > a b { text-decoration: underline; text-underline-offset: 3px; }
+.wp-pinned li.fog > * { color: var(--ww-fog-ink); background: var(--ww-fog); border: 2px dashed var(--ww-fog-rim); box-shadow: none; }
+.wp-load { display: grid; gap: 0.7rem; }
+.wp-wagon { position: relative; display: flex; align-items: flex-end; gap: 3px; margin-bottom: 1.6rem; padding: 0 0.6rem; border-bottom: 14px solid var(--ww-timber); box-shadow: 0 3px 0 var(--ww-line); }
+.wp-crate { flex: 0 1 0; min-width: 0; display: grid; place-items: center; height: 5.4rem; overflow: hidden; border: 3px solid var(--ww-line); border-bottom: 0; background: linear-gradient(var(--ww-timber-dark), var(--ww-timber-dark)) 0 1.1rem / 100% 3px no-repeat, linear-gradient(var(--ww-timber-dark), var(--ww-timber-dark)) 0 3.9rem / 100% 3px no-repeat, var(--ww-timber-light); }
+.wp-crate i { display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid var(--ww-line); border-radius: 8px; background: var(--ww-sack); }
+.wp-wheel { position: absolute; left: 12%; top: calc(100% - 2px); width: 40px; height: 40px; border: 7px solid var(--ww-timber-dark); outline: 3px solid var(--ww-line); border-radius: 50%; background: var(--ww-brass); }
+.wp-wheel.right { left: auto; right: 12%; }
+.wp-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.4rem 1rem; margin-top: 0.8rem; }
+.wp-legend li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto auto; align-items: center; gap: 0.6rem; font-size: 0.92rem; }
+.wp-legend span:first-of-type { font-weight: 800; }
+.wp-moats { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; }
+.wp-moats ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wp-moats .ww-tag { flex-direction: row; align-items: center; gap: 0.5rem; padding: 0.35rem 0.7rem; }
+.wp-moat { display: grid; place-items: center; height: 16px; border: 2.5px solid var(--ww-line); border-radius: 8px; background: var(--ww-sack); width: 44px; font-size: 0.7rem; font-weight: 800; line-height: 1; }
+.wp-moat[data-moat="wide"] { background: linear-gradient(90deg, var(--ww-sack) 5%, var(--ww-water) 5% 95%, var(--ww-sack) 95%); }
+.wp-moat[data-moat="narrow"] { background: linear-gradient(90deg, var(--ww-sack) 34%, var(--ww-water) 34% 66%, var(--ww-sack) 66%); }
+.wp-moat[data-moat="unsurveyed"] { color: var(--ww-fog-ink); background: var(--ww-fog); border: 2px dashed var(--ww-fog-rim); }
+
+/* A holding: its tower and the plates beside it */
+.wp-holding { margin-bottom: 1.4rem; }
+.wp-scene { display: grid; grid-template-columns: 17rem minmax(0, 1fr); overflow: hidden; border: 3px solid var(--ww-line); border-radius: 8px; background: linear-gradient(var(--ww-sky) 86%, var(--ww-sack) 86%); }
+.wp-scene dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); align-content: center; gap: 0.7rem; padding: 1rem 1rem 1rem 0; }
+.wp-scene .ww-tag { display: grid; align-content: center; min-height: 4.2rem; padding: 0.4rem 0.7rem; text-align: left; box-shadow: 0 3px 0 var(--ww-line); }
+.wp-scene .ww-tag.fog { box-shadow: none; }
+.wp-scene dt { font-size: 0.8rem; font-weight: 600; }
+.wp-scene dd { font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.wp-scene dd.small { font-size: 0.82rem; font-weight: 600; }
+.wp-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .wp-wall li { flex-basis: 45%; }
+  .wp-tower { max-width: 100%; height: auto; }
+  .wp-board { grid-template-columns: minmax(0, 1fr); padding: 0.8rem; }
+  .wp-scene { grid-template-columns: minmax(0, 1fr); }
+  .wp-scene dl { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.7rem; background: var(--ww-sack); }
+}

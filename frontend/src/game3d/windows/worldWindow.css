@@ -212,3 +212,17 @@
   .ww-who { order: 2; padding-bottom: 0.6rem; }
   .ww-rules { left: 0.5rem; right: 0.5rem; }
 }
+
+/* A page of the app framed in the world (WorldPanel): the same stall front, with the page on parchment inside. */
+.ww-host { font-family: "Space Grotesk", Inter, system-ui, sans-serif; color: var(--ww-ink); }
+.ww-frame { max-width: 82rem; max-height: none; height: 100%; }
+.ww-frame .ww-body { padding: 0 12px; }
+.ww-page { flex: 1; width: 100%; min-height: 0; border: solid var(--ww-line); border-width: 0 3px; background: var(--ww-cream); padding-top: 1.4rem; }
+.ww-shutter.ww-over { position: absolute; inset: 0 12px; display: grid; place-items: center; min-height: 0; margin: 0; }
+.ww-over .ww-tag { font-size: 0.95rem; padding: 0.4rem 0.9rem; }
+@media (max-width: 760px) {
+  .ww-frame .ww-body { overflow: hidden; }
+  .ww-frame .ww-head { background: linear-gradient(transparent 1rem, var(--ww-timber-dark) 1rem); }
+  .ww-page { padding-top: 0.8rem; border-width: 0 2px; }
+  .ww-shutter.ww-over { inset: 0 5px; }
+}

@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useDemoMode } from "../lib/demoMode";
+import { WorldFrameContext, inWorldFrame, tellWorld } from "../lib/worldFrame";
+import { FRAME_WORDS } from "../game3d/frameWordsV1";
 import LampLogo from "./LampLogo";
 
 type Theme = "dark" | "light";
@@ -493,6 +495,34 @@ function FullLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** A page inside a window of the 3D world: on the world's parchment, with Escape handed to the window around it. */
+function WorldFrameLayout({ children }: { children: React.ReactNode }) {
+  const { demoMode } = useDemoMode();
+  const { pathname } = useLocation();
+  // A layout effect, so it goes out before the page's own header adds its title.
+  useLayoutEffect(() => tellWorld({ aladdinWorld: "title", title: "", path: pathname }), [pathname]);
+  useEffect(() => {
+    document.documentElement.dataset.world = "on";
+    tellWorld({ aladdinWorld: "ready" });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector('[role="dialog"]')) tellWorld({ aladdinWorld: "close" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      delete document.documentElement.dataset.world;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+  return (
+    <WorldFrameContext.Provider value={true}>
+      <div className="min-h-screen">
+        {demoMode === true && <p role="note" className="world-sample">{FRAME_WORDS.sample}</p>}
+        <main className="mx-auto max-w-6xl px-2 pt-2">{children}</main>
+      </div>
+    </WorldFrameContext.Provider>
+  );
+}
+
 /**
  * The 3D courtyard shows flat pages inside a panel by loading them in a frame with `?embed=world`
  * (game3d/parity3d.ts). A page shown that way has no sidebar or top bar, only the page itself, and the
@@ -500,14 +530,7 @@ function FullLayout({ children }: { children: React.ReactNode }) {
  */
 function Layout({ children }: { children: React.ReactNode }) {
   const { search } = useLocation();
-  if (new URLSearchParams(search).get("embed") === "world") {
-    return (
-      <div className="min-h-screen">
-        <DemoModeBanner />
-        <main className="mx-auto max-w-6xl px-4 py-4">{children}</main>
-      </div>
-    );
-  }
+  if (inWorldFrame(search)) return <WorldFrameLayout>{children}</WorldFrameLayout>;
   return <FullLayout>{children}</FullLayout>;
 }
 

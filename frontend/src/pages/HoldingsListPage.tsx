@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
 import type { Holding, HoldingCreateInput, HoldingFieldOptions, HoldingUpdateInput } from "../lib/types";
 import { INSTRUMENT_TYPE_LABELS } from "../lib/types";
 import { Button, Card, EmptyState, PageHeader } from "../components/ui";
+import { useInWorld } from "../lib/worldFrame";
+import { PAGE_WORDS } from "../game3d/worldPagesWordsV1";
+
+// Only a window of the 3D world draws this, so the normal page never downloads it.
+const RollCallWorld = lazy(() => import("../game3d/windows/pages/RollCallWorld"));
 
 const CURRENCIES = ["NOK", "USD", "EUR", "GBP", "SEK", "DKK"];
 
@@ -246,7 +251,26 @@ function HoldingRow({
   );
 }
 
+/** Inside a window of the 3D world the page is a scene first and this page as its plain list; everywhere else it is just this page. */
 export default function HoldingsListPage() {
+  const inWorld = useInWorld();
+  const [plain, setPlain] = useState(false);
+  if (!inWorld) return <FlatHoldingsList />;
+  return (
+    <div className="px-4 py-5 sm:px-6">
+      {plain ? (
+        <>
+          <Button variant="secondary" onClick={() => setPlain(false)}>{PAGE_WORDS.picture}</Button>
+          <FlatHoldingsList />
+        </>
+      ) : (
+        <Suspense fallback={null}><RollCallWorld onPlain={() => setPlain(true)} /></Suspense>
+      )}
+    </div>
+  );
+}
+
+function FlatHoldingsList() {
   const [holdings, setHoldings] = useState<Holding[] | null>(null);
   const [fieldOptions, setFieldOptions] = useState<HoldingFieldOptions | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -6,6 +6,7 @@ import { BOOK_ART, HALL_COPY, SEAL_LOOK, coverArtId, defaultOpenId, tomeAria, to
 import type { CapsuleState } from "../../../lib/capsules";
 import { actionLabel, daysText, filterRecords, priceLine, verdictLine } from "../../../lib/rituals";
 import type { DecisionRecord, Records } from "../../../lib/types";
+import { useVerdictWord } from "../../../lib/verdictWord";
 import { capsuleArt } from "../../../lib/roomArt";
 import { getObjectArt, useArtMode } from "../../../lib/stitchArt";
 import { EmptyState } from "../../ui";
@@ -187,6 +188,7 @@ function BookCover({ r, t, art }: { r: DecisionRecord; t: Tome; art: BookArt | n
 }
 
 function Desk({ r, t, deskId, demo, opening, art }: { r: DecisionRecord; t: Tome; deskId: string; demo: boolean; opening: boolean; art: BookArt | null }) {
+  const word = useVerdictWord();
   const cover = art?.covers[r.action];
   const painted = Boolean(art && cover);
   const look = { "--cover": t.leather, "--cover-edge": t.edge } as CSSProperties;
@@ -302,7 +304,7 @@ function Desk({ r, t, deskId, demo, opening, art }: { r: DecisionRecord; t: Tome
             </dl>
             <div className="hall-facts">
               <p className="hall-price text-sm text-ink">{priceLine(r)}</p>
-              <p className="text-sm text-ink-muted">{verdictLine(r)}</p>
+              <p className="text-sm text-ink-muted">{verdictLine(r, word)}</p>
               <div className="mt-4 space-y-3 border-t border-border-subtle pt-3">
                 <Review months={6} state={r.review_6m} text={r.review_6m_text} />
                 <Review months={12} state={r.review_12m} text={r.review_12m_text} />

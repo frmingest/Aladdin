@@ -193,7 +193,7 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
             <p className="g3d-muted">“{rule}”</p>
           </div>
         </header>
-        <div className="mt-3 space-y-1 border-t border-[#5a4220] pt-3 text-[0.95rem] leading-relaxed">
+        <div className="mt-3 space-y-1 border-t-2 border-border pt-3 text-[0.95rem] leading-relaxed">
           {DUEL_WORDS.angry.map((l) => (
             <p key={l}>{l}</p>
           ))}
@@ -224,7 +224,7 @@ export default function DuelHud({ rule, spotKey, touch, onLook, onClose }: Props
             {fight.phase !== "yielded" && <p className="g3d-muted">{DUEL_WORDS.score(fight.hitsLanded, fight.parries)}</p>}
           </div>
         </header>
-        <p className="mt-3 border-t border-[#5a4220] pt-3 text-[0.95rem] leading-relaxed">
+        <p className="mt-3 border-t-2 border-border pt-3 text-[0.95rem] leading-relaxed">
           <span className="g3d-muted">Marlie: </span>
           {line}
         </p>

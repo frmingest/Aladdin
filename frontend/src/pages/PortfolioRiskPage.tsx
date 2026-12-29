@@ -33,7 +33,7 @@ const REGIME_STYLE: Record<Regime["regime"], string> = {
 function correlationCellStyle(r: number): React.CSSProperties {
   const alpha = Math.min(Math.abs(r), 1) * 0.85;
   const varName = r >= 0 ? "--c-positive" : "--c-negative";
-  return { backgroundColor: `rgb(var(${varName}) / ${alpha})` };
+  return { backgroundColor: `rgb(var(${varName}) / calc(${alpha} * var(--heat, 1)))` };
 }
 
 /** First part of a name, cut to `maxChars` — used for narrow heatmap

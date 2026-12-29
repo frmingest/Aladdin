@@ -11,6 +11,7 @@ import {
   verdictLine,
 } from "../lib/rituals";
 import type { Calibration, DecisionRecord, Records } from "../lib/types";
+import { useVerdictWord } from "../lib/verdictWord";
 import { Card, EmptyState, LoadError, PageHeader } from "../components/ui";
 import { describeError } from "../lib/errors";
 import { useGameMode } from "../lib/gameMode";
@@ -41,6 +42,7 @@ function Review({ months, state, text }: { months: 6 | 12; state: DecisionRecord
 }
 
 function RecordCard({ r, demo }: { r: DecisionRecord; demo: boolean }) {
+  const word = useVerdictWord();
   return (
     <Card>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -72,7 +74,7 @@ function RecordCard({ r, demo }: { r: DecisionRecord; demo: boolean }) {
         </div>
       </dl>
       <p className="mt-3 text-sm text-ink-muted">{priceLine(r)}</p>
-      <p className="text-sm text-ink-muted">{verdictLine(r)}</p>
+      <p className="text-sm text-ink-muted">{verdictLine(r, word)}</p>
       <div className="mt-3 grid gap-3 border-t border-border-subtle pt-3 sm:grid-cols-2">
         <Review months={6} state={r.review_6m} text={r.review_6m_text} />
         <Review months={12} state={r.review_12m} text={r.review_12m_text} />

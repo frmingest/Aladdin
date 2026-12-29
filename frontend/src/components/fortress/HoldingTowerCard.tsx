@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../lib/api";
 import { useGameMode } from "../../lib/gameMode";
 import type { GameTower } from "../../lib/types";
+import { useInWorld } from "../../lib/worldFrame";
 import HoldingAdvisorsCard from "./HoldingAdvisorsCard";
 import TowerSurvey from "./TowerSurvey";
+
+const HoldingWorldCard = lazy(() => import("../../game3d/windows/pages/HoldingWorldCard"));
 
 /** Game mode only: the holding's tower survey at the top of its page, so the
  * re-skinned holding page says how the fortress sees this position. Renders
@@ -12,6 +15,7 @@ import TowerSurvey from "./TowerSurvey";
  * that is not in the current portfolio (a watchlist name has no tower). */
 export default function HoldingTowerCard({ holdingId }: { holdingId: string }) {
   const { gameMode } = useGameMode();
+  const inWorld = useInWorld();
   const [tower, setTower] = useState<GameTower | null>(null);
 
   useEffect(() => {
@@ -34,6 +38,13 @@ export default function HoldingTowerCard({ holdingId }: { holdingId: string }) {
   }, [gameMode, holdingId]);
 
   if (!gameMode || !tower) return null;
+  if (inWorld)
+    return (
+      <div className="mb-6">
+        <Suspense fallback={null}><HoldingWorldCard tower={tower} /></Suspense>
+        <HoldingAdvisorsCard holdingId={holdingId} />
+      </div>
+    );
   return (
     <div className="mb-6">
       <p className="mb-2 text-xs uppercase tracking-wide text-ink-faint">

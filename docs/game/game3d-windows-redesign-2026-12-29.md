@@ -1,5 +1,5 @@
 # Windows in the 3D game: Sal's counter and the Hype Booth (2026-12-29)
-Status: **the first two windows are written, PR open, not deployed** (issue #588). The other windows are scored in section 7 and not started: they wait for Faiz's look at these two.
+Status: **the first two windows (issue #588, PR #591) and the shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) are written, not deployed.** Faiz approved the look on 2026-12-29. The remaining windows are issue #592.
 
 ## In plain words
 You walk up to a bright toon stall, press E, and a dark web form covers it. That breaks the game.
@@ -206,5 +206,35 @@ Scored 0 to 3 by `game-ux-designer` on 2026-12-29, from pictures of `main` with 
 - **Taps after, clicked in a headless browser from the open window:** Sal, company added: 1. Hype, a company on your street: 1. Hype, any other: a few letters and 1; opening its stall: 1 more. Opening the window itself is one press on top.
 - **Not seen:** a real graphics card, a real phone, or real data. Browser runs used sample data and made-up catalogue answers.
 - **Status:** written; not merged, not deployed, not seen on real data.
-- **Direction memory:** unchanged until Faiz has judged the look.
+- **Direction memory:** updated with section 9, after Faiz approved the look on 2026-12-29.
 - **Debt left:** section 7, in that order (issue #589). The normal page's Hype Booth faults are issue #590.
+
+## 9. As built: one frame for every window, and three pages (issue #589)
+Faiz chose "Yes, roll it out" on 2026-12-29.
+
+**In plain words.** Every page that opens in the game now sits in a stall front, on parchment instead of dark. Roll Call shows your towers on a wall. A holding shows its own tower. The Big Board has a slate, pinned notes and a loaded wagon. The normal app looks the same as before.
+
+**The frame**
+- `WorldPanel.tsx` is a stall front: cloth, a hanging board, a counter with "Where to?" and "Open in Plain view". A shutter covers the page until it has loaded.
+- The board uses the world's own name for a place, and the company's name on a holding. The page does not repeat its title.
+- `world-paper.css` re-points the app's colour variables for framed pages (`data-world`) and for the panels in the world (`.g3d-panel`). `worldPaper.test.ts` ties them to the kit's tokens and checks 4.5:1.
+- Escape inside the page goes back to "Where to?". Links keep you inside the frame.
+
+**The three pages**
+
+| Page | Visual verb and scene | Fact drawn | Before | After |
+|---|---|---|---|---|
+| Roll Call | Call the roll: every company answers from the wall | height is share, stone is balance sheet, water is moat, torn flag is a tripwire that went off | 1 | 3 |
+| A holding | Stand at the foot of its tower | the same tower, seven plates beside it | 1 | 2 |
+| The Big Board | Read the slate, look at the wagon | crate width is share of the purse | 1 | 3 |
+
+- The scores after are the builder's own until the reviewers' scores are in the PR.
+- **Plain view:** "Plain list" on Roll Call and the Big Board; "Every number behind it" and "Open in Plain view" on a holding.
+- **Unknown:** pale plates with dashed edges and "?". The Big Board does not say "Nothing pinned up" before the tripwires are read.
+- **Rating words:** in a framed page the analyst's rating reads "Analyst loved it / liked it / lukewarm / against it / dead against it". Five words for five ratings, so a change always shows. The exact word is in Plain view. This covers the badge, the verdict card and the Hall of Records; prose written by the analysis is not rewritten (issue #375).
+- **Taps, clicked in a headless browser with the window open:** Roll Call to a holding: 1. The Big Board: 0.
+
+**Not done**
+- The other panels wear the new look but have no picture of their own: issue #592.
+- The lower part of a holding's page is still the normal cards, on parchment.
+- **Not seen:** a real graphics card, a real phone, or real data.

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { HOLDING_WORDS } from "../game3d/worldPagesWordsV1";
 import { api, ApiError } from "../lib/api";
+import { useInWorld } from "../lib/worldFrame";
 import type {
   CompanyResearch,
   DeletionResult,
@@ -614,6 +616,7 @@ export default function HoldingDetailPage() {
   const [metricsKey, setMetricsKey] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
   const { gameMode } = useGameMode();
+  const inWorld = useInWorld();
   const tabParam = searchParams.get("tab");
 
   useEffect(() => {
@@ -693,7 +696,7 @@ export default function HoldingDetailPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
       <Link to="/holdings" className="mb-4 inline-block text-sm text-ink-muted hover:text-ink">
-        ← Holdings
+        {inWorld ? HOLDING_WORDS.back : "← Holdings"}
       </Link>
       <PageHeader
         title={`${holding.name} (${holding.ticker})`}

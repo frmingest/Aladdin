@@ -47,10 +47,10 @@ export function priceLine(r: DecisionRecord): string {
   ).toLocaleString(undefined, { maximumFractionDigits: 2 })}${cur} now (${changeText(r.price_change_pct)})`;
 }
 
-/** The verdict then and now, said plainly; "unknown" when either is missing. */
-export function verdictLine(r: DecisionRecord): string {
-  const then = r.verdict_then ?? "none recorded";
-  const now = r.verdict_now ?? "unknown";
+/** The verdict then and now, said plainly; "unknown" when either is missing. `word` says how to write a rating (lib/verdictWord.ts). */
+export function verdictLine(r: DecisionRecord, word: (rating: string) => string = (w) => w): string {
+  const then = r.verdict_then ? word(r.verdict_then) : "none recorded";
+  const now = r.verdict_now ? word(r.verdict_now) : "unknown";
   return then === now ? `Analyst verdict then and now: ${then}` : `Analyst verdict then: ${then}; now: ${now}`;
 }
 
