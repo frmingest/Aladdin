@@ -3,6 +3,8 @@ import { ReviewField } from "../components/Journal";
 import { formatDate, formatPct100 } from "../lib/format";
 import type { JournalEntry } from "../lib/types";
 import { sortedBooks } from "./journalBooks";
+import { PANEL_WORDS } from "./panelWordsV1";
+import { BookArt } from "./windows/panels/PanelArt";
 import {
   BOOKS_BACK,
   BOOKS_CLOSE,
@@ -63,8 +65,12 @@ export default function JournalBooksPanel({
 
 function Book({ entry: e, onChanged }: { entry: JournalEntry; onChanged: () => void }) {
   const o = e.outcome;
+  const gap = !e.invalidation?.trim();
+  const due = o.review_6m_due || o.review_12m_due;
   return (
-    <article className="rounded border border-border-subtle p-2" aria-label={`${e.company_name}, ${formatDate(e.decided_on)}`}>
+    <article className="pw-book" aria-label={`${e.company_name}, ${formatDate(e.decided_on)}`}>
+      <BookArt due={due} gap={gap} />
+      <div className="min-w-0">
       <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-muted">
         <span className="font-semibold uppercase tracking-wide">{e.action}</span>
         <span className="font-medium text-ink">{e.company_name}</span>
@@ -73,10 +79,12 @@ function Book({ entry: e, onChanged }: { entry: JournalEntry; onChanged: () => v
           <span>since then {formatPct100(o.return_pct)} ({o.days_since} days)</span>
         )}
       </p>
+      {due && <p className="pw-mark">{PANEL_WORDS.bookDue}</p>}{" "}
+      {gap && <p className="pw-mark fog">{PANEL_WORDS.bookGap}</p>}
       <p className="mt-1 text-xs font-medium text-ink-muted">Why</p>
       <p className="whitespace-pre-line text-ink">{e.thesis}</p>
       <p className="mt-1 text-xs font-medium text-ink-muted">What would prove me wrong</p>
-      <p className="whitespace-pre-line text-ink">{e.invalidation ?? <span className="text-ink-faint">{BOOKS_NOT_WRITTEN}</span>}</p>
+      <p className="whitespace-pre-line text-ink">{!gap ? e.invalidation : <span className="text-ink-faint">{BOOKS_NOT_WRITTEN}</span>}</p>
       {e.review_6m && (
         <p className="mt-1 text-ink">
           <span className="text-xs font-medium text-ink-muted">6-month look-back: </span>
@@ -91,6 +99,7 @@ function Book({ entry: e, onChanged }: { entry: JournalEntry; onChanged: () => v
       )}
       {o.review_6m_due && <ReviewField entry={e} which="review_6m" onSaved={onChanged} voice="game" />}
       {!o.review_6m_due && o.review_12m_due && <ReviewField entry={e} which="review_12m" onSaved={onChanged} voice="game" />}
+      </div>
     </article>
   );
 }

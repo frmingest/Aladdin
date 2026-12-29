@@ -30,6 +30,9 @@
   --wp-now: #f2d27a;
   --wp-sack: #e2c27a;
   --wp-timber: #8a5432;
+  --wp-fog: #d9d4c8;
+  --wp-fog-ink: #2e2d38;
+  --wp-fog-rim: #6b6e8a;
 }
 
 /* ---- a page inside the frame ---- */
@@ -104,13 +107,13 @@
 .g3d-panel .g3d-btn { border: 2.5px solid var(--g3d-outline); border-radius: 8px; color: var(--g3d-ink); background: rgb(var(--c-raised)); box-shadow: 0 3px 0 var(--g3d-outline); font-weight: 700; }
 .g3d-panel :is(.g3d-btn, .g3d-x):hover:not(:disabled) { background: var(--g3d-gold); }
 .g3d-panel .g3d-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--g3d-outline); }
-.g3d-panel .g3d-btn:disabled { opacity: 1; border-style: dashed; color: #2e2d38; background: #d9d4c8; box-shadow: none; }
+.g3d-panel .g3d-btn:disabled { opacity: 1; border-style: dashed; color: var(--wp-fog-ink); background: var(--wp-fog); box-shadow: none; }
 .g3d-panel .g3d-demo { border: 2px solid var(--g3d-outline); color: var(--g3d-ink); font-weight: 600; }
 .g3d-panel .g3d-pill, .g3d-panel .g3d-chip { color: var(--g3d-ink); background: rgb(var(--c-raised)); border: 2px solid var(--g3d-outline); box-shadow: none; }
 .g3d-panel .g3d-pill.good, .g3d-panel .g3d-chip.good { background: rgb(var(--c-positive-subtle)); }
 .g3d-panel .g3d-chip.warn { background: rgb(var(--c-caution-subtle)); }
 .g3d-panel .g3d-chip.bad { background: rgb(var(--c-negative-subtle)); }
-.g3d-panel .g3d-chip.fog { color: #2e2d38; background: #d9d4c8; border: 2px dashed #6b6e8a; }
+.g3d-panel .g3d-chip.fog { color: var(--wp-fog-ink); background: var(--wp-fog); border: 2px dashed var(--wp-fog-rim); }
 .g3d-panel .g3d-bar { border: 2px solid var(--g3d-outline); height: 0.8rem; background: rgb(var(--c-raised)); box-shadow: none; }
 .g3d-panel .g3d-bar > i { background: var(--g3d-gold); }
 .g3d-panel .g3d-rule { background: rgb(var(--c-raised)); box-shadow: inset 4px 0 0 var(--g3d-rim); }
