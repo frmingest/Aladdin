@@ -1,5 +1,5 @@
-import { INK, PAL } from "./Inked";
-import { LABEL_TOKENS } from "./gameTokens";
+import { SIGNBOARD_TOKENS } from "./gameTokens";
+import { boardInk, paintBoard } from "./signBoardArt";
 
 /**
  * Painted signs: names that live ON a thing in the world (a plank over a door, a banner on a wall, a carved
@@ -23,7 +23,7 @@ export interface SignSpec {
   /** The name, first; further lines are small print under it. */
   lines: string[];
   chalk?: Chalk;
-  /** Unknown value: grey cloth, dashed rim. */
+  /** Unknown value: iron board, dashed edge. */
   fog?: boolean;
   /** Size of the small print, in texture pixels. Default 36; bigger where people read it from across a room. */
   small?: number;
@@ -33,8 +33,6 @@ export interface SignSpec {
 export const SIGN_TOKENS = {
   board: "#2f3140",
   chalk: "#f4f1e6",
-  stone: "#d8d6e4",
-  stoneRim: "#6b6e8a",
   loss: "#d9583b",
   gain: "#4f9d3a",
   flat: "#8f93ad",
@@ -44,8 +42,6 @@ export const SIGN_TOKENS = {
 /** Text/background pairs the tokens promise are readable (4.5:1), checked in the unit test. */
 export const SIGN_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
   ["chalk on board", SIGN_TOKENS.chalk, SIGN_TOKENS.board],
-  ["ink on stone", LABEL_TOKENS.ink, SIGN_TOKENS.stone],
-  ["ink on cream", LABEL_TOKENS.ink, LABEL_TOKENS.plate],
 ];
 
 const MINUS = /^[-−]/;
@@ -87,15 +83,15 @@ function fit(g: CanvasRenderingContext2D, text: string, weight: string, size: nu
   return f;
 }
 
-function rim(g: CanvasRenderingContext2D, w: number, h: number, color: string, dashed: boolean) {
-  g.strokeStyle = color;
-  g.lineWidth = 10;
-  g.setLineDash(dashed ? [28, 16] : []);
-  g.strokeRect(5, 5, w - 10, h - 10);
+/** A cut stone: the tower walls' own grey, a darker edge, dashed when the value is unknown. */
+function paintStone(g: CanvasRenderingContext2D, w: number, h: number, unknown: boolean) {
+  g.fillStyle = SIGNBOARD_TOKENS.stone;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = SIGNBOARD_TOKENS.stoneEdge;
+  g.lineWidth = 12;
+  g.setLineDash(unknown ? [28, 16] : []);
+  g.strokeRect(6, 6, w - 12, h - 12);
   g.setLineDash([]);
-  g.strokeStyle = INK;
-  g.lineWidth = 3;
-  g.strokeRect(1.5, 1.5, w - 3, h - 3);
 }
 
 /** Paint one sign. Done once per distinct spec (the component memoises it); never per frame. */
@@ -107,14 +103,13 @@ export function paintSign(spec: SignSpec): HTMLCanvasElement {
   const g = c.getContext("2d");
   if (!g) return c;
   const fog = !!spec.fog || spec.chalk?.tone === "fog";
-  const ground = spec.kind === "stone" ? SIGN_TOKENS.stone : fog ? LABEL_TOKENS.fogPlate : LABEL_TOKENS.plate;
-  const edge = spec.kind === "stone" ? SIGN_TOKENS.stoneRim : fog ? LABEL_TOKENS.fogRim : PAL.timberDark;
-  g.fillStyle = ground;
-  g.fillRect(0, 0, w, h);
-  rim(g, w, h, edge, fog);
+  const stone = spec.kind === "stone";
+  if (stone) paintStone(g, w, h, fog);
+  else paintBoard(g, w, h, fog ? "unknown" : "known", 12);
+  const letters = stone ? { ink: SIGNBOARD_TOKENS.stoneInk, small: SIGNBOARD_TOKENS.stoneInk } : boardInk(fog ? "unknown" : "known");
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillStyle = fog ? LABEL_TOKENS.fogInk : LABEL_TOKENS.ink;
+  g.fillStyle = letters.ink;
 
   const [title = "", ...small] = spec.lines;
   const chalk = spec.chalk;
@@ -123,9 +118,10 @@ export function paintSign(spec: SignSpec): HTMLCanvasElement {
   const top = h - boardH;
   const print = spec.small ?? 36;
   const pitch = print + 10;
-  const titleArea = top - 24 - small.length * pitch;
+  const titleArea = top - 38 - small.length * pitch;
   fit(g, title, "700", Math.min(96, titleArea * 0.7), 32, w - 64);
   g.fillText(title, w / 2, 14 + titleArea / 2 + 6, w - 64);
+  g.fillStyle = letters.small;
   small.forEach((l, i) => {
     fit(g, l, "600", print, 22, w - 64, NUM);
     g.fillText(l, w / 2, 14 + titleArea + pitch / 2 + 3 + i * pitch, w - 64);
@@ -133,12 +129,15 @@ export function paintSign(spec: SignSpec): HTMLCanvasElement {
 
   if (chalk && boardH > 0) {
     g.fillStyle = SIGN_TOKENS.board;
-    g.fillRect(10, top, w - 20, boardH - 10);
+    g.fillRect(12, top, w - 24, boardH - 12);
+    // A line of light timber, so the slate does not sink into the board above it.
+    g.fillStyle = fog ? SIGNBOARD_TOKENS.fogEdge : SIGNBOARD_TOKENS.edge;
+    g.fillRect(12, top - 5, w - 24, 5);
     // The state stripe down the left edge of the board, plus the glyph and the number: never colour alone.
     g.fillStyle = SIGN_TOKENS[chalk.tone];
-    g.fillRect(10, top, 22, boardH - 10);
+    g.fillRect(12, top, 22, boardH - 12);
     g.fillStyle = SIGN_TOKENS.chalk;
-    const mid = top + (boardH - 10) / 2;
+    const mid = top + (boardH - 12) / 2;
     if (chalk.tone === "fog") {
       g.font = `700 ${Math.round(boardH * 0.6)}px ${FACE}`;
       g.fillText("?", w / 2, mid + 4);

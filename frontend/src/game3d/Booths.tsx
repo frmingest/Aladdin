@@ -1,41 +1,18 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { CanvasTexture, SRGBColorSpace } from "three";
 import Avatar from "./Avatar";
 import { HeroFigure } from "./Figures";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import { BOOTHS, BOOTH_SOLID, MERCHANT_AT } from "./boothPlan";
 import type { Booth } from "./boothPlan";
-
-/** Dark ink on cream, like the stall plates: just the stand's name. Words only. */
-function paintSign(text: string): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 384;
-  c.height = 96;
-  const g = c.getContext("2d");
-  if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 8;
-  g.strokeRect(4, 4, c.width - 8, c.height - 8);
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `700 44px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(text, c.width / 2, c.height / 2, c.width - 28);
-  return c;
-}
+import SignMaterial from "./SignMaterial";
+import { makeTexture, useDispose } from "./plateTexture";
+import { namePlate } from "./signBoardArt";
 
 /** One stand: counter, two posts, a cloth roof and a sign. All code-built, no model, so nothing can fail to load. */
 export function BoothMesh({ booth }: { booth: Booth }) {
-  const tex = useMemo(() => {
-    const t = new CanvasTexture(paintSign(booth.sign));
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }, [booth.sign]);
-  useEffect(() => () => tex.dispose(), [tex]);
+  const tex = useMemo(() => makeTexture({ w: 384, h: 96 }, namePlate(384, 96, [{ text: booth.sign, y: 48, size: 44 }])), [booth.sign]);
+  useDispose(tex);
   return (
     <RigidBody type="fixed" colliders={false} position={[booth.x, 0, booth.z]} rotation={[0, booth.yaw, 0]}>
       <CuboidCollider args={[BOOTH_SOLID.hx, 1, BOOTH_SOLID.hz]} position={[0, 1, 0]} />
@@ -67,9 +44,9 @@ export function BoothMesh({ booth }: { booth: Booth }) {
           }
         />
       </group>
-      <mesh position={[0, 2.5, 0.92]}>
+      <mesh position={[0, 2.5, 0.92]} receiveShadow>
         <planeGeometry args={[1.8, 0.42]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <SignMaterial map={tex} />
       </mesh>
     </RigidBody>
   );

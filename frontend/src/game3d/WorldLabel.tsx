@@ -12,9 +12,9 @@ interface WorldLabelProps {
   /** drei's size-by-distance factor; the same numbers the old labels used. */
   distanceFactor?: number;
   children: ReactNode;
-  /** Unknown value: grey parchment with a dashed rim. */
+  /** Unknown value: iron with a dashed rim. */
   fog?: boolean;
-  /** The thing you face: gold tag, and it shows at any distance. */
+  /** The thing you face: a thick gold rim, and it shows at any distance. */
   now?: boolean;
   /** Let long text wrap inside `maxWidth` px instead of one line. */
   wrap?: boolean;
@@ -33,7 +33,7 @@ interface WorldLabelProps {
 }
 
 /**
- * The one world label: a parchment tag (dark ink on cream, timber rim, soft shadow) that holds on
+ * The one world label: a small timber board (cream letters, light timber rim, soft shadow) that holds on
  * the light sky and on the dark halls. Replaces the undefined `g3d-nameplate` and the black boxes.
  *
  * Names live on things, so a tag only shows when you are near it (see `labelPlan.ts`). The check runs about ten times a
@@ -52,7 +52,7 @@ export default function WorldLabel({
   reveal = "near",
   hang = false,
 }: WorldLabelProps) {
-  const cls = ["g3d-worldtag", fog ? "fog" : "", now ? "now" : "", wrap ? "wrap" : ""].filter(Boolean).join(" ");
+  const cls = ["g3d-worldtag world", fog ? "fog" : "", now ? "now" : "", wrap ? "wrap" : ""].filter(Boolean).join(" ");
   const group = useRef<Group>(null);
   const el = useRef<HTMLDivElement>(null);
   const world = useRef(new Vector3());

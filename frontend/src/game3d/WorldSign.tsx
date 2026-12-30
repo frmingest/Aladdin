@@ -3,6 +3,7 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 import type { V3 } from "./Inked";
 import { SIGN_PX, paintSign } from "./signTexture";
 import type { SignSpec } from "./signTexture";
+import SignMaterial from "./SignMaterial";
 
 interface WorldSignProps {
   spec: SignSpec;
@@ -32,14 +33,14 @@ export default function WorldSign({ spec, position, width, yaw = 0, both = true 
   const height = (width * px.h) / px.w;
   return (
     <group position={position} rotation={[0, yaw, 0]}>
-      <mesh position={[0, 0, 0.03]}>
+      <mesh position={[0, 0, 0.03]} receiveShadow>
         <planeGeometry args={[width, height]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <SignMaterial map={tex} />
       </mesh>
       {both && (
-        <mesh position={[0, 0, -0.03]} rotation={[0, Math.PI, 0]}>
+        <mesh position={[0, 0, -0.03]} rotation={[0, Math.PI, 0]} receiveShadow>
           <planeGeometry args={[width, height]} />
-          <meshBasicMaterial map={tex} toneMapped={false} />
+          <SignMaterial map={tex} />
         </mesh>
       )}
     </group>

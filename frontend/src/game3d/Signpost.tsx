@@ -6,7 +6,7 @@ import { SIGN, SIGN_FACING } from "./signpostLogic";
 /** Three arrow boards, turned a little apart, at fixed heights. Shape only: no words, no data. */
 const BOARDS = [
   { y: 2.7, yaw: -0.5, color: PAL.timberLight },
-  { y: 2.2, yaw: 0.35, color: PAL.cream },
+  { y: 2.2, yaw: 0.35, color: PAL.timber },
   { y: 1.7, yaw: -0.15, color: PAL.timberLight },
 ] as const;
 

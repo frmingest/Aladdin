@@ -1,15 +1,17 @@
 import StaticBatch from "./StaticBatch";
-import { Component, Suspense, useEffect, useMemo } from "react";
+import { Component, Suspense, useMemo } from "react";
 import type { ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { CanvasTexture, SRGBColorSpace } from "three";
 import type { Object3D } from "three";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import { PENNANT_COLOUR, STALL_SOLID } from "./streetPlan";
 import { stallPlateWords } from "./stallPlateWordsV1";
 import type { PennantShape, Stall } from "./streetPlan";
 import { TOWN_FILES, TOWN_SCALE } from "./townPieces";
+import SignMaterial from "./SignMaterial";
+import { makeTexture, useDispose } from "./plateTexture";
+import { namePlate } from "./signBoardArt";
 
 /** If the town market file fails to load, draw nothing (colliders included): the ground is open again. */
 class StreetBoundary extends Component<
@@ -67,38 +69,17 @@ function Pennant({ stall }: { stall: Stall }) {
 const PLATE_W = 2.4;
 const PLATE_H = 0.8;
 
-/** Dark ink on cream, like the tower signboards: the name on top, a game-voice word and the gap below (stallPlateWordsV1). */
-function paintPlate(name: string, line: string): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 384;
-  c.height = 128;
-  const g = c.getContext("2d");
-  if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 8;
-  g.strokeRect(4, 4, c.width - 8, c.height - 8);
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `700 40px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(name, c.width / 2, 40, c.width - 28);
-  g.font = `600 34px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(line, c.width / 2, 92, c.width - 28);
-  return c;
-}
-
 /** A small plate on two stakes in front of the stall. It is words only; the flag above says the same in a shape. */
 function Plate({ stall }: { stall: Stall }) {
   const tex = useMemo(() => {
     const { name, line } = stallPlateWords(stall);
-    const x = new CanvasTexture(paintPlate(name, line));
-    x.colorSpace = SRGBColorSpace;
-    x.anisotropy = 4;
-    return x;
+    const rows = [
+      { text: name, y: 42, size: 40 },
+      { text: line, y: 90, size: 34, small: true },
+    ];
+    return makeTexture({ w: 384, h: 128 }, namePlate(384, 128, rows, stall.tone === "mist"));
   }, [stall]);
-  useEffect(() => () => tex.dispose(), [tex]);
+  useDispose(tex);
   return (
     <group position={[0, 0, 1.9]}>
       {([-0.95, 0.95] as const).map((x) => (
@@ -109,9 +90,9 @@ function Plate({ stall }: { stall: Stall }) {
       <Part color={PAL.timber} position={[0, 0.95, 0]} grow={1.04}>
         <boxGeometry args={[PLATE_W + 0.2, PLATE_H + 0.2, 0.08]} />
       </Part>
-      <mesh position={[0, 0.95, 0.045]}>
+      <mesh position={[0, 0.95, 0.045]} receiveShadow>
         <planeGeometry args={[PLATE_W, PLATE_H]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <SignMaterial map={tex} />
       </mesh>
     </group>
   );

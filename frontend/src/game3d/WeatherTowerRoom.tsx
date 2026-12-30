@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace } from "three";
 import { api } from "../lib/api";
 import { useCachedQuery } from "../lib/queryCache";
 import type { MacroIndicators } from "../lib/types";
@@ -21,6 +20,8 @@ import {
   towerPlate,
 } from "./weatherTowerRoomLogic";
 import type { DialPlan, RailPost } from "./weatherTowerRoomLogic";
+import { Sheet } from "./PlateSheet";
+import { makeTexture, useDispose } from "./plateTexture";
 import { BANNER_PX, PLATE_PX, POST_PX, drawBanner, drawPlate, drawPost } from "./weatherPlateArt";
 import { WEATHER_WORDS } from "./weatherTowerWordsV2";
 
@@ -31,40 +32,11 @@ const LENGTH_Z = TOWER.maxZ - TOWER.minZ;
 const MID_Z = (TOWER.maxZ + TOWER.minZ) / 2;
 const WIDTH_X = TOWER.maxX - TOWER.minX;
 
-/** A texture drawn once on a 2D canvas: crisp text and lines, no DOM label, no per-frame work. */
-function makeTexture(size: { w: number; h: number }, draw: (ctx: CanvasRenderingContext2D) => void): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = size.w;
-  canvas.height = size.h;
-  const ctx = canvas.getContext("2d");
-  if (ctx) draw(ctx);
-  const t = new CanvasTexture(canvas);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 8;
-  t.minFilter = LinearMipmapLinearFilter;
-  return t;
-}
-
-/** Throws a texture away when it is replaced or the mesh goes. */
-function useDispose(texture: CanvasTexture) {
-  useEffect(() => () => texture.dispose(), [texture]);
-}
-
-/** One flat picture on a wall or post: unlit, so the words read the same wherever you stand. */
-function Sheet({ texture, width, height }: { texture: CanvasTexture; width: number; height: number }) {
-  return (
-    <mesh>
-      <planeGeometry args={[width, height]} />
-      <meshBasicMaterial map={texture} transparent toneMapped={false} />
-    </mesh>
-  );
-}
-
 /**
  * One plate: the series' name and number always in big type, its last 24 months as a line, and a low-to-high bar with a
  * dot for where today sits in that range. Replaces the clock face (issue #402). State is told by shape and word: no
- * reading = dashed rim and "No reading"; stale = a slate tab that says "stale". The plate you stand beside gets a gold
- * rim. Nothing here says good or bad.
+ * reading = dashed edge and "No reading"; stale = an iron tab that says "stale". The plate you stand beside gets a thick gold
+ * edge. Nothing here says good or bad.
  */
 function Plate({ d, lit }: { d: DialPlan; lit: boolean }) {
   const texture = useMemo(() => makeTexture(PLATE_PX, (ctx) => drawPlate(ctx, d, lit)), [d, lit]);

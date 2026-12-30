@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
+import type { CanvasTexture } from "three";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import StaticBatch from "./StaticBatch";
-import { CanvasTexture, SRGBColorSpace } from "three";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import {
   REALM_FACING,
   REALM_POST,
@@ -14,35 +14,14 @@ import { REALM_PLATE } from "./realmWordsV1";
 import { SIEGE_LABEL } from "../lib/fortress";
 import type { RealmLevel } from "../lib/realmVerdict";
 import type { FortressSiegeLevel } from "../lib/types";
+import SignMaterial from "./SignMaterial";
+import { makeTexture, useDispose } from "./plateTexture";
+import { namePlate } from "./signBoardArt";
 
-/** Dark ink on cream, like the other plates. The word is always there, so colour is never the only signal. */
-function paintPlate(text: string, size: number): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 96;
-  const g = c.getContext("2d");
-  if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 8;
-  g.strokeRect(4, 4, c.width - 8, c.height - 8);
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `700 ${size}px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(text, c.width / 2, c.height / 2, c.width - 28);
-  return c;
-}
-
-function usePlate(text: string, size: number): CanvasTexture {
-  const tex = useMemo(() => {
-    const t = new CanvasTexture(paintPlate(text, size));
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }, [text, size]);
-  useEffect(() => () => tex.dispose(), [tex]);
+/** A plate with one word on it. The word is always there, so colour is never the only signal. */
+function usePlate(text: string, size: number, unknown: boolean): CanvasTexture {
+  const tex = useMemo(() => makeTexture({ w: 256, h: 96 }, namePlate(256, 96, [{ text, y: 48, size }], unknown)), [text, size, unknown]);
+  useDispose(tex);
   return tex;
 }
 
@@ -100,8 +79,8 @@ export default function RealmPost({
   siege: FortressSiegeLevel | null;
 }) {
   const look = pennantLook(level);
-  const verdictTex = usePlate(REALM_PLATE[look.level], 40);
-  const weatherTex = usePlate(SIEGE_LABEL[siege ?? "unsurveyed"], 34);
+  const verdictTex = usePlate(REALM_PLATE[look.level], 40, look.level === "unknown");
+  const weatherTex = usePlate(SIEGE_LABEL[siege ?? "unsurveyed"], 34, (siege ?? "unsurveyed") === "unsurveyed");
   return (
     <RigidBody
       type="fixed"
@@ -131,16 +110,16 @@ export default function RealmPost({
         <Part color={PAL.timber} position={[0, 1.75, 0.16]} grow={1.04}>
           <boxGeometry args={[1.0, 0.42, 0.06]} />
         </Part>
-        <mesh position={[0, 1.75, 0.2]}>
+        <mesh position={[0, 1.75, 0.2]} receiveShadow>
           <planeGeometry args={[0.92, 0.35]} />
-          <meshBasicMaterial map={verdictTex} toneMapped={false} />
+          <SignMaterial map={verdictTex} />
         </mesh>
         <Part color={PAL.timber} position={[0, 1.25, 0.16]} grow={1.04}>
           <boxGeometry args={[1.0, 0.42, 0.06]} />
         </Part>
-        <mesh position={[0, 1.25, 0.2]}>
+        <mesh position={[0, 1.25, 0.2]} receiveShadow>
           <planeGeometry args={[0.92, 0.35]} />
-          <meshBasicMaterial map={weatherTex} toneMapped={false} />
+          <SignMaterial map={weatherTex} />
         </mesh>
       </StaticBatch>
     </RigidBody>

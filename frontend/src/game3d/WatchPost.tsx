@@ -1,11 +1,13 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { CanvasTexture, SRGBColorSpace } from "three";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import StaticBatch from "./StaticBatch";
 import { WATCH_FACING, WATCH_POST, WATCH_SOLID, watchLook } from "./watchPlan";
 import { WATCH_SIGN } from "./watchWordsV1";
 import type { NightWatchStatus } from "../lib/types";
+import SignMaterial from "./SignMaterial";
+import { makeTexture, useDispose } from "./plateTexture";
+import { namePlate } from "./signBoardArt";
 
 /** Where the notice sheets are pinned (above the plate, below the arm): a stagger, so they read as separate papers. */
 const NOTICE_SHEETS = [
@@ -16,31 +18,6 @@ const NOTICE_SHEETS = [
 
 /** Warm lantern light, never red or green. */
 const FLAME = "#ffd36b";
-
-/** Dark ink on cream. The mark after the name ("!" needs a look, "?" not reporting) means colour is never the only signal. */
-function paintPlate(mark: string): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 96;
-  const g = c.getContext("2d");
-  if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 8;
-  g.strokeRect(4, 4, c.width - 8, c.height - 8);
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `700 40px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(
-    mark ? `${WATCH_SIGN} ${mark}` : WATCH_SIGN,
-    c.width / 2,
-    c.height / 2,
-    c.width - 28,
-  );
-  return c;
-}
 
 /**
  * The Night Watch post (S16, PR 2): a timber post with a lantern and a name plate. Code-built shapes with the usual ink
@@ -57,13 +34,12 @@ export default function WatchPost({
   notices?: number;
 }) {
   const look = watchLook(status);
-  const tex = useMemo(() => {
-    const t = new CanvasTexture(paintPlate(look.mark));
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }, [look.mark]);
-  useEffect(() => () => tex.dispose(), [tex]);
+  // The mark after the name ("!" needs a look, "?" not reporting) means colour is never the only signal.
+  const tex = useMemo(
+    () => makeTexture({ w: 256, h: 96 }, namePlate(256, 96, [{ text: look.mark ? `${WATCH_SIGN} ${look.mark}` : WATCH_SIGN, y: 48, size: 40 }], look.mark === "?")),
+    [look.mark],
+  );
+  useDispose(tex);
   return (
     <RigidBody
       type="fixed"
@@ -110,9 +86,9 @@ export default function WatchPost({
         <Part color={PAL.timber} position={[0, 1.35, 0.16]} grow={1.04}>
           <boxGeometry args={[1.0, 0.42, 0.06]} />
         </Part>
-        <mesh position={[0, 1.35, 0.2]}>
+        <mesh position={[0, 1.35, 0.2]} receiveShadow>
           <planeGeometry args={[0.92, 0.35]} />
-          <meshBasicMaterial map={tex} toneMapped={false} />
+          <SignMaterial map={tex} />
         </mesh>
       </StaticBatch>
     </RigidBody>

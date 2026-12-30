@@ -995,6 +995,10 @@
 .g3d-worldtag.wrap { white-space: normal; width: max-content; }
 .g3d-worldtag.fog { color: #2e2d38; background: #d9d4c8; border: 1.5px dashed #6b6e8a; }
 .g3d-worldtag.now { color: #2a1a06; background: #f2d27a; }
+/* The tags that stand in the world wear the signboards' dark timber (#612); the same class on a window or the HUD keeps its parchment. Tokens: SIGNBOARD_TOKENS. */
+.g3d-worldtag.world { color: #fbe9c2; background: #58321c; border-color: #b07a45; }
+.g3d-worldtag.world.fog { color: #cfd6dc; background: #3b3a45; border-color: #a3a6c0; }
+.g3d-worldtag.world.now { border-width: 3px; border-color: #f2d27a; }
 /* A tag you can press (the practice yard's skip mark, #497): the world labels turn pointer events off, this one takes them. */
 .g3d-worldtag.btn { pointer-events: auto; cursor: pointer; font-size: 0.95rem; line-height: 1.1; }
 .g3d-worldtag.btn:hover { background: #f2d27a; }

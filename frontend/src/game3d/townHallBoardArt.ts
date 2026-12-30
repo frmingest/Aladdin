@@ -1,24 +1,25 @@
 /**
  * The Town Hall's board faces (2026-12-02, issue #573). Faiz: the boards looked like empty windows and showed nothing until
- * you walked up. Now each board is a parchment plate in the Weather Tower's style that always shows, from the door, its
+ * you walked up. Now each board is a timber board in the Weather Tower's style that always shows, from the door, its
  * title, the plain name of the page behind it, and its number in big type. Roll Call and Storm and Cushion also draw
  * their count as pins.
  *
  * Pure drawing on a 2D canvas context (no three.js, no React). Every word and number is handed in already printed by the
  * flat page's own function (`boardHeadlines.ts` -> `lib/headlines.ts`); nothing is worked out here. Unknown is told by
- * shape and word: a greyer plate, a dashed rim and "Not read yet", never a placeholder number. No colour says good or bad.
+ * shape and word: an iron board, a dashed edge and "Not read yet", never a placeholder number. No colour says good or bad.
  */
 import type { BoardFact, BoardPins } from "./boardHeadlines";
-import { LABEL_TOKENS } from "./gameTokens";
+import { LABEL_TOKENS, SIGNBOARD_TOKENS } from "./gameTokens";
+import { boardInk } from "./signBoardArt";
 import { TOWN_HALL_WORDS } from "./townHallWordsV1";
-import { fitText, paper } from "./weatherPlateArt";
+import { board, fitText } from "./weatherPlateArt";
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const INK = LABEL_TOKENS.ink;
-const SOFT = LABEL_TOKENS.soft;
-const RIM = LABEL_TOKENS.rim;
+const INK = SIGNBOARD_TOKENS.ink;
+const SOFT = SIGNBOARD_TOKENS.small;
+const RIM = SIGNBOARD_TOKENS.edge;
 const OUTLINE = LABEL_TOKENS.outline;
-const PIN = LABEL_TOKENS.nowPlate;
+const PIN = SIGNBOARD_TOKENS.nowEdge;
 
 /** Canvas height of every board face; the width follows the face's own shape so nothing is stretched. */
 export const BOARD_PX_H = 600;
@@ -85,7 +86,7 @@ function drawPins(ctx: CanvasRenderingContext2D, w: number, top: number, plan: P
       // Not counted yet: an open ring with a dashed line, so it reads by shape, not by colour.
       ctx.save();
       ctx.setLineDash([9, 6]);
-      ctx.strokeStyle = OUTLINE;
+      ctx.strokeStyle = INK;
       ctx.lineWidth = 5;
       ctx.stroke();
       ctx.restore();
@@ -105,20 +106,21 @@ export function drawBoard(ctx: CanvasRenderingContext2D, px: { w: number; h: num
   const facts = face.facts?.filter((f) => f.value !== NO_NUMBER) ?? [];
   const empty = facts.length === 0;
   ctx.clearRect(0, 0, w, h);
-  paper(ctx, w, h, empty, lit);
+  board(ctx, w, h, empty, lit);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
   // The playful title, big, and the plain page name under it.
-  ctx.fillStyle = INK;
+  const letters = boardInk(empty ? "unknown" : "known");
+  ctx.fillStyle = letters.ink;
   const title = fitText(ctx, face.title, w - 90, 1, [76, 68, 60, 52, 46]);
   ctx.font = `700 ${title.size}px ${FONT}`;
   ctx.fillText(title.lines[0], w / 2, 100);
-  ctx.fillStyle = SOFT;
+  ctx.fillStyle = letters.small;
   const kind = fitText(ctx, face.kind, w - 90, 1, [52, 48, 44, 40]);
   ctx.font = `600 ${kind.size}px ${FONT}`;
   ctx.fillText(kind.lines[0], w / 2, 158);
-  ctx.strokeStyle = RIM;
+  ctx.strokeStyle = empty ? SIGNBOARD_TOKENS.fogEdge : RIM;
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(70, 184);
@@ -126,7 +128,7 @@ export function drawBoard(ctx: CanvasRenderingContext2D, px: { w: number; h: num
   ctx.stroke();
 
   if (empty) {
-    ctx.fillStyle = SOFT;
+    ctx.fillStyle = letters.small;
     ctx.font = `700 52px ${FONT}`;
     ctx.fillText(TOWN_HALL_WORDS.notReadYet, w / 2, 370);
     return;

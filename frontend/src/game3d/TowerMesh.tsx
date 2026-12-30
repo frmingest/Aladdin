@@ -9,7 +9,7 @@ import {
   type InstancedMesh,
 } from "three";
 import type { Flag, TowerView } from "./stateToWorld";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import { doorYaw } from "./towerDoor";
 import DoorLeaf from "./DoorLeaf";
 import {
@@ -18,6 +18,8 @@ import {
   SIGN_HANG_X as HANG_X,
   signWords,
 } from "./signText";
+import SignMaterial from "./SignMaterial";
+import { boardInk, paintBoard } from "./signBoardArt";
 
 /** Pad top, so towers stand on it. */
 const PAD_TOP = TOWER_PAD_TOP;
@@ -136,7 +138,7 @@ const SIGN_H = 2.0;
 const SIGN_PX_W = 704;
 const SIGN_PX_H = 256;
 
-/** Paint the name (and the "in fog" note) on a canvas. Dark ink on cream, so it reads against any sky. */
+/** Paint the name (and the "in fog" note) on a canvas. Cream letters on dark timber; the light edge keeps it readable against walls and sky. */
 function paintSign(
   name: string,
   fog: boolean,
@@ -148,12 +150,10 @@ function paintSign(
   c.height = SIGN_PX_H;
   const g = c.getContext("2d");
   if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 10;
-  g.strokeRect(5, 5, c.width - 10, c.height - 10);
-  g.fillStyle = INK;
+  const state = fog ? "unknown" : "known";
+  paintBoard(g, c.width, c.height, state, 12);
+  const letters = boardInk(state);
+  g.fillStyle = letters.ink;
   g.textAlign = "center";
   g.textBaseline = "middle";
   const noteH = note ? 44 : 0;
@@ -173,7 +173,7 @@ function paintSign(
     g.font = `700 ${size}px "Segoe UI", system-ui, sans-serif`;
   });
   if (note) {
-    g.fillStyle = PAL.slateDark;
+    g.fillStyle = letters.small;
     g.font = `italic 600 34px "Segoe UI", system-ui, sans-serif`;
     g.fillText(note, c.width / 2, c.height - 30, c.width - 56);
   }
@@ -226,9 +226,9 @@ function NameSign({ t }: { t: TowerView }) {
       <Part color={PAL.timber} grow={1.03}>
         <boxGeometry args={[SIGN_W + 0.3, SIGN_H + 0.3, 0.14]} />
       </Part>
-      <mesh position={[0, 0, 0.081]}>
+      <mesh position={[0, 0, 0.081]} receiveShadow>
         <planeGeometry args={[SIGN_W, SIGN_H]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <SignMaterial map={tex} />
       </mesh>
     </group>
   );

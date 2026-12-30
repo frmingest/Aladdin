@@ -1,11 +1,10 @@
-import { Component, Suspense, useEffect, useMemo } from "react";
+import { Component, Suspense, useMemo } from "react";
 import type { ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { CanvasTexture, SRGBColorSpace } from "three";
 import type { Object3D } from "three";
 import { MARKET_QUARTER_URL } from "./holdingPieces";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import { StallPiece } from "./MarketStreet";
 import StaticBatch from "./StaticBatch";
 import {
@@ -25,6 +24,9 @@ import { TOWN_FILES } from "./townPieces";
 import WorldLabel from "./WorldLabel";
 import { HangingLamps } from "./MarkLayer";
 import { stallLamps } from "./marks";
+import SignMaterial from "./SignMaterial";
+import { makeTexture, useDispose } from "./plateTexture";
+import { namePlate } from "./signBoardArt";
 
 const NONE_LIT: ReadonlySet<string> = new Set();
 
@@ -113,48 +115,23 @@ function Dressing({ quarter }: { quarter: Quarter }) {
   );
 }
 
-/** Dark ink on cream with a timber rim, like the stall plates. Painted once; it is world-size, so it never balloons when you stand close. */
-function paintSign(text: string): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 768;
-  c.height = 192;
-  const g = c.getContext("2d");
-  if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 10;
-  g.strokeRect(5, 5, c.width - 10, c.height - 10);
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `700 64px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(text, c.width / 2, c.height / 2 + 4, c.width - 48);
-  return c;
-}
-
 /** A board with words on both faces, so the lane reads the same from either end. Words only; it carries no fact. */
 function SignBoard({ text, width, position }: { text: string; width: number; position: [number, number, number] }) {
-  const tex = useMemo(() => {
-    const x = new CanvasTexture(paintSign(text));
-    x.colorSpace = SRGBColorSpace;
-    x.anisotropy = 4;
-    return x;
-  }, [text]);
-  useEffect(() => () => tex.dispose(), [tex]);
+  const tex = useMemo(() => makeTexture({ w: 768, h: 192 }, namePlate(768, 192, [{ text, y: 100, size: 64 }])), [text]);
+  useDispose(tex);
   const height = width / 4;
   return (
     <group position={position}>
       <Part color={PAL.timber} position={[0, 0, 0]} grow={1.04}>
         <boxGeometry args={[width + 0.2, height + 0.2, 0.1]} />
       </Part>
-      <mesh position={[0, 0, 0.055]}>
+      <mesh position={[0, 0, 0.055]} receiveShadow>
         <planeGeometry args={[width, height]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <SignMaterial map={tex} />
       </mesh>
-      <mesh position={[0, 0, -0.055]} rotation={[0, Math.PI, 0]}>
+      <mesh position={[0, 0, -0.055]} rotation={[0, Math.PI, 0]} receiveShadow>
         <planeGeometry args={[width, height]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <SignMaterial map={tex} />
       </mesh>
     </group>
   );

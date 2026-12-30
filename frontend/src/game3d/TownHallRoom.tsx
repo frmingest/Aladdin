@@ -18,6 +18,7 @@ import { SCENERY_URL } from "./sceneryPieces";
 import StaticBatch from "./StaticBatch";
 import { HALL_TOKENS, LABEL_TOKENS } from "./gameTokens";
 import WorldLabel from "./WorldLabel";
+import SignMaterial from "./SignMaterial";
 
 const PLASTER = "#d8c6a4";
 const FLOOR = "#7a5638";
@@ -58,9 +59,9 @@ function BoardMesh({ board, slot, active, data }: { board: Board; slot: BoardSlo
       <Part color={PAL.timberDark} position={[0, centreY, -0.2]} grow={1.02}>
         <boxGeometry args={[w, h, 0.14]} />
       </Part>
-      <mesh position={[0, centreY, -0.11]}>
+      <mesh position={[0, centreY, -0.11]} receiveShadow>
         <planeGeometry args={[face.w, face.h]} />
-        <meshBasicMaterial map={texture} toneMapped={false} />
+        <SignMaterial map={texture} />
       </mesh>
       {([-1, 1] as const).map((s) => (
         <Part key={s} color={PAL.timber} position={[s * (w / 2 - 0.1), (centreY - h / 2 + 0.4) / 2, 0]} grow={1.1}>
