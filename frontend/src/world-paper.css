@@ -6,6 +6,7 @@
 :root[data-world][data-world][data-world],
 .g3d-panel {
   color-scheme: dark;
+  scrollbar-color: #b07a45 transparent;
   --c-background: 61 34 18;        /* wood deep */
   --c-surface: 88 50 28;           /* wood: the signs' ground */
   --c-raised: 44 24 12;            /* wood well: fields and cards let into the board */
@@ -24,7 +25,7 @@
   --c-negative-subtle: 98 26 20;
   --c-caution: 250 204 98;
   --c-caution-subtle: 76 54 8;
-  --heat: 0.6;                     /* the correlation squares: a softer patch, so the cream number on it still reads */
+  --heat: 0.4;                     /* the correlation squares: a softer patch, so the cream number on it still reads */
   --shadow-card: none;
   --wp-line: #26253B;
   --wp-edge: #b07a45;
@@ -70,12 +71,15 @@
 :root[data-world][data-world] .ui-btn-primary { background: var(--wp-now); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
 :root[data-world][data-world] .ui-btn:hover:not(:disabled) { background: var(--wp-now); box-shadow: 0 3px 0 var(--wp-line); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
 :root[data-world][data-world] .ui-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--wp-line); }
+:root[data-world][data-world] .ui-btn:disabled { opacity: 1; border-style: dashed; color: var(--wp-fog-ink); background: var(--wp-fog); box-shadow: none; }
 :root[data-world][data-world] .ui-btn-danger { color: rgb(var(--c-negative)); }
 
 /* Tabs are crate signs, like Sal's shelves: the open one hangs lower and is gold. */
 :root[data-world][data-world] .ui-tabbar { top: 0; gap: 0.35rem; padding-block: 0.35rem 0.6rem; border-bottom: 0; }
 :root[data-world][data-world] .ui-tab { min-height: 38px; padding: 0.3rem 0.8rem; border: 2.5px solid var(--wp-edge); border-radius: 6px; color: rgb(var(--c-ink)); background: rgb(var(--c-surface)); box-shadow: none; }
 :root[data-world][data-world] .ui-tab:is([aria-selected="true"], [aria-current="page"]) { background: var(--wp-now); transform: translateY(4px); box-shadow: 0 3px 0 var(--wp-line); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
+
+:root[data-world][data-world] [role="tab"][aria-selected="true"]:not(.ui-tab) { background: var(--wp-now); color: var(--wp-now-ink); }
 
 :root[data-world][data-world] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
   border: 2px solid var(--wp-edge);
@@ -85,7 +89,7 @@
   box-shadow: none;
 }
 :root[data-world][data-world] :is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--wp-now); outline-offset: 2px; }
-:root[data-world][data-world] thead tr { background: var(--wp-timber); color: rgb(var(--c-ink)); }
+:root[data-world][data-world] thead tr { background: rgb(var(--c-raised)); color: rgb(var(--c-ink)); }
 
 /* ---- the panels in the world (quests, towers, desk, vault, talk ...) ---- */
 .g3d-panel {
@@ -119,8 +123,8 @@
 .g3d-panel .g3d-bar { border: 2px solid var(--wp-edge); height: 0.8rem; background: rgb(var(--c-raised)); box-shadow: none; }
 .g3d-panel .g3d-bar > i { background: var(--g3d-gold); }
 .g3d-panel .g3d-rule { background: rgb(var(--c-raised)); box-shadow: inset 4px 0 0 var(--g3d-rim); }
-.g3d-panel .g3d-heart path { stroke: var(--g3d-outline); }
-.g3d-panel .g3d-heart.full path { fill: var(--g3d-wax); stroke: var(--g3d-outline); }
+.g3d-panel .g3d-heart path { stroke: var(--wp-sack); }
+.g3d-panel .g3d-heart.full path { fill: var(--g3d-gold); stroke: var(--g3d-gold); }
 :root[data-skin] .g3d-panel .g3d-field.g3d-field.g3d-field.g3d-field.g3d-field, .g3d-panel .g3d-field { border: 2px solid var(--wp-edge); border-radius: 7px; color: var(--g3d-ink); background-color: rgb(var(--c-raised)); box-shadow: none; }
 .g3d-panel :is(button, a, select, input, textarea, summary):focus-visible { outline: 3px solid var(--g3d-gold); outline-offset: 2px; }
 .g3d-panel .g3d-portrait { width: 3.4rem; height: 3.4rem; border: 3px solid var(--wp-edge); box-shadow: none; overflow: hidden; }

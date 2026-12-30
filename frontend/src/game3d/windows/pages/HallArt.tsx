@@ -137,5 +137,5 @@ const VANE: Record<Drift, ReactNode> = {
   unknown: <><path d="M12 8h34v36H12z" {...fog} /><Ask x={29} y={35} /></>,
 };
 /** A weather vane: which way a reading moved in a year. */
-export const VaneArt = ({ drift }: { drift: Drift }) => <Art w={58} h={76} data-drift={drift}><path d="M29 46v24M17 71h24" fill="none" {...line} strokeWidth={3.5} stroke={W.timberDark} />{VANE[drift]}</Art>;
+export const VaneArt = ({ drift }: { drift: Drift }) => <Art w={58} h={76} data-drift={drift}><path d="M29 46v24M17 71h24" fill="none" {...bare} strokeWidth={3.5} />{VANE[drift]}</Art>;
 

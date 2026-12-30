@@ -99,7 +99,7 @@ export function GlassArt({ back }: { back: number | null }) {
       {b > 0 && <path d={`M${15.5 + (1 - b) * 9} ${top}h${29 - (1 - b) * 18}C${43 - (1 - b) * 6} ${top + 12} 34 34 30 41 26 34 ${17 + (1 - b) * 6} ${top + 12} ${15.5 + (1 - b) * 9} ${top}z`} fill={W.brass} />}
       {back !== null && b < 1 && <path d={`M16 73c1-${(heap * 0.5).toFixed(1)} 8-${heap.toFixed(1)} 14-${heap.toFixed(1)}s13 ${(heap * 0.5).toFixed(1)} 14 ${heap.toFixed(1)}z`} fill={W.brass} />}
       <path d="M6 3h48v7H6zM6 74h48v7H6z" fill={W.timber} {...line} />
-      <path d="M10 10v64M50 10v64" fill="none" {...line} strokeWidth={3.5} stroke={W.timberDark} />
+      <path d="M10 10v64M50 10v64" fill="none" {...bare} strokeWidth={3.5} />
     </Art>
   );
 }

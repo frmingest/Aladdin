@@ -22,7 +22,7 @@ export default function GateArt({ shape }: { shape: GateShape | null }) {
     <svg className="ww-gate-art" viewBox="0 0 100 104" aria-hidden focusable="false" data-gate={shape ?? "blank"}>
       <defs><clipPath id={clip}><path d={arch} /></clipPath></defs>
       {shape === null ? (
-        <path d={arch} fill="none" stroke={L.outline} strokeWidth="3" strokeDasharray="7 6" opacity="0.550" />
+        <path d={arch} fill="none" stroke={L.outline} strokeWidth="3" strokeDasharray="7 6" />
       ) : (
         <>
           <path d="M8 98V46a42 42 0 0 1 84 0v52z" fill={W.cream} {...line} />

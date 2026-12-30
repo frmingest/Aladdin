@@ -42,7 +42,7 @@
 .pw-here { display: inline-block; padding: 0.05rem 0.5rem; border: 2px solid var(--wp-edge); border-radius: 5px; background: var(--g3d-gold); font-size: 0.78rem; font-weight: 700; color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
 .g3d-panel .pw-sign { position: relative; min-height: 44px; padding: 0.4rem 2.2rem 0.45rem 0.8rem; border-radius: 4px 26px 26px 4px; background: var(--wp-timber); }
 .pw-sign::after { content: "›"; content: "›" / ""; position: absolute; right: 0.9rem; top: 50%; transform: translateY(-54%); font-size: 1.5rem; font-weight: 800; }
-.pw-sign .g3d-muted { color: var(--g3d-ink); }
+.g3d-panel .pw-sign .g3d-muted { color: var(--g3d-ink); }
 
 /* The whole fortress: nine flags on one wall */
 .pw-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.5rem; padding: 0.5rem 0.6rem 0; border: 3px solid var(--wp-edge); border-radius: 8px; background: var(--ww-sky); }

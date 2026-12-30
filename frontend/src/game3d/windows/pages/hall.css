@@ -5,7 +5,7 @@
 .hall-floor > li { padding: 1.1rem 0.7rem 0.9rem; border-bottom: 10px solid var(--ww-sack); }
 .hall-seat { width: 100%; height: 100%; }
 .hall-floor .ww-tag { width: 100%; max-width: 16rem; text-align: center; }
-.hall-seat:hover .ww-tag, .hall-card:is(a):hover, .hall-flag:hover .hall-stone { background: var(--ww-now); color: var(--ww-now-ink); --ww-ink: var(--ww-now-ink); --ww-soft: var(--ww-now-ink); }
+.hall-seat:hover .ww-tag, .hall-card:is(a):not(.hall-roads *):hover, .hall-flag:hover .hall-stone { background: var(--ww-now); color: var(--ww-now-ink); --ww-ink: var(--ww-now-ink); --ww-soft: var(--ww-now-ink); }
 .hall-seat .ww-tag { flex: 1; }
 .hall-hill { overflow: hidden; border: 3px solid var(--ww-edge); border-radius: 8px; background: var(--ww-sky); }
 .hall-plates { display: flex; flex-wrap: wrap; gap: 0.6rem; }
@@ -22,6 +22,8 @@
 .hall-big { font-size: 1.35rem; line-height: 1.15; }
 .hall-rope.ww-tag { flex-direction: row; align-items: center; gap: 0.8rem; }
 .hall-rope > span { display: grid; }
+/* The road is drawn in sand, so its card turns timber under the pointer, not gold. */
+.hall-roads .hall-card:hover { background: var(--ww-timber); }
 .hall-roads { display: grid; gap: 0.6rem; }
 .hall-roads .hall-card { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 11rem; }
 .hall-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 0.5rem; padding: 0.8rem 0.8rem 0; border: 3px solid var(--ww-edge); border-radius: 8px; background: var(--ww-sky); }

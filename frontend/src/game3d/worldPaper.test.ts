@@ -31,6 +31,14 @@ describe("the world's dark wood", () => {
   });
   it.each(["positive", "negative", "caution", "accent"])("%s reads on its own patch", (n) => expect(contrast(rgb(`--c-${n}`), rgb(`--c-${n}-subtle`))).toBeGreaterThanOrEqual(4.5));
 
+  it("the number on the strongest correlation square can be read", () => {
+    const heat = Number(css.match(/--heat: ([\d.]+);/)![1]) * 0.85; // 0.85: the fill of a full correlation, PortfolioRiskPage
+    for (const pole of ["--c-positive", "--c-negative"]) {
+      const cell = rgb(pole).map((v, i) => v * heat + rgb("--c-surface")[i] * (1 - heat)) as [number, number, number];
+      expect(contrast(rgb("--c-ink"), cell), pole).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("anything on gold switches to the dark letters: cream on gold cannot be read", () => {
     const files = ["../world-paper.css", "windows/panels/panels.css", "windows/worldWindow.css", "windows/pages/hall.css", "windows/pages/worldPages.css"];
     const bad: string[] = [];

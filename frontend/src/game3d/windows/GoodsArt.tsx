@@ -1,5 +1,5 @@
 import type { GoodsShape, ShelfMark } from "../../lib/salGoods";
-import { LABEL_TOKENS as L, WINDOW_TOKENS as W } from "../gameTokens";
+import { LABEL_TOKENS as L, ON_WOOD, WINDOW_TOKENS as W } from "../gameTokens";
 
 /** Small marks for the categories: painted on the sign and stamped on the goods. 24 x 24, one path each. */
 const MARK: Record<ShelfMark, string> = {
@@ -92,7 +92,7 @@ export function GoodsArt({ shape, height, mark }: { shape: GoodsShape; height: n
 export function StreetFlag() {
   return (
     <svg className="ww-flag" viewBox="0 0 34 44" width="26" height="34" aria-hidden focusable="false">
-      <path d="M6 3v40" stroke={L.outline} strokeWidth="5" strokeLinecap="round" />
+      <path d="M6 3v40" stroke={ON_WOOD} strokeWidth="5" strokeLinecap="round" />
       <path d="M8 4h23l-6 8 6 8H8z" fill={W.teal} stroke={L.outline} strokeWidth="2.500" strokeLinejoin="round" />
     </svg>
   );

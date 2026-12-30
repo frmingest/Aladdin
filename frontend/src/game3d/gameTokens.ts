@@ -7,7 +7,6 @@ export const LABEL_TOKENS = {
   /** Cream parchment plate and its ink. */
   plate: "#F6EFE0",
   ink: "#2a1a06",
-  rim: "#8a6a32",
   /** Fog (unknown) plate: a greyer parchment with a dashed rim. Never carries a number. */
   fogPlate: "#d9d4c8",
   fogInk: "#2e2d38",
@@ -17,8 +16,6 @@ export const LABEL_TOKENS = {
   nowInk: "#2a1a06",
   /** The Stitch outline round every plate. */
   outline: "#26253B",
-  /** Softer ink for a name or caption under a big number on a plate. */
-  soft: "#5a4a30",
 } as const;
 
 /** The Town Hall's torches and ceiling (#573): warm light and a still flame, the same on every torch. Ornament, never a verdict. */
@@ -79,7 +76,7 @@ export const TOUCH_TOKENS = {
 
 /**
  * The windows that open from the world (Sal's counter, the Hype Booth): timber, cloth and wall stone, flat like the toon
- * models. Ornament only: cloth and timber never say how a company is doing. Text always sits on a `LABEL_TOKENS` plate.
+ * models. Ornament only: cloth and timber never say how a company is doing. Text sits on the wood (`SIGNBOARD_TOKENS`, `WOOD_TOKENS`).
  */
 export const WINDOW_TOKENS = {
   timber: "#8a5432",
@@ -157,6 +154,7 @@ export const LABEL_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
   ["window ground", SIGNBOARD_TOKENS.small, WOOD_TOKENS.deep],
   ["window field", SIGNBOARD_TOKENS.small, WOOD_TOKENS.well],
   ["counter lip and buttons", SIGNBOARD_TOKENS.ink, WINDOW_TOKENS.timber],
+  ["table header", SIGNBOARD_TOKENS.small, WOOD_TOKENS.well],
   ...SIGN_TEXT_PAIRS,
 ];
 
