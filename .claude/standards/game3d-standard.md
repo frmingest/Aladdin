@@ -5,10 +5,10 @@ Fills the gap found in `docs/ops/agentic-coding-audit-2026-11-01.md` (contradict
 **Status of this file:** rules marked *Existing* come from code or docs already in the repo (source named). Rules marked *Approved* were new and got Faiz's yes on 2026-11-17 ("go"), so a reviewer may block a PR on them (decision list at the end).
 
 ## 1. What "identity" means in 3D
-The place is the page. A 3D place (courtyard, tower, Town Hall, Market Quarter, Siege Field, Royal Mint, Weather Tower, holding land) is judged with the same 0-3 ladder as a 2D page, read like this:
+The place is the page. A 3D place (courtyard, tower, Town Hall, Market Quarter, Siege Field, Royal Mint, Weather Tower, holding library) is judged with the same 0-3 ladder as a 2D page, read like this:
 - **(a) Scene header** becomes the place's own silhouette and signature object that a screenshot identifies as Aladdin (not a stock model dropped on grass).
 - **(b) Shared kit** becomes the shared 3D pieces: the CC0 pack models in `artManifest3d.ts`, the label tokens in `frontend/src/game3d/gameTokens.ts`, the label plan in `labelPlan.ts`. No one-off hex or one-off model where a token or kit piece exists.
-- **(c) One real fact encoded** in the world: a size, position, fill, crack, fog or weather that comes from a real number through a pure mapping with a test, with unknown drawn as fog. *Existing:* pure plans in `*.ts` with a `*.test.ts` beside them (for example `holdingLand.ts`, `hourglassPlan.ts`).
+- **(c) One real fact encoded** in the world: a size, position, fill, crack, fog or weather that comes from a real number through a pure mapping with a test, with unknown drawn as fog. *Existing:* pure plans in `*.ts` with a `*.test.ts` beside them (for example `libraryRoom.ts`, `hourglassPlan.ts`).
 - **(d) Plain view** is a flat, labelled copy of the same facts. *Existing rule* (`game-ui-standards.md` rule 3): a Plain view is always available. *Existing in 3D for the Royal Mint only* (`MintPlainPanel.tsx`). *Decided 2026-11-17:* a place **built after this date** without a Plain view cannot score 2 (blocker); a place that already exists and is only changed keeps scoring on its other points, and its missing Plain view goes on the ranked identity-debt list with the place that should get one next (decision 1 below).
 - **(e)** truth, colour-blind, reduced-motion, keyboard, phone, performance (sections 2 to 6).
 A new or changed place below 2 is a blocker, same as a 2D page.

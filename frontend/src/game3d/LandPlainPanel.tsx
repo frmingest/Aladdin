@@ -12,20 +12,25 @@ import type { TowerFog } from "../lib/survey";
  */
 export default function LandPlainPanel({ tower, survey, sample, onClose }: { tower: PlainTower; survey: TowerFog | null; sample: boolean; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
+  // Read through a ref: the page passes a new function on every draw, and that must not pull focus back to the close button.
+  const leave = useRef(onClose);
+  useEffect(() => {
+    leave.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     close.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Escape") return;
       e.preventDefault();
-      onClose();
+      leave.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       opener?.focus();
     };
-  }, [onClose]);
+  }, []);
   const title = W.title(tower.name);
   return (
     <aside

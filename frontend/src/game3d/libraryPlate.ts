@@ -34,5 +34,5 @@ export function namePlateFor(t: Pick<GameTower, "name" | "weight_pct" | "value_n
 
 /** The painted lines, name first. */
 export function plateLines(p: NamePlate, ticker: string, gap: string | null): string[] {
-  return [p.title, [ticker, gap ? `Gap: ${gap}` : null, p.note].filter(Boolean).join(" · "), `${p.weight} · ${p.value}`];
+  return [p.title, [ticker, gap ? `Gap: ${gap}` : null, p.note].filter(Boolean).join(" · "), p.weight, p.value];
 }

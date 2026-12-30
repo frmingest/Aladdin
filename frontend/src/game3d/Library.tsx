@@ -68,7 +68,7 @@ function Shell() {
         <meshStandardMaterial color={HALL_TOKENS.ceiling} flatShading />
       </mesh>
       {[-6, -1, 4].map((z) => (
-        <Part key={z} color={PAL.timberDark} position={[0, HALL.height - 0.25, z]} grow={1.04}>
+        <Part key={z} color={PAL.timberDark} position={[0, HALL.height - 0.1, z]} grow={1.04}>
           <boxGeometry args={[WIDTH_X, 0.4, 0.5]} />
         </Part>
       ))}
@@ -275,7 +275,7 @@ export default function Library({ ticker, gap = null, plate, shelves, wallsCover
       ))}
 
       <WorldSign
-        spec={{ kind: "banner", lines: plateLines(plate, ticker, gap), fog: plate.note !== null }}
+        spec={{ kind: "banner", lines: plateLines(plate, ticker, gap), fog: plate.note !== null, small: 52 }}
         position={[NAME_PLATE.x, NAME_PLATE.y, HALL.minZ + PANEL_T + 0.1]}
         width={NAME_PLATE.w}
         both={false}

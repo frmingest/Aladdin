@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LABEL_TOKENS } from "./gameTokens";
@@ -60,6 +60,8 @@ function bookSlots(count: number): BookSlot[] {
 /** One book: a rounded cover, a cream edge of pages along the top, and two gold bands on the spine. */
 function Book({ b }: { b: BookSlot }) {
   const geo = useMemo(() => new RoundedBoxGeometry(b.w, b.h, SPINE_DEPTH, 2, 0.04), [b.w, b.h]);
+  // Passed in as an object, so it is ours to free when the book leaves the shelf.
+  useEffect(() => () => geo.dispose(), [geo]);
   return (
     <group position={[b.x, b.y, 0.05]} rotation={[0, 0, b.lean]}>
       <group position={[0, b.h / 2, 0]}>
@@ -81,7 +83,7 @@ function Book({ b }: { b: BookSlot }) {
 
 /**
  * One shelf bay: carcase, up to eight books, mist over it when not surveyed, a gold frame when you stand at it.
- * `cover` hangs a dust sheet over the whole bay with those words on its plate: neither books, mark nor mist show, because the
+ * `cover` hangs a dust sheet over the bay with those words on it. The shelf keeps its name; books, mark and mist stay hidden, because the
  * "Which walls?" card is still asking.
  */
 export function Bay({ shelf, x, z, yaw, active, cover = null }: { shelf: Shelf; x: number; z: number; yaw: number; active: boolean; cover?: string | null }) {
@@ -107,6 +109,7 @@ export function Bay({ shelf, x, z, yaw, active, cover = null }: { shelf: Shelf; 
             <boxGeometry args={[BAY_W - 0.1, 2.5, 0.06]} />
           </Part>
         )}
+        {cover && <WorldSign spec={{ kind: "plank", lines: [cover] }} position={[0, 1.5, 0.54]} width={2.2} both={false} />}
         {!cover && shelf.state === "unknown" && (
           <mesh position={[0, 1.4, 0.45]}>
             <boxGeometry args={[BAY_W - 0.3, 2.5, 0.06]} />
@@ -131,7 +134,7 @@ export function Bay({ shelf, x, z, yaw, active, cover = null }: { shelf: Shelf; 
         )}
         {/* The name is painted on a plank across the empty top board, so you can read every shelf from the door (#610). */}
         <WorldSign
-          spec={{ kind: "plank", lines: [`${cover ? "▦" : shelfMark(shelf)} ${cover ?? shelf.title}`], fog: !cover && shelf.state === "unknown" }}
+          spec={{ kind: "plank", lines: [`${cover ? "▦" : shelfMark(shelf)} ${shelf.title}`], fog: !cover && shelf.state === "unknown" }}
           position={[0, SIGN_Y, 0.5]}
           width={SIGN_W}
           both={false}

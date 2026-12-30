@@ -15,11 +15,11 @@ export const WALL_STONE_WORDS = {
   card: {
     ...V1.card,
     /** A right pick after the choices ran out: the walls, and where the page can still be earned. */
-    resultNoPage: (tier: StoneTier) => `${TIER_NAME[tier]} walls. Another tower's shelf earns the page.`,
+    resultNoPage: (tier: StoneTier) => `${TIER_NAME[tier]} walls. Try another tower's shelf for the page.`,
   },
-  /** The Book page the card earns. More books = stronger walls (`libraryShelves.ts`); mist = not surveyed. */
+  /** The Book page the card earns. More books = stronger walls (`libraryShelves.ts`); mist = no reading, or not enough numbers for one. */
   bookPage: {
     ...V1.bookPage,
-    lines: ["Every real tower has a shelf for its walls.", "More books mean stronger walls. Mist means nobody looked."],
+    lines: ["Every real tower has a shelf for its walls.", "More books mean stronger walls. Mist means we can't tell yet."],
   },
 } as const;

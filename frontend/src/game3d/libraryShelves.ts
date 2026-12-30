@@ -109,13 +109,18 @@ function pct1(value: string | null): string | null {
   return Number.isFinite(n) ? `${n.toFixed(1)}%` : null;
 }
 
+/** The stored reason, in fog too: "we can't tell" is more use with its why. */
+function why(reason: string | null | undefined): ShelfLine[] {
+  return reason ? [{ label: "Why", text: reason }] : [];
+}
+
 function walls(t: GameTower): Shelf {
   const asks = "Can it take a hit?";
-  if (t.wall === "unsurveyed") return unknown("walls", SHELF_SIGN.walls, asks, [{ label: "", text: FOG_LINE.walls, tone: "fog" }]);
+  if (t.wall === "unsurveyed") return unknown("walls", SHELF_SIGN.walls, asks, [{ label: "", text: FOG_LINE.walls, tone: "fog" }, ...why(t.wall_reason)]);
   if (t.wall === "not_applicable") return notApplicable("walls", SHELF_SIGN.walls, asks, [{ label: "", text: NA_LINE.walls }]);
   const integrity = WALL_LOOK[t.wall].integrity ?? 0;
   const lines: ShelfLine[] = [{ label: "Walls", text: WALL_LABEL[t.wall], tone: WALL_TONE[t.wall] }];
-  if (t.wall_reason) lines.push({ label: "Why", text: t.wall_reason });
+  lines.push(...why(t.wall_reason));
   for (const [k, v] of Object.entries(t.wall_inputs ?? {})) lines.push({ label: "", text: wallInputLine(k, v, formatWallInput(k, v)) });
   const edge = knifeEdgeSummary(t);
   if (edge) lines.push({ label: "Close to the line", text: edge, tone: "warn" });
@@ -138,9 +143,9 @@ function moat(t: GameTower): Shelf {
 
 function land(t: GameTower): Shelf {
   const asks = "Is the price fair?";
-  if (t.land === "fog") return unknown("land", SHELF_SIGN.land, asks, [{ label: "", text: LAND_WORDS.fog, tone: "fog" }]);
+  if (t.land === "fog") return unknown("land", SHELF_SIGN.land, asks, [{ label: "", text: LAND_WORDS.fog, tone: "fog" }, ...why(t.land_reason)]);
   const lines: ShelfLine[] = [{ label: "Price", text: LAND_WORDS[t.land], tone: LAND_TONE[t.land] }];
-  if (t.land_reason) lines.push({ label: "Why", text: t.land_reason });
+  lines.push(...why(t.land_reason));
   const mos = pct1(t.margin_of_safety_pct);
   if (mos) lines.push({ label: "Cushion", text: mos });
   // The stored analyst rating (it can read Buy, Sell or Avoid) is not shown in 3D: the game never says buy or sell. It stays on the flat page.

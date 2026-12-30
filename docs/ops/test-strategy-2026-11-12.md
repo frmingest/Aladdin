@@ -61,7 +61,7 @@ Likelihood and impact are Faiz's call; the first column is what the suite protec
 | LLM computes a number, widened citations, in-place prompt edits, blind pass sees notes (rules 1 to 4) | High | pytest only (backend) | no semantic check in CI; an independent reviewer agent exists in `.claude/` but is not wired to CI |
 | Evidence IDs (EV-001) printed to the reader | Medium | `rules.spec.ts` on one holding page | other pages not scanned |
 | A page crashes or logs errors | Medium | `rules.spec.ts` (ten pages), `game3d.spec.ts` (courtyard and five places), watched by `support/guard.ts` | holding sub-tabs, Fortress rooms, Marketplace store pages |
-| 3D place links, panels and Back/B | Medium | `regression/game3d.spec.ts` | the talk (E) dialogue and quest flow, walking, holding lands |
+| 3D place links, panels and Back/B | Medium | `regression/game3d.spec.ts` | the talk (E) dialogue and quest flow, walking, holding libraries |
 | 3D looks wrong, runs slowly, sounds wrong | Medium | nothing automatic | section 6 |
 
 ## 5. Traceability: rule to test

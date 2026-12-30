@@ -71,6 +71,13 @@ describe("tower library shelves", () => {
     expect(SHELF_MARK.fog).toBe("?");
   });
 
+  it("gives the stored reason in fog too", () => {
+    const all = shelvesFor(tower({ wall: "unsurveyed", wall_reason: "EBITDA not stored", land: "fog", land_reason: "no value estimate" }));
+    const lines = (id: string) => all.find((s) => s.id === id)?.lines.map((l) => l.text);
+    expect(lines("walls")).toContain("EBITDA not stored");
+    expect(lines("land")).toContain("no value estimate");
+  });
+
   it("marks a shelf that does not apply as bare, not as fog or as good", () => {
     const na = shelvesFor(tower({ wall: "not_applicable", moat: "not_applicable", thesis: "not_applicable", structure: "bullion" }));
     for (const id of ["walls", "moat", "oath"] as const) {

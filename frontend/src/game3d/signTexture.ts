@@ -25,6 +25,8 @@ export interface SignSpec {
   chalk?: Chalk;
   /** Unknown value: grey cloth, dashed rim. */
   fog?: boolean;
+  /** Size of the small print, in texture pixels. Default 36; bigger where people read it from across a room. */
+  small?: number;
 }
 
 /** Sign tokens: colours for the chalk board and the state stripe, one place. */
@@ -119,13 +121,14 @@ export function paintSign(spec: SignSpec): HTMLCanvasElement {
   // The chalk board takes the lower part of a banner; a plank has none.
   const boardH = chalk && spec.kind !== "plank" ? Math.round(h * 0.4) : 0;
   const top = h - boardH;
-  const lines = small.length;
-  const titleArea = top - 24 - lines * 46;
+  const print = spec.small ?? 36;
+  const pitch = print + 10;
+  const titleArea = top - 24 - small.length * pitch;
   fit(g, title, "700", Math.min(96, titleArea * 0.7), 32, w - 64);
   g.fillText(title, w / 2, 14 + titleArea / 2 + 6, w - 64);
   small.forEach((l, i) => {
-    fit(g, l, "600", 36, 22, w - 64, NUM);
-    g.fillText(l, w / 2, 14 + titleArea + 26 + i * 46, w - 64);
+    fit(g, l, "600", print, 22, w - 64, NUM);
+    g.fillText(l, w / 2, 14 + titleArea + pitch / 2 + 3 + i * pitch, w - 64);
   });
 
   if (chalk && boardH > 0) {

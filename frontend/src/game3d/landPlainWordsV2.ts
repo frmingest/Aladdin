@@ -9,7 +9,7 @@ export const LAND_PLAIN_VERSION = "v2";
 
 export const LAND_PLAIN_WORDS = {
   ...V1,
-  intro: "The same facts as this library, as plain lines.",
+  intro: "The main facts about this holding, as plain lines.",
   rows: { ...V1.rows, share: "Share and value", survey: "What has been checked" },
   survey: { clear: "Yes", fog: "Not yet", not_judged: "Not judged" },
   surveyUnread: "Not read yet",
