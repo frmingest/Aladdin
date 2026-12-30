@@ -1,6 +1,6 @@
 /**
- * Text tokens for the 3D world, in one place. A label is a parchment tag: dark ink on cream with a
- * timber rim, so it holds on the light sky and on the dark halls. The unit test checks every
+ * Text tokens for the 3D world, in one place. The world is dark painted wood with warm cream letters (SIGNBOARD_TOKENS,
+ * WOOD_TOKENS); this cream tag is kept for small painted things inside the drawings. The unit test checks every
  * text/plate pair for 4.5:1 or better.
  */
 export const LABEL_TOKENS = {
@@ -106,7 +106,7 @@ export const WINDOW_TOKENS = {
 
 /**
  * Every sign that stands in the 3D world (#612): dark painted timber with warm cream letters, so it belongs to the shelf, tower
- * or stall it hangs on instead of popping out as a white board. The windows keep the cream plate above. A material, never a
+ * or stall it hangs on instead of popping out as a white board. The windows wear it too (#615). A material, never a
  * verdict: a weak holding wears the same board as a strong one. The colours are the palette's own (`PAL` in Inked.tsx).
  */
 export const SIGNBOARD_TOKENS = {
@@ -123,6 +123,17 @@ export const SIGNBOARD_TOKENS = {
   stone: "#a3a6c0",
   stoneInk: "#2a1a06",
   stoneEdge: "#6b6e8a",
+} as const;
+
+/** Bare lines of a drawing that sits straight on the wood (an arrow, a wire, a flag pole). */
+export const ON_WOOD = SIGNBOARD_TOKENS.small;
+
+/** The two darker steps of the signs' wood, for the windows (#615): the ground behind the boards, and a field or card let into one. */
+export const WOOD_TOKENS = {
+  deep: "#3d2212",
+  well: "#2c180c",
+  /** Letters on anything gold: what you press or picked. */
+  nowInk: LABEL_TOKENS.nowInk,
 } as const;
 
 /** How dark and how bright the room may make a sign, as a share of its painted colour (see SignMaterial.tsx). */
@@ -142,11 +153,10 @@ export const LABEL_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
   ["fog", LABEL_TOKENS.fogInk, LABEL_TOKENS.fogPlate],
   ["now", LABEL_TOKENS.nowInk, LABEL_TOKENS.nowPlate],
   ["seal", TOUCH_TOKENS.waxInk, TOUCH_TOKENS.wax],
-  ["window caption", LABEL_TOKENS.soft, LABEL_TOKENS.plate],
-  ["window field", LABEL_TOKENS.soft, WINDOW_TOKENS.paper],
-  ["crate sign", LABEL_TOKENS.ink, WINDOW_TOKENS.sack],
-  ["counter lip", LABEL_TOKENS.plate, WINDOW_TOKENS.timber],
-  ["timber sign", LABEL_TOKENS.plate, WINDOW_TOKENS.timberDark],
+  ["window caption", SIGNBOARD_TOKENS.small, SIGNBOARD_TOKENS.ground],
+  ["window ground", SIGNBOARD_TOKENS.small, WOOD_TOKENS.deep],
+  ["window field", SIGNBOARD_TOKENS.small, WOOD_TOKENS.well],
+  ["counter lip and buttons", SIGNBOARD_TOKENS.ink, WINDOW_TOKENS.timber],
   ...SIGN_TEXT_PAIRS,
 ];
 

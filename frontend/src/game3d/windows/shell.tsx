@@ -1,14 +1,14 @@
 import type { CSSProperties } from "react";
-import { LABEL_TOKENS as L, WINDOW_TOKENS as W } from "../gameTokens";
+import { LABEL_TOKENS as L, SIGNBOARD_TOKENS as S, WINDOW_TOKENS as W, WOOD_TOKENS as D } from "../gameTokens";
 
 /** The pieces every stall window shares: the colours as CSS variables, and the cloth on top. */
 export type Cloth = "teal" | "yellow";
 
 export const SHELL_VARS = {
-  "--ww-plate": L.plate, "--ww-ink": L.ink, "--ww-soft": L.soft, "--ww-line": L.outline, "--ww-now": L.nowPlate,
-  "--ww-fog": L.fogPlate, "--ww-fog-ink": L.fogInk, "--ww-fog-rim": L.fogRim,
+  "--ww-plate": S.ground, "--ww-ink": S.ink, "--ww-soft": S.small, "--ww-line": L.outline, "--ww-edge": S.edge, "--ww-now": S.nowEdge, "--ww-now-ink": D.nowInk,
+  "--ww-fog": S.fogGround, "--ww-fog-ink": S.fogInk, "--ww-fog-rim": S.fogEdge,
   "--ww-timber": W.timber, "--ww-timber-dark": W.timberDark, "--ww-timber-light": W.timberLight, "--ww-shade": W.shade,
-  "--ww-cream": W.cream, "--ww-slate": W.slate, "--ww-slate-dark": W.slateDark, "--ww-brass": W.brass, "--ww-sack": W.sack, "--ww-paper": W.paper, "--ww-sky": W.sky, "--ww-water": W.teal,
+  "--ww-deep": D.deep, "--ww-slate": W.slate, "--ww-slate-dark": W.slateDark, "--ww-brass": W.brass, "--ww-sack": W.sack, "--ww-well": D.well, "--ww-sky": W.sky, "--ww-water": W.teal,
 } as CSSProperties;
 
 const CLOTH: Record<Cloth, { main: string; dark: string }> = {

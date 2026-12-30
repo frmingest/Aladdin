@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { RavenDirection } from "../../../lib/types";
-import { LABEL_TOKENS as L, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../gameTokens";
+import { LABEL_TOKENS as L, ON_WOOD, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../gameTokens";
 import type { MarkKind } from "../../marks";
 import { FALL_STEP } from "../../stormDrill";
 import { COLS, lostBricks, ROWS } from "./bricks";
@@ -8,6 +8,8 @@ import "./panels.css";
 
 /** Drawings for the towers, Storm Drill, ravens and Hourglass windows (2026-12-29, #601). Every state has its own shape, never only a colour. */
 const line = { stroke: L.outline, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+/** A line with nothing filled behind it, drawn straight on the wood: the dark outline would vanish there (#615). */
+const bare = { ...line, stroke: ON_WOOD };
 const fog = { fill: L.fogPlate, stroke: L.fogRim, strokeWidth: 2, strokeDasharray: "4 3" };
 
 function Art({ w, h, size, children, ...data }: { w: number; h: number; size: number; children: ReactNode; [data: `data-${string}`]: unknown }) {
@@ -15,10 +17,10 @@ function Art({ w, h, size, children, ...data }: { w: number; h: number; size: nu
 }
 
 const MARK: Record<MarkKind, ReactNode> = {
-  raven: <path d="M2 11l5-4c1-4 7-5 9-1l6 9-7-2-3 5-3-4c-3 0-4-1-4-4z" fill={L.outline} {...line} strokeWidth={1.5} />,
+  raven: <path d="M2 11l5-4c1-4 7-5 9-1l6 9-7-2-3 5-3-4c-3 0-4-1-4-4z" fill={L.outline} {...bare} strokeWidth={1.5} />,
   smoke: <path d="M8 22c-6-4 3-6-1-10-3-4 1-8 5-10-2 5 5 6 3 11-1 3 2 5-1 9z" fill={W.slate} {...line} strokeWidth={2} />,
-  bell: <><path d="M4 18c3-2 2-12 8-12s5 10 8 12z" fill={W.brass} {...line} strokeWidth={2} /><path d="M12 6V3M10 21h4" fill="none" {...line} /></>,
-  lamp: <><path d="M7 8h10l2 11H5z" fill={W.yellow} {...line} strokeWidth={2} /><path d="M9 8V4h6v4M12 12v4" fill="none" {...line} strokeWidth={2} /></>,
+  bell: <><path d="M4 18c3-2 2-12 8-12s5 10 8 12z" fill={W.brass} {...line} strokeWidth={2} /><path d="M12 6V3M10 21h4" fill="none" {...bare} /></>,
+  lamp: <><path d="M7 8h10l2 11H5z" fill={W.yellow} {...line} strokeWidth={2} /><path d="M9 8V4h6v4" fill="none" {...bare} strokeWidth={2} /><path d="M12 12v4" fill="none" {...line} strokeWidth={2} /></>,
   notice: <><path d="M5 5h14v16H5z" fill={W.paper} {...line} strokeWidth={2} /><path d="M9 11h6M9 15h6" fill="none" {...line} strokeWidth={2} /><circle cx="12" cy="5" r="2.500" fill={T.wax} {...line} strokeWidth={1.5} /></>,
 };
 /** The same mark that hangs on the tower outside. */
@@ -61,9 +63,9 @@ export function WallArt({ loss }: { loss: number | null }) {
 export function RavenArt({ figures, size = 58 }: { figures: boolean; size?: number }) {
   return (
     <Art w={66} h={58} size={size} data-raven={figures ? "figures" : "text"}>
-      <path d="M20 21c2-10 15-13 22-4l20 25-19-3c-9 4-22-2-23-18z" fill={W.iron} {...line} />
+      <path d="M20 21c2-10 15-13 22-4l20 25-19-3c-9 4-22-2-23-18z" fill={W.iron} {...bare} strokeWidth={2} />
       <path d="M21 17L6 21l15 5z" fill={W.brass} {...line} strokeWidth={2} />
-      <path d="M33 27c6 1 13 6 17 12-8 1-16-3-17-12zM33 42v12M41 42v12M28 54h18" fill="none" {...line} stroke={L.outline} />
+      <path d="M33 42v12M41 42v12M28 54h18" fill="none" {...bare} /><path d="M33 27c6 1 13 6 17 12-8 1-16-3-17-12z" fill="none" {...line} />
       <circle cx="28" cy="18" r="2" fill={W.cream} />
       {figures ? (
         <><path d="M2 27h17v23H2z" fill={W.paper} {...line} strokeWidth={2} /><path d="M6 33h9M6 38h9M6 43h5" fill="none" {...line} strokeWidth={1.5} /></>

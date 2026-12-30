@@ -305,6 +305,7 @@ Running the app: hosting, auth gate, page-load, background jobs, audits, live ch
 - [game3d-postcards-2026-11-12.md](game/game3d-postcards-2026-11-12.md) — Postcards: seven pictures of the 3D world attached to every PR from the demo stack (D1 of the roadmap, 2026-11-12)
 - [game3d-tidy-square-2026-12-29.md](game/game3d-tidy-square-2026-12-29.md) — The tidy square (#597): a paved road from the gate to the keep, side paths to the market and the Hourglass, loose props taken out, stands and flags lined up (written, PR open, not deployed)
 - [game3d-signs-blend-in-2026-12-30.md](game/game3d-signs-blend-in-2026-12-30.md) — Every sign in the 3D world is dark painted timber lit by the room instead of a white board (#612): themes weighed, colours, light limits (written, not deployed)
+- [game3d-windows-dark-wood-2026-12-30.md](game/game3d-windows-dark-wood-2026-12-30.md) — Every window opened from the 3D game wears the signs' dark wood instead of a white background (#615): colours, rules (written, not deployed)
 - [game3d-holding-library-2026-12-30.md](game/game3d-holding-library-2026-12-30.md) — Every holding opens into one library room instead of an outdoor land (#610): where each stone, lamp and post went (written, PR open, not deployed)
 - [page-load-root-cause-2026-10-03.md](ops/page-load-root-cause-2026-10-03.md) — Page load: root cause found and options (2026-10-03)
 - [page-load-snapshots-2026-09-30.md](ops/page-load-snapshots-2026-09-30.md) — Page-load fix: timing header, stored snapshots, no live price fetch in GET (2026-09-30)

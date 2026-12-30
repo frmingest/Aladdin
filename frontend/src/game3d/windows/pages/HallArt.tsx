@@ -1,10 +1,12 @@
 import { useId, type ReactNode } from "react";
 import { HILL, ROAD, roadAt, type Drift, type Hill } from "../../../lib/townHall";
 import type { BoardZone, MacroRegime } from "../../../lib/types";
-import { LABEL_TOKENS as L, WINDOW_TOKENS as W } from "../../gameTokens";
+import { LABEL_TOKENS as L, ON_WOOD, WINDOW_TOKENS as W } from "../../gameTokens";
 
 /** Drawings for the town hall pages (2026-12-29, #606). Every state has its own shape, never only a colour. */
 const line = { stroke: L.outline, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+/** A line with nothing filled behind it, drawn straight on the wood: the dark outline would vanish there (#615). */
+const bare = { ...line, stroke: ON_WOOD };
 const fog = { fill: L.fogPlate, stroke: L.fogRim, strokeWidth: 2.5, strokeDasharray: "6 5" };
 const Ask = ({ x, y, size = 24 }: { x: number; y: number; size?: number }) => <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight="800" fill={L.fogInk}>?</text>;
 
@@ -66,7 +68,7 @@ export function SkyArt({ sky }: { sky: MacroRegime | "unknown" }) {
 }
 
 /** A rope tied round two posts. */
-export const RopeArt = () => <Art w={64} h={40}><path d="M8 6h11v30H8zM45 6h11v30H45z" fill={W.slate} {...line} /><path d="M19 16c9 7 17 7 26 0M19 23c9 7 17 7 26 0" fill="none" {...line} strokeWidth={3.5} stroke={W.timberDark} /></Art>;
+export const RopeArt = () => <Art w={64} h={40}><path d="M8 6h11v30H8zM45 6h11v30H45z" fill={W.slate} {...line} /><path d="M19 16c9 7 17 7 26 0M19 23c9 7 17 7 26 0" fill="none" {...bare} strokeWidth={3.5} /></Art>;
 
 const pillow = (y: number) => <path d={`M18 ${y}c-9-6-9-14 0-18 20-5 84-5 104 0 9 4 9 12 0 18-20 5-84 5-104 0z`} fill={W.teal} {...line} />;
 /** What the price sits on: two cushions, one, a thin mat, or bare stone. */
@@ -98,8 +100,8 @@ export function RoadArt({ distance, named }: { distance: number | null; named: b
   return (
     <Art w={320} h={70} width="100%" data-road={distance === null ? "unknown" : roadAt(distance).toFixed(1)}>
       <path d="M4 52h312v12H4z" fill={W.sack} {...line} /><path d="M14 58h292" fill="none" {...line} strokeWidth={2} strokeDasharray="10 9" />
-      {named ? <path d={`M${post} 52V8M${post} 10h26l7 8-7 8h-26z`} fill={W.cream} {...line} /> : <><path d={`M${post - 14} 8h28v32h-28z`} {...fog} /><Ask x={post} y={32} /></>}
-      {past !== 0 && <path d={past > 0 ? "M300 8l12 8-12 8M284 16h26" : "M20 8L8 16l12 8M36 16H10"} fill="none" {...line} strokeWidth={4} />}
+      {named ? <><path d={`M${post} 52V8`} fill="none" {...bare} strokeWidth={4} /><path d={`M${post} 10h26l7 8-7 8h-26z`} fill={W.cream} {...line} /></> : <><path d={`M${post - 14} 8h28v32h-28z`} {...fog} /><Ask x={post} y={32} /></>}
+      {past !== 0 && <path d={past > 0 ? "M300 8l12 8-12 8M284 16h26" : "M20 8L8 16l12 8M36 16H10"} fill="none" {...bare} strokeWidth={4} />}
       {named && distance === null && <><path d="M36 22h34v28H36z" {...fog} /><Ask x={53} y={45} /></>}
       {distance !== null && (
         <g transform={`translate(${at(roadAt(distance))} 0)`}><path d="M-16 28h32l-4 16h-24z" fill={W.timberLight} {...line} /><circle cx="-8" cy="47" r="6" fill={W.brass} {...line} /><circle cx="8" cy="47" r="6" fill={W.brass} {...line} /></g>
@@ -129,9 +131,9 @@ export function CoinPile({ metal, coins }: { metal: "gold" | "silver"; coins: nu
 }
 
 const VANE: Record<Drift, ReactNode> = {
-  up: <path d="M12 40L44 16M30 14l17-1-3 17" fill="none" {...line} strokeWidth={5} />,
-  down: <path d="M12 14l32 24M47 24l-1 16-16-1" fill="none" {...line} strokeWidth={5} />,
-  level: <path d="M10 27h38M37 15l12 12-12 12" fill="none" {...line} strokeWidth={5} />,
+  up: <path d="M12 40L44 16M30 14l17-1-3 17" fill="none" {...bare} strokeWidth={5} />,
+  down: <path d="M12 14l32 24M47 24l-1 16-16-1" fill="none" {...bare} strokeWidth={5} />,
+  level: <path d="M10 27h38M37 15l12 12-12 12" fill="none" {...bare} strokeWidth={5} />,
   unknown: <><path d="M12 8h34v36H12z" {...fog} /><Ask x={29} y={35} /></>,
 };
 /** A weather vane: which way a reading moved in a year. */

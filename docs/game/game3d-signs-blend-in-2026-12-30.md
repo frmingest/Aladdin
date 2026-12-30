@@ -32,7 +32,7 @@ Changing only one of these is not enough. A lit cream board is still a pale patc
 | Weather Tower, Royal Mint, Town Hall boards | Same timber. Numbers and trend lines in cream, small print in sand |
 | Practice fact cards and the pinned sheet | Same timber. They carry words, so they are signs |
 
-**Nothing with words stays parchment in the world.** He said all the signs, and one cream board among dark ones would pop more than before. Real paper with no words stays cream: book pages, scrolls, blank notices. Pop-up windows also stay cream, as approved on 2026-12-29.
+**Nothing with words stays parchment in the world.** He said all the signs, and one cream board among dark ones would pop more than before. Real paper with no words stays cream: book pages, scrolls, blank notices. Pop-up windows stayed cream here; they turn dark wood in #615 (`docs/game/game3d-windows-dark-wood-2026-12-30.md`).
 
 ## Colours
 Every colour already exists. Contrast is worked out from the hex values at full light. "Can dim to" is how much light may be left before contrast falls under 4.5:1.
@@ -84,7 +84,7 @@ Library 2 before, 2 after. Siege Field and courtyard 2 before, 2 after (last rec
 4. Weather Tower on a phone: is the small print readable?
 
 ## Left as it is
-- The "E" prompt at the bottom of the screen is still cream. It is a button, not a sign.
+- The "E" prompt at the bottom of the screen was left cream here. It turns dark wood in #615.
 - The pale mist over a shelf nobody has read stays. It is how the room says "unknown".
 
 ## As built

@@ -7,7 +7,7 @@ import type { CheckChoice } from "./checkCardLogic";
 export type { CheckChoice } from "./checkCardLogic";
 
 /**
- * A check card (beats 3 and 4, #494): a small parchment plate at the bottom of the screen, so the tower stays in view. The
+ * A check card (beats 3 and 4, #494): a small wooden plate at the bottom of the screen, so the tower stays in view. The
  * header is the person speaking (the taught line, or Marlie's hint after a miss), then the question, then the choices.
  * Selecting acts: no Save, Next or Confirm.
  *

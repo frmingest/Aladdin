@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import type { RealmTone } from "../../../lib/realmVerdict";
-import { LABEL_TOKENS as L, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../gameTokens";
+import { LABEL_TOKENS as L, ON_WOOD, TOUCH_TOKENS as T, WINDOW_TOKENS as W } from "../../gameTokens";
 import type { PlaceId } from "../../parity3d";
 import "./panels.css";
 
 /** The small windows' drawings (2026-12-29, #595). Flat shapes with one ink line; every state has its own shape, never only a colour. */
 const line = { stroke: L.outline, strokeWidth: 2.5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+/** A line with nothing filled behind it, drawn straight on the wood: the dark outline would vanish there (#615). */
+const bare = { ...line, stroke: ON_WOOD };
 
 function Art({ w, h, size, children }: { w: number; h: number; size: number; children: ReactNode }) {
   return <svg viewBox={`0 0 ${w} ${h}`} width={(size * w) / h} height={size} aria-hidden focusable="false" className="shrink-0">{children}</svg>;
@@ -51,14 +53,14 @@ export function BookArt({ due, gap, size = 74 }: { due: boolean; gap: boolean; s
 }
 
 /** A quill for "why", a wire between two pegs for "what proves me wrong". Plain tools: nothing here is judged yet. */
-export const QuillArt = () => <Art w={28} h={28} size={24}><path d="M5 24C8 12 14 5 25 3c0 10-6 16-16 17z" fill={W.paper} {...line} /><path d="M4 26L16 12" fill="none" {...line} /></Art>;
-export const WireArt = () => <Art w={28} h={28} size={24}><path d="M4 8h4v16H4zM20 8h4v16h-4z" fill={W.timberLight} {...line} strokeWidth={2} /><path d="M8 14c4 4 8 4 12 0" fill="none" {...line} /></Art>;
+export const QuillArt = () => <Art w={28} h={28} size={24}><path d="M5 24C8 12 14 5 25 3c0 10-6 16-16 17z" fill={W.paper} {...line} /><path d="M4 26L16 12" fill="none" {...bare} /></Art>;
+export const WireArt = () => <Art w={28} h={28} size={24}><path d="M4 8h4v16H4zM20 8h4v16h-4z" fill={W.timberLight} {...bare} strokeWidth={2} /><path d="M8 14c4 4 8 4 12 0" fill="none" {...bare} /></Art>;
 
 export function LampArt() {
   return (
     <Art w={48} h={34} size={26}>
       <path d="M12 17c0-5 5-8 11-8s10 3 12 7l10-5c-1 8-6 13-13 15H17c-7-1-12-5-14-11 4-2 8-1 9 2z" fill={W.brass} {...line} />
-      <path d="M15 31h18M23 9V4" fill="none" {...line} strokeWidth={4} />
+      <path d="M15 31h18M23 9V4" fill="none" {...bare} strokeWidth={4} />
     </Art>
   );
 }
@@ -66,7 +68,8 @@ export function LampArt() {
 export const SealArt = () => <Art w={24} h={24} size={22}><path d="M12 2l3 2 4 0 1 4 2 4-2 4-1 4-4 0-3 2-3-2-4 0-1-4-2-4 2-4 1-4 4 0z" fill={T.wax} {...line} strokeWidth={2} /><path d="M8 12l3 3 5-6" fill="none" stroke={T.waxInk} strokeWidth="2.500" strokeLinecap="round" /></Art>;
 
 /** One sign of the whole fortress as a flag on a pole: up, half down, snapped, or a "?" in fog. The same language as the towers' flags. */
-export function PennantArt({ tone, size = 32 }: { tone: RealmTone; size?: number }) {
+export function PennantArt({ tone, size = 32, onWood = false }: { tone: RealmTone; size?: number; onWood?: boolean }) {
+  const edge = onWood ? bare : line;
   return (
     <Art w={36} h={40} size={size}>
       {tone === "unknown" ? (
@@ -75,11 +78,11 @@ export function PennantArt({ tone, size = 32 }: { tone: RealmTone; size?: number
           <text x="18" y="20" textAnchor="middle" fontSize="16" fontWeight="800" fill={L.fogInk}>?</text>
         </>
       ) : tone === "bad" ? (
-        <path d="M8 38V20l10-10 13 8-5 4 5 7-11-2-3-9" fill={T.wax} {...line} />
+        <path d="M8 38V20l10-10 13 8-5 4 5 7-11-2-3-9" fill={T.wax} {...edge} />
       ) : (
         <>
-          <path d="M8 38V3" fill="none" {...line} />
-          {tone === "good" ? <path d="M8 4h24l-6 7 6 7H8z" fill={W.teal} {...line} /> : <path d="M8 17c8 1 12 4 13 9l1 9c-6-4-10-4-14-4z" fill={W.yellow} {...line} />}
+          <path d="M8 38V3" fill="none" {...edge} />
+          {tone === "good" ? <path d="M8 4h24l-6 7 6 7H8z" fill={W.teal} {...edge} /> : <path d="M8 17c8 1 12 4 13 9l1 9c-6-4-10-4-14-4z" fill={W.yellow} {...edge} />}
         </>
       )}
     </Art>

@@ -52,7 +52,7 @@ function FlagMark({ flag }: { flag: TodayFlag | null }) {
 }
 
 /**
- * The pulled book (#551): your old why, its "wrong if", and today's flag on that tower, side by side. A small parchment card
+ * The pulled book (#551): your old why, its "wrong if", and today's flag on that tower, side by side. A small wooden card
  * at the bottom, so the shelves and the pulled book stay in view. Selecting acts: "Next book" pulls the next one, "Read the
  * whole Hall" opens the Hall of Records page, the cross puts the book back. Focus lands on the book's title; Escape puts it
  * back. The why and the "wrong if" are your own words from the journal, shown as written.

@@ -52,7 +52,7 @@ export default function WorldLabel({
   reveal = "near",
   hang = false,
 }: WorldLabelProps) {
-  const cls = ["g3d-worldtag world", fog ? "fog" : "", now ? "now" : "", wrap ? "wrap" : ""].filter(Boolean).join(" ");
+  const cls = ["g3d-worldtag", fog ? "fog" : "", now ? "now" : "", wrap ? "wrap" : ""].filter(Boolean).join(" ");
   const group = useRef<Group>(null);
   const el = useRef<HTMLDivElement>(null);
   const world = useRef(new Vector3());

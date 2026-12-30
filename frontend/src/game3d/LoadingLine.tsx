@@ -7,7 +7,7 @@ import { showLoading, useSceneLoad } from "./sceneLoadStore";
 export const SLOW_AFTER_MS = 20_000;
 
 /**
- * The loading line (#479): a small parchment card in the middle of the scene while the world or a place is still being
+ * The loading line (#479): a small wooden card in the middle of the scene while the world or a place is still being
  * drawn, so an empty sky or a dark room never looks like a broken page. Kit panel only (`g3d-panel`), no bar and no
  * number. Nothing moves, so reduced motion needs nothing. It never takes a click.
  *
