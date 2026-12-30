@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { GameMargin, GameTower } from "../lib/types";
-import { GATE_STONE, LAND_GATE, LANTERN_SPOTS, MIN_LAND_RADIUS, PRICE_POST, RECORDS_HOUSE } from "./holdingLandLogic";
+import { PRICE_POST } from "./holdingLandLogic";
 import { handoverTarget, largestTower } from "./handoverV1";
 import {
   ARRIVAL,
   REAL_TOWER_KEY,
   WALL_STONE,
-  WALL_STONE_RANGE,
   cardWaits,
   choicesLeft,
   earnsPage,
@@ -66,15 +65,6 @@ const PULLED = tower({
 });
 
 describe("wall stone", () => {
-  it("stands inside the smallest land, in reach a step from arrival, clear of every other spot", () => {
-    expect(Math.hypot(WALL_STONE.x, WALL_STONE.z)).toBeLessThan(MIN_LAND_RADIUS - 2);
-    const fromArrival = Math.hypot(WALL_STONE.x - ARRIVAL.x, WALL_STONE.z - ARRIVAL.z);
-    expect(fromArrival).toBeGreaterThan(WALL_STONE_RANGE);
-    expect(fromArrival).toBeLessThan(WALL_STONE_RANGE + 1.5);
-    for (const p of [GATE_STONE, PRICE_POST, LAND_GATE, ...LANTERN_SPOTS]) expect(Math.hypot(p.x - WALL_STONE.x, p.z - WALL_STONE.z)).toBeGreaterThan(3);
-    expect(WALL_STONE.x).toBeGreaterThan(RECORDS_HOUSE.x + RECORDS_HOUSE.hx);
-  });
-
   it("carves the stored tier and the number that decided it", () => {
     const v = wallStoneFor(BRICK, { sample: false, knockFirst: false });
     expect(v).toMatchObject({ look: "known", tier: "brick", title: "Brick walls", moss: 0, age: "Looked at 10 days ago" });

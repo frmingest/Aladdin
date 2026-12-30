@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AREAS } from "./areas";
 import type { AreaId } from "./areas";
 import { DESK } from "./deskLogic";
-import { LAND_GATE } from "./holdingLandLogic";
+import { HALL_DOOR as LIBRARY_DOOR } from "./libraryRoom";
 import { NO_NEARS, NO_SPOT_WORLD, SPOTS, pickNear, spotsOf, standingAt, watchSpots } from "./near";
 import type { NearTarget, Nears, SpotWorld } from "./near";
 import { NPCS } from "./npcs";
@@ -65,21 +65,14 @@ describe("standingAt: the one answer for E and for the prompt", () => {
       expect(standingAt(court, nears(rest)).kind).toBe(kinds[i]);
     });
   });
-  it("reads a lantern after the shelf and the table but before the gate, in a holding's land", () => {
-    const land = { id: "holding", holdingId: "h1" } as const;
-    expect(standingAt(land, nears({ lantern: "analysis", landGate: true }))).toEqual({ kind: "lantern", id: "analysis" });
-    expect(standingAt(land, nears({ lantern: "analysis", table: true })).kind).toBe("table");
-    expect(standingAt({ id: "courtyard" }, nears({ lantern: "analysis" }))).toEqual({ kind: "none" });
-  });
-
-  it("reads the shelf before the table, and the table before the gate, in a holding's land", () => {
+  it("reads the shelf before the table, and the table before the door, in a holding's library", () => {
     const lib = { id: "holding", holdingId: "h1" } as const;
-    expect(standingAt(lib, nears({ shelf: "wall" as never, table: true, landGate: true })).kind).toBe("shelf");
-    expect(standingAt(lib, nears({ table: true, landGate: true })).kind).toBe("table");
-    expect(standingAt(lib, nears({ landGate: true })).kind).toBe("leave");
+    expect(standingAt(lib, nears({ shelf: "wall" as never, table: true, libraryDoor: true })).kind).toBe("shelf");
+    expect(standingAt(lib, nears({ table: true, libraryDoor: true })).kind).toBe("table");
+    expect(standingAt(lib, nears({ libraryDoor: true })).kind).toBe("leave");
   });
   it("ignores courtyard spots while inside, and inside spots while outside", () => {
-    expect(standingAt({ id: "holding", holdingId: "h1" }, nears({ desk: true, landGate: true }))).toEqual({ kind: "leave" });
+    expect(standingAt({ id: "holding", holdingId: "h1" }, nears({ desk: true, libraryDoor: true }))).toEqual({ kind: "leave" });
     expect(standingAt(court, nears({ shelves: true, table: true, hallDoor: true }))).toEqual({ kind: "none" });
   });
   it("covers the Town doors on the meadow, the Town Hall and the Hall of Records", () => {
@@ -132,23 +125,21 @@ describe("watchSpots: one watcher for every place", () => {
     expect(Object.keys(watchSpots("townhall", HALL_DOOR, NO_NEARS, NO_SPOT_WORLD) ?? {})).toEqual(["hallDoor"]);
     expect(Object.keys(watchSpots("records", ARCHIVE_DOOR, NO_NEARS, NO_SPOT_WORLD) ?? {})).toEqual(["archiveDoor"]);
     expect(Object.keys(watchSpots("weather", TOWER_DOOR, NO_NEARS, NO_SPOT_WORLD) ?? {})).toEqual(["weatherDoor"]);
-    expect(Object.keys(watchSpots("holding", LAND_GATE, NO_NEARS, NO_SPOT_WORLD) ?? {})).toEqual(["landGate"]);
+    expect(Object.keys(watchSpots("holding", LIBRARY_DOOR, NO_NEARS, NO_SPOT_WORLD) ?? {})).toEqual(["libraryDoor"]);
   });
   it("finds a person by name and holds them out to the leave range", () => {
     const npc = NPCS[0];
     const got = watchSpots("courtyard", npc, NO_NEARS, NO_SPOT_WORLD);
     expect(got?.npc).toBe(npc.id);
   });
-  it("reads the towers, the stalls and the lanterns from the world it is given", () => {
+  it("reads the towers and the stalls from the world it is given", () => {
     const world: SpotWorld = {
       towers: [{ holdingId: "h1", spot: { x: 200, z: 200 }, radius: 2 }],
       stalls: [{ holdingId: "s1", x: 300, z: 300 }],
-      lanterns: [{ check: "analysis", x: 400, z: 400 }],
       mintLevers: [],
     };
     expect(watchSpots("courtyard", { x: 200, z: 203 }, NO_NEARS, world)).toMatchObject({ tower: "h1" });
     expect(watchSpots("quarter", { x: 300, z: 300 }, NO_NEARS, world)).toMatchObject({ stall: "s1" });
-    expect(watchSpots("holding", { x: 400, z: 400 }, NO_NEARS, world)).toMatchObject({ lantern: "analysis" });
     expect(watchSpots("courtyard", { x: 200, z: 203 }, NO_NEARS, NO_SPOT_WORLD)).toBeNull();
   });
   it("gives the page the same answer the watcher found", () => {

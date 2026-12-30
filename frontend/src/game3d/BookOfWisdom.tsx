@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { PAGES } from "./starterPlanV5";
 import type { PageId } from "./starterPlanV5";
-import { STARTER_WORDS } from "./starterWordsV5";
-import { SHOW_OF_PAGE } from "./wallStoneV1";
+import { STARTER_WORDS } from "./starterWordsV6";
+import { SHOW_OF_PAGE } from "./libraryShow";
 import { useTouchScreen } from "./useTouchScreen";
 import { keyWords } from "./touchWordsV2";
 
@@ -65,13 +65,12 @@ function PageDrawing({ id }: { id: PageId }) {
   return null;
 }
 
-/** "Read a real tower" (#550): the wall stone, with a ruler carved down its face. */
-function StoneDrawing() {
+/** "Read a real tower" (#550): a library shelf with books on it (#610). */
+function ShelfDrawing() {
   return (
     <svg {...svg} aria-hidden>
-      <path d="M12 32 V8 Q22 3 32 8 V32 Z" />
-      <path d="M8 32 H36" />
-      <path d="M17 13 H22 M17 18 H27 M17 23 H22 M17 28 H27" />
+      <path d="M6 33 V4 H38 V33 M6 18 H38 M6 32 H38" />
+      <path d="M11 18 V8 H15 V18 M15 10 H20 V18 M23 18 L26 8 L30 9 L27 18 M11 32 V23 H16 V32 M16 22 H20 V32" />
     </svg>
   );
 }
@@ -127,7 +126,7 @@ export default function BookOfWisdom({
   onClose: () => void;
   /** The "Which walls?" card was answered (#550): the page "Read a real tower" is learned. */
   realRead?: boolean;
-  /** "Show me" (#550): walk to your largest tower's land and ring the spot. */
+  /** "Show me" (#550): walk into your largest tower's library and ring the shelf. */
   onShow?: (page: keyof typeof SHOW_OF_PAGE) => void;
   /** No holdings at all: the page says your towers show this later, instead of a button. */
   noTowers?: boolean;
@@ -233,9 +232,9 @@ export default function BookOfWisdom({
             </li>
           );
         })}
-        {/* The page the "Which walls?" card earns (#550), after V4's six. Locked until the card is answered on a real land. */}
+        {/* The page the "Which walls?" card earns (#550), after V4's six. Locked until the card is answered at a real tower's shelf. */}
         <li className="g3d-card relative flex gap-3">
-          <span className={`shrink-0 pt-1 text-ink ${realRead ? "" : "opacity-60"}`}>{realRead ? <StoneDrawing /> : <Clasp />}</span>
+          <span className={`shrink-0 pt-1 text-ink ${realRead ? "" : "opacity-60"}`}>{realRead ? <ShelfDrawing /> : <Clasp />}</span>
           <div className="flex-1">
             <h3 className="font-semibold">
               {b.realPage.title}

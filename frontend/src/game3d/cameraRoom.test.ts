@@ -56,7 +56,7 @@ describe("the rooms the camera stays inside", () => {
     const indoor = (Object.keys(AREAS) as AreaId[]).filter((id) => AREAS[id].kind === "indoor").sort();
     expect(Object.keys(CAMERA_ROOMS).sort()).toEqual(indoor);
     expect(cameraRoomOf("courtyard")).toBeNull();
-    expect(cameraRoomOf("holding")).toBeNull();
+    expect(cameraRoomOf("quarter")).toBeNull();
   });
   it("match the walls each place is walked in", () => {
     for (const id of Object.keys(CAMERA_ROOMS) as AreaId[]) {

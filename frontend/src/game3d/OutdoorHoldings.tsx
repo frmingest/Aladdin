@@ -39,7 +39,7 @@ function PlainOutside({ t }: { t: TowerView }) {
   );
 }
 
-/** One holding standing on its spot inside the wall: its own building from the land (moved from the land's middle to its plot) and a door post. */
+/** One holding standing on its spot inside the wall: its own building moved to its plot and a door post. */
 function Building({ t, slot }: { t: TowerView; slot: LandCentreSlot }) {
   const plot = t.plot!;
   const model = (
@@ -60,7 +60,7 @@ function Building({ t, slot }: { t: TowerView; slot: LandCentreSlot }) {
 
 /**
  * The holdings inside the wall, spread evenly round it (S31; moved in 2026-11-11). Where each stands comes from the plan (weight order only; the theme sets only the width); what it looks
- * like comes from its theme, its wall tier and its moat tier, exactly as in its own land. A theme with no building yet
+ * like comes from its theme, its wall tier and its moat tier, never from a verdict. A theme with no building yet
  * keeps the plain tower.
  */
 export default function OutdoorHoldings({ towers }: { towers: readonly TowerView[] }) {

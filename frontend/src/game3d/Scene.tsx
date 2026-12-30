@@ -56,13 +56,12 @@ import type { PlacedMarks } from "./marks";
 import type { Quarter } from "./quarterPlan";
 import Signpost from "./Signpost";
 import { PROPS } from "./props";
-import HoldingLand from "./HoldingLand";
-import type { ShowSpot, WallStoneView } from "./wallStoneV1";
+import Library from "./Library";
+import type { NamePlate } from "./libraryPlate";
+import type { ShowSpot } from "./libraryShow";
 import PracticeYard from "./PracticeYard";
 import { DOOR_VIEW, NO_PRACTICE } from "./practiceYardLogic";
 import type { PracticeLook } from "./practiceYardLogic";
-import type { GateStone, Lantern, PricePost } from "./holdingLandLogic";
-import type { LandCentreSlot } from "./landCentreLogic";
 import Village from "./Village";
 import TownHallRoom from "./TownHallRoom";
 import RecordsHallRoom from "./RecordsHallRoom";
@@ -83,7 +82,6 @@ import { enterableOf } from "./towerDoor";
 
 const HALL_DARK = "#1d1712";
 const noop = () => {};
-const NO_LANTERNS: readonly Lantern[] = [];
 const NO_LIT: ReadonlySet<string> = new Set();
 
 /** What the world shows that the page works out from the facts. None of it is about where the hero stands. */
@@ -170,7 +168,7 @@ interface WorldProps {
   world: WorldModel;
   /** Which place the hero is in. Only that place is drawn. */
   area: AreaRef;
-  /** The holding's land, when `area` is one. */
+  /** The holding's library, when `area` is one. */
   room: RoomView | null;
   /** A move between places is under way (S22): the hero stands still. */
   hold: boolean;
@@ -200,19 +198,12 @@ export interface RoomView {
   name: string;
   ticker: string;
   gap?: string | null;
-  /** The gate stone's words and numbers, from the stored row (unknown stays unknown). */
-  gate: GateStone;
-  /** The four survey lanterns of this holding (fog of war). */
-  lanterns: Lantern[];
-  /** The holding's own tower for the middle of the land, and the price post's facts. */
-  centre: LandCentreSlot;
-  price: PricePost;
-  /** The ground radius for the holding's size class. */
-  radius: number;
+  /** The name plate's words and numbers, from the stored row (unknown stays unknown). */
+  plate: NamePlate;
   shelves: Shelf[];
-  /** The wall stone's facts (#550); the page adds them once the starter's Book is read. */
-  stone?: WallStoneView;
-  /** The spot a Book page's "Show me" rang, and what to do once you reach it (#550). */
+  /** The "Which walls?" card waits at The Walls shelf (#550), so the shelf is covered. */
+  wallsCovered?: boolean;
+  /** The shelf a Book page's "Show me" rang, and what to do once you reach it (#550). */
   showing?: ShowSpot | null;
   onShowReached?: () => void;
 }
@@ -313,8 +304,8 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
   }, [area, world.towers]);
 
   // Beat 7 in the practice yard (#496): the hero is put where the tower door is in view, once, when the why card opens.
-  // Only in the yard, and only once per key: "Bring your real fortress" goes straight from the yard to a land (#550), and
-  // the yard's spot there is inside the land's records house, facing the wrong way.
+  // Only in the yard, and only once per key: "Bring your real fortress" goes straight from the yard to a holding (#550), and
+  // the yard's spot is no place to stand in its library.
   const doorViewKey = look.practice.doorViewKey;
   const doorViewDone = useRef<number | null>(null);
   useEffect(() => {
@@ -356,10 +347,9 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
     };
   }, []);
 
-  // The parts of the list that follow the data: the towers that stand, the stalls up the lane, this land's lanterns.
-  const lanterns = room?.lanterns ?? NO_LANTERNS;
+  // The parts of the list that follow the data: the towers that stand, the stalls up the lane, the Mint's levers.
   const mintLevers = useMemo(() => leverLayout(look.mint.levers).plans, [look.mint.levers]);
-  const spotWorld = useMemo<SpotWorld>(() => ({ towers: world.towers, stalls: look.quarter.stalls, lanterns, mintLevers }), [world.towers, look.quarter.stalls, lanterns, mintLevers]);
+  const spotWorld = useMemo<SpotWorld>(() => ({ towers: world.towers, stalls: look.quarter.stalls, mintLevers }), [world.towers, look.quarter.stalls, mintLevers]);
   const { cheerKey } = look;
 
   return (
@@ -404,14 +394,9 @@ function World({ onLockChange, world, area, room, hold, look, onFieldPresets }: 
           </group>
         </>
       ) : area.id === "holding" && room ? (
-        <>
-          <group userData={{ perfGroup: "backdrop" }}>
-            <Backdrop />
-          </group>
-          <group userData={{ perfGroup: "holding" }}>
-            <HoldingLand ticker={room.ticker} gap={room.gap} gate={room.gate} radius={room.radius} shelves={room.shelves} pos={pos} lanterns={room.lanterns} centre={room.centre} price={room.price} stone={room.stone} showing={room.showing} onShowReached={room.onShowReached} />
-          </group>
-        </>
+        <group userData={{ perfGroup: "holding" }}>
+          <Library ticker={room.ticker} gap={room.gap} plate={room.plate} shelves={room.shelves} wallsCovered={room.wallsCovered} pos={pos} showing={room.showing} onShowReached={room.onShowReached} />
+        </group>
       ) : (
         <>
           <group userData={{ perfGroup: "backdrop" }}>

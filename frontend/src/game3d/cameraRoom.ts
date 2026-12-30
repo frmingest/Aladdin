@@ -7,6 +7,7 @@
  */
 import type { AreaId } from "./areas";
 import { INTERIOR_BOX } from "./interiorBox";
+import { HALL as LIBRARY } from "./libraryRoom";
 import { MINT } from "./mintRoomLogic";
 import { ARCHIVE } from "./recordsHallRoomLogic";
 import { TOWER } from "./weatherTowerRoomLogic";
@@ -26,6 +27,7 @@ export const CAMERA_ROOMS: Partial<Record<AreaId, CameraRoom>> = {
   records: ARCHIVE,
   weather: TOWER,
   mint: MINT,
+  holding: LIBRARY,
 };
 
 export function cameraRoomOf(area: AreaId): CameraRoom | null {

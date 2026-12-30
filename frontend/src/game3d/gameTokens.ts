@@ -29,6 +29,16 @@ export const HALL_TOKENS = {
   ceiling: "#8d6b45",
 } as const;
 
+/** A holding's library room (#610): panelling, plaster, floorboards and daylight. The same for every holding, so never a verdict. */
+export const LIBRARY_TOKENS = {
+  plaster: "#d8c6a4",
+  panel: "#8d6142",
+  floor: "#7a5638",
+  floorSeam: "#5e4029",
+  rugTrim: "#c79a3a",
+  daylight: "#bfe6ee",
+} as const;
+
 /**
  * World colours the practice yard's storm and fog use (#495), in one place. `mist` is the same pale mist the price post,
  * the lanterns and an unsurveyed tower already draw. The storm ground is the yard's grass and paddock

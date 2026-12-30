@@ -6,7 +6,7 @@ import type { Group } from "three";
 import { BoothMesh } from "./Booths";
 import { BOOTHS } from "./boothPlan";
 import type { Booth } from "./boothPlan";
-import { HedgeRing } from "./HoldingLand";
+import HedgeRing from "./HedgeRing";
 import { PAL, Part } from "./Inked";
 import { prefersReducedMotion } from "./motionPref";
 import NpcMesh from "./NpcMesh";

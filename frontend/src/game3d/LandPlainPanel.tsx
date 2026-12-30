@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { LAND_PLAIN_WORDS as W } from "./landPlainWordsV1";
+import { LAND_PLAIN_WORDS as W } from "./landPlainWordsV2";
 import { landPlainRows } from "./landPlain";
 import type { PlainTower } from "./landPlain";
+import type { TowerFog } from "../lib/survey";
 
 /**
- * A holding land's own Plain view (#550): the same facts as the land (the wall stone, the moat, the price post), as plain
- * labelled lines, for anyone who would rather read than look, and for screen readers. A link goes on to the whole fortress,
+ * A holding's own Plain view (#550): the same facts as its library (the name plate and the shelves) and the four survey
+ * checks, as plain labelled lines, for anyone who would rather read than look, and for screen readers. A link goes on to the whole fortress,
  * plain. The same keyboard path as the other panels: focus moves in, Escape closes, focus goes back.
  */
-export default function LandPlainPanel({ tower, sample, onClose }: { tower: PlainTower; sample: boolean; onClose: () => void }) {
+export default function LandPlainPanel({ tower, survey, sample, onClose }: { tower: PlainTower; survey: TowerFog | null; sample: boolean; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -42,7 +43,7 @@ export default function LandPlainPanel({ tower, sample, onClose }: { tower: Plai
         {tower.ticker}. {sample ? W.sample : W.intro}
       </p>
       <dl className="mt-2 space-y-1">
-        {landPlainRows(tower).map((r) => (
+        {landPlainRows(tower, survey).map((r) => (
           <div key={r.key} className="g3d-card">
             <dt className="g3d-tag">{r.label}</dt>
             {r.values.map((v, i) => (
