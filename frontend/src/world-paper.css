@@ -1,38 +1,41 @@
-/* The world's parchment (2026-12-29, #589). Two places wear it: a page framed inside the 3D world (`data-world` on <html>,
+/* The world's dark wood (#615, 2026-12-30; cream parchment before that, #589). Two places wear it: a page framed inside the 3D world (`data-world` on <html>,
    set by Layout) and the panels that open in the world itself (`.g3d-panel`). Colours only point somewhere else: no page
-   changes its markup, its numbers or its meaning. State colours keep their meaning, one step darker so they read on cream.
-   The normal app never has either, so it never changes. Values follow game3d/gameTokens.ts (LABEL_TOKENS, WINDOW_TOKENS);
+   changes its markup, its numbers or its meaning. State colours keep their meaning, light enough to read on wood.
+   The normal app never has either, so it never changes. Values follow game3d/gameTokens.ts (SIGNBOARD_TOKENS, WOOD_TOKENS);
    game3d/worldPaper.test.ts keeps them the same and checks 4.5:1. */
 :root[data-world][data-world][data-world],
 .g3d-panel {
-  color-scheme: light;
-  --c-background: 238 228 211;     /* cream */
-  --c-surface: 246 239 224;        /* plate */
-  --c-raised: 255 253 246;         /* paper */
-  --c-border: 138 106 50;          /* rim */
-  --c-border-subtle: 226 210 176;
-  --c-ink: 42 26 6;                /* ink */
-  --c-ink-muted: 90 74 48;         /* soft */
-  --c-ink-faint: 90 74 48;
-  --c-accent: 88 50 28;            /* timber dark */
-  --c-accent-hover: 42 26 6;
-  --c-accent-subtle: 226 194 122;  /* sack */
-  --c-onfill: 246 239 224;
-  --c-positive: 24 92 46;
-  --c-positive-subtle: 213 232 208;
-  --c-negative: 160 30 24;
-  --c-negative-subtle: 247 214 205;
-  --c-caution: 122 66 4;
-  --c-caution-subtle: 250 224 160;
-  --heat: 0.6;                     /* the correlation squares: dark ink needs a lighter patch */
+  color-scheme: dark;
+  scrollbar-color: #b07a45 transparent;
+  --c-background: 61 34 18;        /* wood deep */
+  --c-surface: 88 50 28;           /* wood: the signs' ground */
+  --c-raised: 44 24 12;            /* wood well: fields and cards let into the board */
+  --c-border: 176 122 69;          /* edge */
+  --c-border-subtle: 118 76 44;
+  --c-ink: 251 233 194;            /* the signs' letters */
+  --c-ink-muted: 226 194 122;      /* the signs' small print */
+  --c-ink-faint: 226 194 122;
+  --c-accent: 242 210 122;         /* gold */
+  --c-accent-hover: 251 233 194;
+  --c-accent-subtle: 74 46 14;
+  --c-onfill: 42 26 6;
+  --c-positive: 152 218 150;
+  --c-positive-subtle: 28 60 34;
+  --c-negative: 255 178 164;
+  --c-negative-subtle: 98 26 20;
+  --c-caution: 250 204 98;
+  --c-caution-subtle: 76 54 8;
+  --heat: 0.4;                     /* the correlation squares: a softer patch, so the cream number on it still reads */
   --shadow-card: none;
   --wp-line: #26253B;
+  --wp-edge: #b07a45;
   --wp-now: #f2d27a;
-  --wp-sack: #e2c27a;
+  --wp-now-ink: #2a1a06;
   --wp-timber: #8a5432;
-  --wp-fog: #d9d4c8;
-  --wp-fog-ink: #2e2d38;
-  --wp-fog-rim: #6b6e8a;
+  --wp-fog: #3b3a45;
+  --wp-fog-ink: #cfd6dc;
+  --wp-fog-rim: #a3a6c0;
+  --wp-sack: #e2c27a;
 }
 
 /* ---- a page inside the frame ---- */
@@ -47,7 +50,7 @@
 
 :root[data-world][data-world] .ui-card,
 .g3d-panel.g3d-panel.g3d-panel .ui-card {
-  border: 2.5px solid var(--wp-line);
+  border: 2.5px solid var(--wp-edge);
   border-radius: 9px;
   background-image: none;
   box-shadow: 0 4px 0 var(--wp-line);
@@ -58,37 +61,40 @@
 
 :root[data-world][data-world] .ui-btn,
 .g3d-panel.g3d-panel.g3d-panel .ui-btn {
-  border: 2.5px solid var(--wp-line);
+  border: 2.5px solid var(--wp-edge);
   border-radius: 8px;
   color: rgb(var(--c-ink));
   background: rgb(var(--c-surface));
   box-shadow: 0 3px 0 var(--wp-line);
   font-weight: 700;
 }
-:root[data-world][data-world] .ui-btn-primary { background: var(--wp-now); }
-:root[data-world][data-world] .ui-btn:hover:not(:disabled) { background: var(--wp-now); box-shadow: 0 3px 0 var(--wp-line); }
+:root[data-world][data-world] .ui-btn-primary { background: var(--wp-now); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
+:root[data-world][data-world] .ui-btn:hover:not(:disabled) { background: var(--wp-now); box-shadow: 0 3px 0 var(--wp-line); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
 :root[data-world][data-world] .ui-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--wp-line); }
+:root[data-world][data-world] .ui-btn:disabled { opacity: 1; border-style: dashed; color: var(--wp-fog-ink); background: var(--wp-fog); box-shadow: none; }
 :root[data-world][data-world] .ui-btn-danger { color: rgb(var(--c-negative)); }
 
 /* Tabs are crate signs, like Sal's shelves: the open one hangs lower and is gold. */
 :root[data-world][data-world] .ui-tabbar { top: 0; gap: 0.35rem; padding-block: 0.35rem 0.6rem; border-bottom: 0; }
-:root[data-world][data-world] .ui-tab { min-height: 38px; padding: 0.3rem 0.8rem; border: 2.5px solid var(--wp-line); border-radius: 6px; color: rgb(var(--c-ink)); background: var(--wp-sack); box-shadow: none; }
-:root[data-world][data-world] .ui-tab:is([aria-selected="true"], [aria-current="page"]) { color: rgb(var(--c-ink)); background: var(--wp-now); transform: translateY(4px); box-shadow: 0 3px 0 var(--wp-line); }
+:root[data-world][data-world] .ui-tab { min-height: 38px; padding: 0.3rem 0.8rem; border: 2.5px solid var(--wp-edge); border-radius: 6px; color: rgb(var(--c-ink)); background: rgb(var(--c-surface)); box-shadow: none; }
+:root[data-world][data-world] .ui-tab:is([aria-selected="true"], [aria-current="page"]) { background: var(--wp-now); transform: translateY(4px); box-shadow: 0 3px 0 var(--wp-line); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
+
+:root[data-world][data-world] [role="tab"][aria-selected="true"]:not(.ui-tab) { background: var(--wp-now); color: var(--wp-now-ink); }
 
 :root[data-world][data-world] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
-  border: 2px solid var(--wp-line);
+  border: 2px solid var(--wp-edge);
   border-radius: 7px;
   color: rgb(var(--c-ink));
   background-color: rgb(var(--c-raised));
   box-shadow: none;
 }
-:root[data-world][data-world] :is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--wp-line); outline-offset: 2px; }
-:root[data-world][data-world] thead tr { background: var(--wp-sack); color: rgb(var(--c-ink)); }
+:root[data-world][data-world] :is(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible { outline: 3px solid var(--wp-now); outline-offset: 2px; }
+:root[data-world][data-world] thead tr { background: rgb(var(--c-raised)); color: rgb(var(--c-ink)); }
 
 /* ---- the panels in the world (quests, towers, desk, vault, talk ...) ---- */
 .g3d-panel {
   color: var(--g3d-ink);
-  border: 3px solid var(--g3d-outline);
+  border: 3px solid var(--wp-edge);
   border-top: 10px solid var(--wp-timber);
   border-radius: 10px;
   background: var(--g3d-plate);
@@ -101,24 +107,24 @@
 .g3d-panel :is(.g3d-tag, .g3d-muted, .g3d-label, .g3d-more > summary, .g3d-duel-who, .g3d-duel-vs) { color: rgb(var(--c-ink-muted)); }
 .g3d-panel .g3d-tag { font-size: 0.7rem; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
 .g3d-panel li.g3d-card + li.g3d-card { margin-top: 0.6rem !important; }
-.g3d-panel .g3d-card { border: 2px solid var(--g3d-outline); border-radius: 8px; background: rgb(var(--c-raised)); box-shadow: none; }
+.g3d-panel .g3d-card { border: 2px solid var(--wp-edge); border-radius: 8px; background: rgb(var(--c-raised)); box-shadow: none; }
 .g3d-panel .g3d-more { border: 0; border-top: 2px solid var(--g3d-rim); border-radius: 0; background: transparent; }
-.g3d-panel .g3d-x { width: 2rem; height: 2rem; border: 2.5px solid var(--g3d-outline); border-radius: 50%; color: var(--g3d-ink); background: rgb(var(--c-raised)); box-shadow: none; font-weight: 800; }
-.g3d-panel .g3d-btn { border: 2.5px solid var(--g3d-outline); border-radius: 8px; color: var(--g3d-ink); background: rgb(var(--c-raised)); box-shadow: 0 3px 0 var(--g3d-outline); font-weight: 700; }
-.g3d-panel :is(.g3d-btn, .g3d-x):hover:not(:disabled) { background: var(--g3d-gold); }
+.g3d-panel .g3d-x { width: 2rem; height: 2rem; border: 2.5px solid var(--wp-edge); border-radius: 50%; color: var(--g3d-ink); background: rgb(var(--c-raised)); box-shadow: none; font-weight: 800; }
+.g3d-panel .g3d-btn { border: 2.5px solid var(--wp-edge); border-radius: 8px; color: var(--g3d-ink); background: var(--wp-timber); box-shadow: 0 3px 0 var(--g3d-outline); font-weight: 700; }
+.g3d-panel :is(.g3d-btn, .g3d-x):hover:not(:disabled) { background: var(--g3d-gold); color: var(--wp-now-ink); --g3d-ink: var(--wp-now-ink); --c-ink: 42 26 6; --c-ink-muted: 42 26 6; --c-ink-faint: 42 26 6; }
 .g3d-panel .g3d-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--g3d-outline); }
 .g3d-panel .g3d-btn:disabled { opacity: 1; border-style: dashed; color: var(--wp-fog-ink); background: var(--wp-fog); box-shadow: none; }
-.g3d-panel .g3d-demo { border: 2px solid var(--g3d-outline); color: var(--g3d-ink); font-weight: 600; }
-.g3d-panel .g3d-pill, .g3d-panel .g3d-chip { color: var(--g3d-ink); background: rgb(var(--c-raised)); border: 2px solid var(--g3d-outline); box-shadow: none; }
+.g3d-panel .g3d-demo { border: 2px solid var(--wp-edge); color: var(--wp-now-ink); font-weight: 600; }
+.g3d-panel .g3d-pill, .g3d-panel .g3d-chip { color: var(--g3d-ink); background: rgb(var(--c-raised)); border: 2px solid var(--wp-edge); box-shadow: none; }
 .g3d-panel .g3d-pill.good, .g3d-panel .g3d-chip.good { background: rgb(var(--c-positive-subtle)); }
 .g3d-panel .g3d-chip.warn { background: rgb(var(--c-caution-subtle)); }
 .g3d-panel .g3d-chip.bad { background: rgb(var(--c-negative-subtle)); }
 .g3d-panel .g3d-chip.fog { color: var(--wp-fog-ink); background: var(--wp-fog); border: 2px dashed var(--wp-fog-rim); }
-.g3d-panel .g3d-bar { border: 2px solid var(--g3d-outline); height: 0.8rem; background: rgb(var(--c-raised)); box-shadow: none; }
+.g3d-panel .g3d-bar { border: 2px solid var(--wp-edge); height: 0.8rem; background: rgb(var(--c-raised)); box-shadow: none; }
 .g3d-panel .g3d-bar > i { background: var(--g3d-gold); }
 .g3d-panel .g3d-rule { background: rgb(var(--c-raised)); box-shadow: inset 4px 0 0 var(--g3d-rim); }
-.g3d-panel .g3d-heart path { stroke: var(--g3d-outline); }
-.g3d-panel .g3d-heart.full path { fill: var(--g3d-wax); stroke: var(--g3d-outline); }
-:root[data-skin] .g3d-panel .g3d-field.g3d-field.g3d-field.g3d-field.g3d-field, .g3d-panel .g3d-field { border: 2px solid var(--g3d-outline); border-radius: 7px; color: var(--g3d-ink); background-color: rgb(var(--c-raised)); box-shadow: none; }
-.g3d-panel :is(button, a, select, input, textarea, summary):focus-visible { outline: 3px solid var(--g3d-outline); outline-offset: 2px; }
-.g3d-panel .g3d-portrait { width: 3.4rem; height: 3.4rem; border: 3px solid var(--g3d-outline); box-shadow: none; overflow: hidden; }
+.g3d-panel .g3d-heart path { stroke: var(--wp-sack); }
+.g3d-panel .g3d-heart.full path { fill: var(--g3d-gold); stroke: var(--g3d-gold); }
+:root[data-skin] .g3d-panel .g3d-field.g3d-field.g3d-field.g3d-field.g3d-field, .g3d-panel .g3d-field { border: 2px solid var(--wp-edge); border-radius: 7px; color: var(--g3d-ink); background-color: rgb(var(--c-raised)); box-shadow: none; }
+.g3d-panel :is(button, a, select, input, textarea, summary):focus-visible { outline: 3px solid var(--g3d-gold); outline-offset: 2px; }
+.g3d-panel .g3d-portrait { width: 3.4rem; height: 3.4rem; border: 3px solid var(--wp-edge); box-shadow: none; overflow: hidden; }

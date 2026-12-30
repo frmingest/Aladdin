@@ -1,5 +1,6 @@
 # Windows in the 3D game: Sal's counter and the Hype Booth (2026-12-29)
-Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) were merged in PR #596. Four more (issue #601, section 11) were merged in PR #602. The last nine pages (issue #606, section 12) are written, PR open, not deployed. Faiz approved the look on 2026-12-29. Leftovers are issue #592.
+Status: **Sal's counter and the Hype Booth (issue #588, PR #591) are merged on 2026-12-29; the live site was not checked.** The shared frame with Roll Call, the holding page and the Big Board (issue #589, section 9) was merged the same day in PR #594; the live site was not checked. Six small windows (issue #595, section 10) were merged in PR #596. Four more (issue #601, section 11) were merged in PR #602. The last nine pages (issue #606, section 12) were merged in PR #608; the live site was not checked. Faiz approved the look on 2026-12-29. Leftovers are issue #592.
+**Colours superseded on 2026-12-30 (#615):** the cream parchment below is now dark wood, see `docs/game/game3d-windows-dark-wood-2026-12-30.md`. Layouts, cloth and pictures still hold.
 
 ## In plain words
 You walk up to a bright toon stall, press E, and a dark web form covers it. That breaks the game.

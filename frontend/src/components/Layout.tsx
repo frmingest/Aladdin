@@ -495,7 +495,7 @@ function FullLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** A page inside a window of the 3D world: on the world's parchment, with Escape handed to the window around it. */
+/** A page inside a window of the 3D world: on the world's dark wood, with Escape handed to the window around it. */
 function WorldFrameLayout({ children }: { children: React.ReactNode }) {
   const { demoMode } = useDemoMode();
   const { pathname } = useLocation();

@@ -1,7 +1,7 @@
 import ObjectArtImage from "../../components/ObjectArtImage";
 import { LABEL_TOKENS as L, WINDOW_TOKENS as W } from "../gameTokens";
 
-/** What the person behind the counter says: a cream speech plate, one line, with a smaller second line when a fact needs it. */
+/** What the person behind the counter says: a dark speech plate, one line, with a smaller second line when a fact needs it. */
 export function Say({ line, small = null }: { line: string; small?: string | null }) {
   return (
     <div className="ww-say" role="status" aria-live="polite">

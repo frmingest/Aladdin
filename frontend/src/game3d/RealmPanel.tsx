@@ -33,7 +33,7 @@ export default function RealmPanel({ state, onClose }: { state: GameState; onClo
         </span>
       </header>
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded bg-surface p-2">
-        <RealmVerdict game art={art} pennant={(tone, size) => <PennantArt tone={tone} size={size} />} verdict={summarizeRealm(state)} count={state.towers.length} onOpenHolding={(id) => navigate(`/holdings/${id}`)} />
+        <RealmVerdict game art={art} pennant={(tone, size) => <PennantArt tone={tone} size={size} onWood={size !== undefined} />} verdict={summarizeRealm(state)} count={state.towers.length} onOpenHolding={(id) => navigate(`/holdings/${id}`)} />
       </div>
     </aside>
   );

@@ -5,7 +5,7 @@ import "./worldWindow.css";
 
 /**
  * The shell of a window that opens from the world: a stall front, not a dialog box. The place's cloth and hanging board on top,
- * two timber posts, a parchment or shaded inside, and the counter lip below. Only the inside scrolls.
+ * two timber posts, a dark wood or shaded inside, and the counter lip below. Only the inside scrolls.
  * Contract (docs/game/game3d-windows-redesign-2026-12-29.md, section 1): focus moves in, stays in and goes back; Escape, the
  * cross and a tap outside close it; typed letters never reach the world.
  */

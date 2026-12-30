@@ -47,9 +47,9 @@ describe("signboard colours (#612)", () => {
   it("the floating tags in index.css use the same tokens", () => {
     const css = readFileSync(resolve(__dirname, "../index.css"), "utf8");
     const rule = (sel: string) => css.split("\n").find((l) => l.startsWith(`${sel} {`)) ?? "";
-    for (const c of [SIGNBOARD_TOKENS.ink, SIGNBOARD_TOKENS.ground, SIGNBOARD_TOKENS.edge]) expect(rule(".g3d-worldtag.world")).toContain(c);
-    for (const c of [SIGNBOARD_TOKENS.fogInk, SIGNBOARD_TOKENS.fogGround, SIGNBOARD_TOKENS.fogEdge]) expect(rule(".g3d-worldtag.world.fog")).toContain(c);
-    expect(rule(".g3d-worldtag.world.now")).toContain(SIGNBOARD_TOKENS.nowEdge);
+    for (const c of [SIGNBOARD_TOKENS.ink, SIGNBOARD_TOKENS.ground, SIGNBOARD_TOKENS.edge]) expect(rule(".g3d-worldtag")).toContain(c);
+    for (const c of [SIGNBOARD_TOKENS.fogInk, SIGNBOARD_TOKENS.fogGround, SIGNBOARD_TOKENS.fogEdge]) expect(rule(".g3d-worldtag.fog")).toContain(c);
+    expect(rule(".g3d-worldtag.now")).toContain(SIGNBOARD_TOKENS.nowEdge);
   });
 });
 

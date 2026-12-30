@@ -19,7 +19,7 @@ const CLOTH_OF: Partial<Record<PlaceId, Cloth>> = { market: "teal", fortress: "t
 
 /**
  * A page shown inside the world, in the same stall front as Sal's counter. It is the page itself, loaded in a frame with
- * `?embed=world` (no sidebar, on parchment: `world-paper.css`), so every number comes from the same code as the normal
+ * `?embed=world` (no sidebar, on dark wood: `world-paper.css`), so every number comes from the same code as the normal
  * route and nothing is copied. A shutter covers the frame until the page is there, so nothing flashes white. The board
  * takes the title of the page you walk on to. "Open in Plain view" leaves the world for the full page.
  */
