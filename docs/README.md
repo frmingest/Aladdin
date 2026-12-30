@@ -304,6 +304,7 @@ Running the app: hosting, auth gate, page-load, background jobs, audits, live ch
 - [test-strategy-2026-11-12.md](ops/test-strategy-2026-11-12.md) — Test strategy and the Playwright framework: levels, demo-stack E2E in CI, rule-to-test map, findings F-0 to F-3 (2026-11-12)
 - [game3d-postcards-2026-11-12.md](game/game3d-postcards-2026-11-12.md) — Postcards: seven pictures of the 3D world attached to every PR from the demo stack (D1 of the roadmap, 2026-11-12)
 - [game3d-tidy-square-2026-12-29.md](game/game3d-tidy-square-2026-12-29.md) — The tidy square (#597): a paved road from the gate to the keep, side paths to the market and the Hourglass, loose props taken out, stands and flags lined up (written, PR open, not deployed)
+- [game3d-holding-library-2026-12-30.md](game/game3d-holding-library-2026-12-30.md) — Every holding opens into one library room instead of an outdoor land (#610): where each stone, lamp and post went (written, PR open, not deployed)
 - [page-load-root-cause-2026-10-03.md](ops/page-load-root-cause-2026-10-03.md) — Page load: root cause found and options (2026-10-03)
 - [page-load-snapshots-2026-09-30.md](ops/page-load-snapshots-2026-09-30.md) — Page-load fix: timing header, stored snapshots, no live price fetch in GET (2026-09-30)
 - [demo-mode-watchlist-picks-2026-11-12.md](ops/demo-mode-watchlist-picks-2026-11-12.md) — Demo mode shows seven random watchlist stocks with invented numbers (#404, 2026-11-12)

@@ -13,8 +13,8 @@ import { SHELF_ORDER, type ShelfId } from "./libraryShelves";
 export const HALL = INTERIOR_BOX;
 /** The door is a closed pair of doors in the south wall; E beside it leads back out. */
 export const HALL_DOOR = INTERIOR_DOOR;
-/** Far enough into the hall that the follow camera (about 6 behind) is still inside the south wall. */
-export const ROOM_SPAWN = { x: -3.4, y: 1.5, z: 2.2 } as const;
+/** Just inside the door, facing the shelves: out of reach of the door, the table and every shelf. */
+export const ROOM_SPAWN = { x: 0, z: 4.2 } as const;
 
 /** The reading table in the middle: you stand on its south side to open the latest report. */
 export const TABLE = { x: 0, z: -1, hx: 1.15, hz: 0.6 } as const;
@@ -38,15 +38,18 @@ const NORTH_Z = HALL.minZ + BAY_DEPTH_CENTRE;
 const WEST_X = HALL.minX + BAY_DEPTH_CENTRE;
 const EAST_X = HALL.maxX - BAY_DEPTH_CENTRE;
 
-/** Three bays on the north wall (the Council's words in the middle), two on each side wall. Order matches SHELF_ORDER. */
+/**
+ * Four bays on the north wall, two either side of the name plate, so what you came for faces you on arrival. One more on the
+ * west wall and two on the east. Order matches SHELF_ORDER.
+ */
 export const SHELF_SLOTS: readonly ShelfSlot[] = [
-  { id: SHELF_ORDER[0], x: -5.5, z: NORTH_Z, yaw: 0 },
-  { id: SHELF_ORDER[1], x: 5.5, z: NORTH_Z, yaw: 0 },
-  { id: SHELF_ORDER[2], x: WEST_X, z: -4, yaw: Math.PI / 2 },
-  { id: SHELF_ORDER[3], x: EAST_X, z: -4, yaw: -Math.PI / 2 },
-  { id: SHELF_ORDER[4], x: WEST_X, z: 3, yaw: Math.PI / 2 },
-  { id: SHELF_ORDER[5], x: EAST_X, z: 3, yaw: -Math.PI / 2 },
-  { id: SHELF_ORDER[6], x: 0, z: NORTH_Z, yaw: 0 },
+  { id: SHELF_ORDER[0], x: -7.8, z: NORTH_Z, yaw: 0 },
+  { id: SHELF_ORDER[1], x: -3.95, z: NORTH_Z, yaw: 0 },
+  { id: SHELF_ORDER[2], x: 3.95, z: NORTH_Z, yaw: 0 },
+  { id: SHELF_ORDER[3], x: 7.8, z: NORTH_Z, yaw: 0 },
+  { id: SHELF_ORDER[4], x: WEST_X, z: -4, yaw: Math.PI / 2 },
+  { id: SHELF_ORDER[5], x: EAST_X, z: -4, yaw: -Math.PI / 2 },
+  { id: SHELF_ORDER[6], x: EAST_X, z: 3, yaw: -Math.PI / 2 },
 ];
 
 export const SHELF_RANGE = 3.2;
@@ -85,3 +88,36 @@ export function nearTable(pos: { x: number; z: number }, range: number = TABLE_R
 export function nearDoor(pos: { x: number; z: number }, range: number = DOOR_RANGE): boolean {
   return Math.hypot(HALL_DOOR.x - pos.x, HALL_DOOR.z - pos.z) <= range;
 }
+
+// --- Furniture and flat layers. The same for every holding: none of it carries a fact. ---------------------------------
+
+/** The floor is at 0; each flat layer lies at least 0.04 over the one below, or the two would blink (#516). */
+export const SEAM_Y = 0.04;
+export const RUG_TRIM_Y = 0.08;
+export const RUG_Y = 0.12;
+
+/** The holding's name plate, in the middle of the north wall at eye height: over the table and under the buttons on arrival. */
+export const NAME_PLATE = { x: 0, y: 2.2, w: 3.7, h: 2.22 } as const;
+
+/** Two reading chairs, one at each end of the table, facing it. */
+export const CHAIRS = [
+  { x: -2.4, z: -1, yaw: Math.PI / 2 },
+  { x: 2.4, z: -1, yaw: -Math.PI / 2 },
+] as const;
+
+/** Against the west wall, past its one shelf. */
+export const LADDER = { x: HALL.minX + 0.6, z: 0.4, yaw: Math.PI / 2 } as const;
+
+/** Hung either side of the middle. */
+export const LAMPS = [
+  { x: -5, y: 5, z: -1 },
+  { x: 5, y: 5, z: -1 },
+] as const;
+
+/** High on the side walls, over the shelves. */
+export const WINDOWS = [
+  { x: HALL.minX, y: 5.2, z: -4, yaw: Math.PI / 2 },
+  { x: HALL.minX, y: 5.2, z: 3, yaw: Math.PI / 2 },
+  { x: HALL.maxX, y: 5.2, z: -4, yaw: -Math.PI / 2 },
+  { x: HALL.maxX, y: 5.2, z: 3, yaw: -Math.PI / 2 },
+] as const;

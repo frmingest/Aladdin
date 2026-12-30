@@ -17,7 +17,7 @@ import { asVeteran } from "../support/starter";
  */
 const OUT = path.resolve(process.cwd(), "postcards");
 
-/** The places, in the order a visitor meets them. The last one (a holding's own land) is added once the demo holdings are known. */
+/** The places, in the order a visitor meets them. The last one (a holding's library) is added once the demo holdings are known. */
 const PLACES: { file: string; at: string; title: RegExp; stand?: { x: number; z: number; yaw: number } }[] = [
   { file: "01-courtyard", at: "", title: /3D courtyard/ },
   { file: "02-town-hall", at: "townhall", title: /Town Hall/ },
@@ -66,14 +66,14 @@ test.describe("postcards", () => {
     });
   }
 
-  test("07-holding-land", async ({ page, request }) => {
+  test("07-holding-library", async ({ page, request }) => {
     const problems = watch(page);
     const holdings = await (await request.get(`${E2E_API}/holdings`)).json();
     expect(holdings.length, "the demo fortress has holdings").toBeGreaterThan(0);
     await page.goto(`/game3d?at=holding:${holdings[0].id}`);
     await settle(page);
     await expect(page).toHaveURL(/at=holding/);
-    await postcard(page, "07-holding-land");
+    await postcard(page, "07-holding-library");
     await problems.assertNone();
   });
 });

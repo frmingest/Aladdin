@@ -67,7 +67,7 @@ describe("area registry", () => {
     for (const id of IDS) expect(AREAS[id].lighting).toBe(AREAS[id].kind);
   });
 
-  it("shares one interior box between the library room (kept for now) and the Town Hall", () => {
+  it("shares one interior box between the library room and the Town Hall", () => {
     expect(LIB_BOX).toBe(INTERIOR_BOX);
     expect(HALL_BOX).toBe(INTERIOR_BOX);
   });

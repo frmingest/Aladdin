@@ -54,13 +54,10 @@ import { peek } from "../lib/queryCache";
 import type { Records } from "../lib/types";
 import { DRILL_PROMPT } from "../game3d/stormDrillWordsV1";
 import ShelfPanel from "../game3d/ShelfPanel";
-import { centreSlotFor } from "../game3d/landCentreLogic";
-import { centreTowerFor, gateStoneFor, landRadius, lanternsFor, pricePostFor, workplaceCondition } from "../game3d/holdingLandLogic";
-import { LANTERN_WORDS } from "../game3d/landLanternWordsV1";
+import { namePlateFor } from "../game3d/libraryPlate";
 import { loadOpened } from "../lib/scrolls";
 import { surveyTower } from "../lib/survey";
-import type { SurveyCheckId } from "../lib/survey";
-import { LAND_WORDS } from "../game3d/holdingLandWordsV1";
+import { LAND_WORDS } from "../game3d/holdingLandWordsV2";
 import { shelvesFor } from "../game3d/libraryShelves";
 import type { CouncilInput, ShelfId } from "../game3d/libraryShelves";
 import type { RoomView, SceneLook } from "../game3d/Scene";
@@ -73,7 +70,7 @@ import { placeFromSearch, searchFor } from "../game3d/placeLink";
 import AreaFade from "../game3d/AreaFade";
 import { INITIAL_AREA, areaReducer, isMoving } from "../game3d/areaMachine";
 import type { AreaAction, AreaState } from "../game3d/areaMachine";
-import { AREA_STUCK, areaLine, areaName } from "../game3d/areaWordsV2";
+import { AREA_STUCK, areaLine, areaName } from "../game3d/areaWordsV3";
 import { DEFAULT_TOOLS, applySpot, spotPrompt as fieldSpotPrompt } from "../game3d/siegeFieldTools";
 import type { FieldSpotId, FieldTools } from "../game3d/siegeFieldTools";
 import { setYardBenchmark, yardBenchmark } from "../game3d/siegeYard";
@@ -166,10 +163,11 @@ import StarterCheckCard from "../game3d/StarterCheckCard";
 import { StarterLive, StarterNote } from "../game3d/StarterHud";
 import { handoverTarget } from "../game3d/handoverV1";
 import { RESULT_MS } from "../game3d/starterPlanV2";
-import { SHOW_OF_PAGE, cardWaits, earnsPage, loadRealRead, saveRealRead, wallStoneFor, wallsCardFor } from "../game3d/wallStoneV1";
-import type { ShowSpot } from "../game3d/wallStoneV1";
-import { WALL_STONE_WORDS } from "../game3d/wallStoneWordsV1";
-import type { StoneTier } from "../game3d/wallStoneWordsV1";
+import { cardWaits, earnsPage, loadRealRead, saveRealRead, wallsCardFor } from "../game3d/wallStoneV1";
+import { SHOW_OF_PAGE } from "../game3d/libraryShow";
+import type { ShowSpot } from "../game3d/libraryShow";
+import { WALL_STONE_WORDS } from "../game3d/wallStoneWordsV2";
+import type { StoneTier } from "../game3d/wallStoneWordsV2";
 import PracticeYardHud from "../game3d/PracticeYardHud";
 import { usePracticeYard } from "../game3d/usePracticeYard";
 import {
@@ -208,7 +206,7 @@ function Unavailable() {
 }
 
 /** A move is a cut, not a fade, for people who asked their system for less motion (S22). An explicit `instant` wins. */
-// The place a link names, or the courtyard. A land link is held back until its tower has loaded. A newcomer's bare
+// The place a link names, or the courtyard. A library link is held back until its tower has loaded. A newcomer's bare
 // `/game3d` opens in the practice yard (#497); any explicit `?at=` still opens its place.
 function startingArea(init: AreaState, starter: StarterSaved): AreaState {
   if (typeof window === "undefined") return init;
@@ -340,9 +338,9 @@ export default function Game3DPage() {
     return { starter: gate.saved, absorbed: !keepsFirstSteps(loadGuide(store)) };
   });
   const guideAbsorbed = boot.absorbed;
-  // Which place you are in: one value, not four flags. A tower's land is `holding` with the holding's id.
+  // Which place you are in: one value, not four flags. A tower's library is `holding` with the holding's id.
   const [areaState, dispatchArea] = useReducer(areaReducerWithMotion, INITIAL_AREA, (init: AreaState) => startingArea(init, boot.starter));
-  // A `?at=holding:<id>` link waits for the towers to load (a land needs its tower); the other places open at once.
+  // A `?at=holding:<id>` link waits for the towers to load (a library needs its tower); the other places open at once.
   const linkedLand = useRef<string | null>(typeof window === "undefined" ? null : landLink(window.location.search));
   const room = areaState.current.id === "holding" ? areaState.current.holdingId : null;
   // The "Where to?" menu narrowed to one board's pages or one building's place.
@@ -355,7 +353,7 @@ export default function Game3DPage() {
       setFieldTools((t) => (t.toStorm === p.toStorm && t.toSiege === p.toSiege && t.min === p.min && t.max === p.max ? t : { ...t, ...p })),
     [],
   );
-  // A holding's land: the shelf being read, the report the reading table opened, and a short note when there is none.
+  // A holding's library: the shelf being read, the report the reading table opened, and a short note when there is none.
   const [readShelf, setReadShelf] = useState<ShelfId | null>(null);
   const [report, setReport] = useState<DocumentSummary | null>(null);
   const [tableNote, setTableNote] = useState<string | null>(null);
@@ -602,7 +600,7 @@ export default function Game3DPage() {
   const reviews = useMemo(() => sixMonthReckoning(journal?.entries ?? null, journalFailed), [journal, journalFailed]);
 
 
-  // The Council's words (the seventh shelf): the advisor lines for the holding whose land you are in. Asked when you
+  // The Council's words (the seventh shelf): the advisor lines for the holding whose library you are in. Asked when you
   // walk in; the sample fortress has no advisors to ask. The shelf says "not answered yet" or "could not be reached" until then.
   const [council, setCouncil] = useState<{ holdingId: string; data: HoldingAdvisors | "failed" } | null>(null);
   const isSample = state?.demo === true;
@@ -619,8 +617,8 @@ export default function Game3DPage() {
   }, [room, isSample]);
   const councilInput: CouncilInput = isSample ? "sample" : council && council.holdingId === room ? council.data : null;
 
-  // The survey lanterns (fog of war): the same four checks as the flat Cartographer's table, read for the one holding
-  // you walked into. Until the report list and the decision records have answered (or failed), the lanterns stay hooded.
+  // The survey (fog of war), for this holding's Plain view: the same four checks as the flat Cartographer's table, read for the one holding
+  // you walked into. Until the report list and the decision records have answered (or failed), it says so.
   const [landSurvey, setLandSurvey] = useState<{ holdingId: string; docs: DocumentSummary[] | null; records: DecisionRecord[] | null } | null>(null);
   const [openedTick, setOpenedTick] = useState(0);
   useEffect(() => {
@@ -634,41 +632,27 @@ export default function Game3DPage() {
       live = false;
     };
   }, [room, isSample]);
-  const [lanternOpen, setLanternOpen] = useState<SurveyCheckId | null>(null);
 
-  // The land you are in: the stored row for that holding, turned into a gate stone and seven shelves. Nothing is stored here.
+  // The library you are in: the stored row for that holding, turned into a name plate and seven shelves. Nothing is stored here.
   const roomView = useMemo<RoomView | null>(() => {
     if (!room || !state) return null;
     const tower = state.towers.find((t) => t.holding_id === room);
     const view = shownWorld.plain.find((t) => t.holdingId === room);
     if (!tower || !view) return null;
-    const surveyed = workplaceCondition(tower.wall, false) !== "unknown";
     return {
       holdingId: room,
       name: tower.name,
       ticker: tower.ticker,
       gap: view.gap ?? null,
-      gate: gateStoneFor(tower, surveyed),
-      radius: landRadius(tower.size_class),
-      centre: centreSlotFor(tower, centreTowerFor(view)),
-      price: pricePostFor(tower),
+      plate: namePlateFor(tower),
       shelves: shelvesFor(tower, councilInput),
-      lanterns: lanternsFor(
-        isSample
-          ? surveyTower(tower, { state, records: null, documents: {}, opened: new Set() })
-          : landSurvey && landSurvey.holdingId === room
-            ? surveyTower(tower, { state, records: landSurvey.records, documents: { [room]: landSurvey.docs }, opened: loadOpened() })
-            : null,
-      ),
     };
-    // `openedTick` makes the "report opened" lantern re-read the opened list after you read the report.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [room, state, shownWorld, councilInput, landSurvey, isSample, openedTick]);
+  }, [room, state, shownWorld, councilInput]);
   // A fresh load that drops the tower (or the state) puts you back outside rather than in an empty room.
   useEffect(() => {
     if (room && !roomView) dispatchArea({ type: "enter", ref: COURTYARD, instant: true });
   }, [room, roomView]);
-  // The place the scene draws: a land whose tower is gone is not a place, so it reads as the courtyard.
+  // The place the scene draws: a library whose tower is gone is not a place, so it reads as the courtyard.
   const area: AreaRef = areaState.current.id === "holding" && !roomView ? COURTYARD : areaState.current;
   // True once the scene has drawn and nothing is still loading. One boolean, so the page re-renders only when it flips.
   const sceneDrawn = useSyncExternalStore(subscribeSceneLoad, sceneDrawnNow, sceneDrawnNow);
@@ -709,17 +693,17 @@ export default function Game3DPage() {
   const { starter, updateStarter } = yard;
 
   // --- Your first real tower (#550, "Close the loop" step 3) -----------------------------------------------------------
-  // "Bring your real fortress" and every "Show me" go to one land: your largest tower (`handoverV1`). The wall stone there
-  // carves the stored walls; the "Which walls?" card asks once ever, kept in this browser only.
+  // "Bring your real fortress" and every "Show me" go to one library: your largest tower (`handoverV1`). The Walls shelf there
+  // shows the stored walls; the "Which walls?" card asks once ever, kept in this browser only.
   const handover = useMemo(() => handoverTarget(state), [state]);
   const [realRead, setRealRead] = useState(() => loadRealRead(guideStorage()));
   // The card while open: the choices already missed (null: closed). Then the result line for a moment.
   const [wallsMissed, setWallsMissed] = useState<StoneTier[] | null>(null);
   const [wallsNote, setWallsNote] = useState<string | null>(null);
-  // Stones whose walls a right pick already showed without earning the page (it came after the choices ran out): they say
-  // their walls from then on, and the card waits at another tower's stone. This visit only; nothing is saved.
+  // Shelves whose walls a right pick already showed without earning the page (it came after the choices ran out): they say
+  // their walls from then on, and the card waits at another tower's shelf. This visit only; nothing is saved.
   const [wallsShown, setWallsShown] = useState<ReadonlySet<string>>(() => new Set());
-  // The spot a Book page's "Show me" rang, on which land, until you reach it.
+  // The spot a Book page's "Show me" rang, on which library, until you reach it.
   const [showing, setShowing] = useState<{ holdingId: string; spot: ShowSpot } | null>(null);
   const landTower = useMemo(() => (room && state ? (state.towers.find((t) => t.holding_id === room) ?? null) : null), [room, state]);
   const wallsCard = useMemo(
@@ -729,13 +713,20 @@ export default function Game3DPage() {
         : null,
     [landTower, starter.pages, realRead, isSample, wallsShown],
   );
-  const stone = useMemo(() => (landTower ? wallStoneFor(landTower, { sample: isSample, knockFirst: wallsCard !== null }) : null), [landTower, isSample, wallsCard]);
+  const survey = useMemo(() => {
+    if (!landTower || !state) return null;
+    if (isSample) return surveyTower(landTower, { state, records: null, documents: {}, opened: new Set() });
+    if (landSurvey?.holdingId !== landTower.holding_id) return null;
+    return surveyTower(landTower, { state, records: landSurvey.records, documents: { [landTower.holding_id]: landSurvey.docs }, opened: loadOpened() });
+    // `openedTick` re-reads the opened list after you read the report.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landTower, state, isSample, landSurvey, openedTick]);
   const clearShowing = useCallback(() => setShowing(null), []);
   const sceneRoom = useMemo<RoomView | null>(
-    () => (roomView ? { ...roomView, stone: stone ?? undefined, showing: showing && showing.holdingId === roomView.holdingId ? showing.spot : null, onShowReached: clearShowing } : null),
-    [roomView, stone, showing, clearShowing],
+    () => (roomView ? { ...roomView, wallsCovered: wallsCard !== null, showing: showing && showing.holdingId === roomView.holdingId ? showing.spot : null, onShowReached: clearShowing } : null),
+    [roomView, wallsCard, showing, clearShowing],
   );
-  // A ring left on a land you walked out of is put away; the card closes when you leave its land.
+  // A ring left on a library you walked out of is put away; the card closes when you leave its library.
   useEffect(() => {
     if (!areaSettled) return;
     if (showing && room !== showing.holdingId) setShowing(null);
@@ -792,7 +783,7 @@ export default function Game3DPage() {
     const next = searchFor(area, window.location.search);
     if (next !== window.location.search) window.history.replaceState(null, "", `${window.location.pathname}${next}${window.location.hash}`);
   }, [area]);
-  // A land link: once the towers are known, go in if that tower exists; otherwise stay in the courtyard.
+  // A library link: once the towers are known, go in if that tower exists; otherwise stay in the courtyard.
   useEffect(() => {
     const id = linkedLand.current;
     if (!id || !state) return;
@@ -1018,7 +1009,6 @@ export default function Game3DPage() {
   // place's spots on arrival, so there is nothing to clear by hand.
   const closeLand = useCallback(() => {
     setReadShelf(null);
-    setLanternOpen(null);
     setReport(null);
     setTableNote(null);
   }, []);
@@ -1038,7 +1028,7 @@ export default function Game3DPage() {
     setPlainOpen(false);
     dispatchArea({ type: "leave" });
   }, [closeLand]);
-  // "Bring your real fortress" (#550): your largest tower's land in one go. No holdings: back to the courtyard, where Sal's
+  // "Bring your real fortress" (#550): your largest tower's library in one go. No holdings: back to the courtyard, where Sal's
   // counter opens (the Guide's first step). Before the towers load it is the courtyard, as before this step.
   const goReal = useCallback(() => {
     if (handover.kind === "land") {
@@ -1048,7 +1038,7 @@ export default function Game3DPage() {
     if (areaState.current.id !== "courtyard") leaveArea();
     if (handover.kind === "sal") openBooth("sal");
   }, [handover, areaState, enterArea, leaveArea, openBooth]);
-  // "Show me" on a Book page (#550): close the Book, go to that land, and ring the spot the page points at.
+  // "Show me" on a Book page (#550): close the Book, go to that library, and ring the spot the page points at.
   const showMe = useCallback(
     (page: keyof typeof SHOW_OF_PAGE) => {
       if (handover.kind !== "land") return;
@@ -1160,11 +1150,6 @@ export default function Game3DPage() {
   useEffect(() => {
     if (readShelf && nears.shelf !== readShelf) setReadShelf(null);
   }, [nears.shelf, readShelf]);
-
-  // Walking away from a lantern puts its plate away.
-  useEffect(() => {
-    if (lanternOpen && nears.lantern !== lanternOpen) setLanternOpen(null);
-  }, [nears.lantern, lanternOpen]);
 
   // Walking away from the table puts its note away.
   useEffect(() => {
@@ -1299,32 +1284,23 @@ export default function Game3DPage() {
         openSpotPanel("hourglass");
       },
     },
-    // A holding's land.
+    // A holding's library. While the "Which walls?" card waits (#550), E at The Walls shelf knocks and opens the card first.
     shelf: {
-      prompt: (at) => (readShelf ? null : `Press E to read ${roomView?.shelves.find((s) => s.id === at.id)?.title ?? "the shelf"}`),
+      prompt: (at) => {
+        if (at.id === "walls" && wallsCard) return wallsMissed === null ? WALL_STONE_WORDS.prompt : null;
+        return readShelf ? null : `Press E to read ${roomView?.shelves.find((s) => s.id === at.id)?.title ?? "the shelf"}`;
+      },
       press: (at) => {
+        if (at.id === "walls" && wallsCard) {
+          if (wallsMissed !== null) return;
+          if (document.pointerLockElement) document.exitPointerLock();
+          return setWallsMissed([]);
+        }
         if (readShelf !== at.id && document.pointerLockElement) document.exitPointerLock();
         setReadShelf((v) => (v === at.id ? null : at.id));
       },
     },
     table: { prompt: () => (report ? null : (tableNote ?? "Press E to open the latest report")), press: () => room && openReport(room) },
-    // The wall stone (#550): E knocks, and the "Which walls?" card opens, only while that card waits here. Otherwise the stone
-    // says its walls by itself and E has nothing to do.
-    wallStone: {
-      prompt: () => (wallsCard && wallsMissed === null ? WALL_STONE_WORDS.prompt : null),
-      press: () => {
-        if (!wallsCard || wallsMissed !== null) return;
-        if (document.pointerLockElement) document.exitPointerLock();
-        setWallsMissed([]);
-      },
-    },
-    lantern: {
-      prompt: (at) => {
-        const lan = roomView?.lanterns.find((l) => l.check === at.id);
-        return !lan ? null : lanternOpen === lan.check ? LANTERN_WORDS.plate(lan.label, lan.reason) : LANTERN_WORDS.prompt(lan.label);
-      },
-      press: (at) => setLanternOpen((v) => (v === at.id ? null : at.id)),
-    },
     // The rooms and the fields.
     // The Hall of Records' one idea (#551): E pulls a book (your old why beside today's flag). With no book on the shelves
     // yet (or before they are read), E opens the Hall's page, as before.
@@ -1386,7 +1362,7 @@ export default function Game3DPage() {
         area.id === "practice"
           ? STARTER_WORDS.leavePrompt
           : area.id === "holding"
-          ? LAND_WORDS.gatePrompt
+          ? LAND_WORDS.doorPrompt
           : area.id === "quarter"
             ? QUARTER_WORDS.exitPrompt
             : whereOpen
@@ -1405,7 +1381,7 @@ export default function Game3DPage() {
   const shutAct: SpotAct<AtSpot> = { prompt: () => HOURGLASS_SHUT, press: () => {} };
   const spotAct =
     atSpot.kind === "none" ? null : inPast && !openInThePast(atSpot.kind) ? shutAct : (acts[atSpot.kind] as SpotAct<AtSpot>);
-  // E waits while something covers the world: a page over a room or a field, the report in a holding's land.
+  // E waits while something covers the world: a page over a room or a field, the report in a holding's library.
   const eBlocked = dueling || boothOpen !== null || lampOpen || yard.counterOpen || yard.checkOpen || yard.bookOpen || isMoving(areaState) || (area.id === "holding" ? !!report || !room : area.id !== "courtyard" && whereOpen);
   const pressSpot = useRef<(() => void) | null>(null);
   pressSpot.current = spotAct && !eBlocked ? () => spotAct.press(atSpot) : null;
@@ -1587,13 +1563,13 @@ export default function Game3DPage() {
     if (state === null || inYard) return;
     persistRound(guideStorage(), roundOff, { lastVisit: visitAt, done: pruneDone(roundDone, round?.stops ?? [], marks.sources) });
   }, [roundOff, state, visitAt, roundDone, round, marks, inYard]);
-  // The bell is dealt with when you open that holding's thesis shelf in its land.
+  // The bell is dealt with when you open that holding's thesis shelf in its library.
   useEffect(() => {
     if (!room || readShelf !== "oath") return;
     const id = stopId("bell", room, null);
     if (roundRef.current.stops.some((x) => x.id === id)) tickStops([id]);
   }, [room, readShelf, tickStops]);
-  // Sample fortress only: walking into the land of the holding with smoke is where you look at its wire.
+  // Sample fortress only: walking into the library of the holding with smoke is where you look at its wire.
   useEffect(() => {
     if (!room || !roundOff) return;
     const hit: string[] = [];
@@ -1835,7 +1811,7 @@ export default function Game3DPage() {
           {PLAIN_VIEW}
         </button>
       ) : roomView ? (
-        // On a holding's land the Plain view is that land's own facts (#550), with a link on to the whole fortress.
+        // On a holding's library the Plain view is that library's own facts (#550), with a link on to the whole fortress.
         <button
           type="button"
           title={PLAIN_VIEW_TITLE}
@@ -1893,7 +1869,7 @@ export default function Game3DPage() {
           }
         />
       )}
-      {roomView && plainOpen && landTower && <LandPlainPanel tower={landTower} sample={isSample} onClose={() => setPlainOpen(false)} />}
+      {roomView && plainOpen && landTower && <LandPlainPanel tower={landTower} survey={survey} sample={isSample} onClose={() => setPlainOpen(false)} />}
       {backOutside && (
         <button
           type="button"

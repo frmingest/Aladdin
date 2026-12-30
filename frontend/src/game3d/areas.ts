@@ -1,17 +1,24 @@
 /**
  * The map of places (S21). Pure data and maths, no three.js and no React.
  *
- * Every place you can stand in (the courtyard, the Town, the Town Hall (its door is on the meadow outside the gate), the Hall of Records, the Weather Tower, the Royal Mint, a holding's land)
+ * Every place you can stand in (the courtyard, the Town, the Town Hall (its door is on the meadow outside the gate), the Hall of Records, the Weather Tower, the Royal Mint, a holding's library)
  * is one entry here: where you arrive, where its doors are, how it is lit and where "leave" takes you. The numbers
  * are NOT new: each entry points at the spawn, door and exit constants that already live in the room modules, so
- * adding this list moved nothing. `quarter` is the Market Quarter (A6). The Siege Field (asset plan A5) is no longer a place: it stands on the meadow (issue #466). A tower door now leads to that holding's
- * own land (S25); the shared library room it used to open is no longer a place.
+ * adding this list moved nothing. `quarter` is the Market Quarter (A6). The Siege Field (asset plan A5) is no longer a place: it stands on the meadow (issue #466). A tower door leads to that
+ * holding's library, the same indoor room for every holding (#610; before that, an outdoor land of its own, S25).
  */
 import { HORIZON_LIMIT } from "./horizonPieces";
 import { LEMON_GATE, LEMON_GATE_LEAVE_RANGE, LEMON_GATE_RANGE, LEMON_GATE_RETURN, LEMON_GATE_RETURN_YAW } from "./lemonGate";
 import { YARD_GATE, YARD_GATE_LEAVE_RANGE, YARD_GATE_RANGE, YARD_RADIUS, YARD_SPAWN } from "./practiceYardLogic";
 import { INTERIOR_BOX } from "./interiorBox";
-import { GATE_LEAVE_RANGE as LAND_GATE_LEAVE_RANGE, GATE_RANGE as LAND_GATE_RANGE, LAND_GATE, LAND_SPAWN, MIN_LAND_RADIUS } from "./holdingLandLogic";
+import {
+  DOOR_LEAVE_RANGE as LIBRARY_DOOR_LEAVE_RANGE,
+  DOOR_RANGE as LIBRARY_DOOR_RANGE,
+  HALL as LIBRARY,
+  HALL_DOOR as LIBRARY_DOOR,
+  ROOM_SPAWN,
+  ROOM_YAW,
+} from "./libraryRoom";
 import { HALL_DOOR, HALL_DOOR_LEAVE_RANGE, HALL_DOOR_RANGE, HALL_SPAWN, HALL_YAW, hallExit } from "./townHallRoomLogic";
 import {
   ARCHIVE,
@@ -195,17 +202,19 @@ export const AREAS: Record<AreaId, AreaDef> = {
     spawn: { x: QUARTER_SPAWN.x, z: QUARTER_SPAWN.z, yaw: QUARTER_SPAWN.yaw },
     doors: [{ id: "exit", x: QUARTER_EXIT.x, z: QUARTER_EXIT.z, range: QUARTER_EXIT_RANGE, leaveRange: QUARTER_EXIT_LEAVE_RANGE, to: "parent" }],
   },
+  // Every holding opens into the same library room (#610); only the books and the name plate differ.
   holding: {
     id: "holding",
     parent: "courtyard",
-    kind: "outdoor",
-    lighting: "outdoor",
-    // The smallest land: every land is at least this big, and the ground only grows with the size class.
-    bounds: circleBox(MIN_LAND_RADIUS),
-    spawn: { x: LAND_SPAWN.x, z: LAND_SPAWN.z, yaw: LAND_SPAWN.yaw },
-    doors: [{ id: "gate", x: LAND_GATE.x, z: LAND_GATE.z, range: LAND_GATE_RANGE, leaveRange: LAND_GATE_LEAVE_RANGE, to: "parent" }],
+    kind: "indoor",
+    lighting: "indoor",
+    bounds: insideBox(LIBRARY),
+    spawn: { x: ROOM_SPAWN.x, z: ROOM_SPAWN.z, yaw: ROOM_YAW },
+    doors: [
+      { id: "door", x: LIBRARY_DOOR.x, z: LIBRARY_DOOR.z, range: LIBRARY_DOOR_RANGE, leaveRange: LIBRARY_DOOR_LEAVE_RANGE, to: "parent" },
+    ],
   },
-  // The starter's practice yard (#493): a land's layout with one empty pad. Its gate goes back to the courtyard.
+  // The starter's practice yard (#493): an outdoor yard with one empty pad. Its gate goes back to the courtyard.
   practice: {
     id: "practice",
     parent: "courtyard",
@@ -228,7 +237,7 @@ export function sameArea(a: AreaRef, b: AreaRef): boolean {
   return a.id === "holding" && b.id === "holding" ? a.holdingId === b.holdingId : true;
 }
 
-/** The place "leave" takes you to, or null at the courtyard. A holding's land has the courtyard as its parent. */
+/** The place "leave" takes you to, or null at the courtyard. A holding's library has the courtyard as its parent. */
 export function parentOf(ref: AreaRef): AreaRef | null {
   const p = AREAS[ref.id].parent;
   return p === null ? null : { id: p as Exclude<AreaId, "holding"> };

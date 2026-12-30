@@ -1,16 +1,20 @@
 /**
- * The rows of a holding land's own Plain view (#550). Pure: every value is the backend's stored text or number, only
+ * The rows of a holding's own Plain view (#550). Pure: every value is the backend's stored text or number, only
  * formatted; nothing is worked out here.
  */
 import { formatWallInput } from "../lib/fortress";
+import type { TowerFog } from "../lib/survey";
 import type { GameTower } from "../lib/types";
+import { namePlateFor } from "./libraryPlate";
 import { FRESH_WORDS, LAND_WORDS, STORM_WORDS, WHY_WORDS } from "./shelfSignsV2";
-import { LAND_PLAIN_WORDS as W } from "./landPlainWordsV1";
+import { LAND_PLAIN_WORDS as W } from "./landPlainWordsV2";
 
 export type PlainTower = Pick<
   GameTower,
   | "name"
   | "ticker"
+  | "weight_pct"
+  | "value_nok"
   | "wall"
   | "wall_reason"
   | "wall_inputs"
@@ -39,15 +43,17 @@ function pctOfFraction(raw: string | null): string | null {
   return Number.isFinite(n) ? (n * 100).toFixed(1) : null;
 }
 
-/** The land's facts as labelled lines. Every value is the backend's stored text or number, only formatted. */
-export function landPlainRows(t: PlainTower): PlainRow[] {
+/** The holding's facts as labelled lines. `survey` is the four checks (null: not read yet, never shown as done). Every value is the backend's stored text or number, only formatted. */
+export function landPlainRows(t: PlainTower, survey: TowerFog | null): PlainRow[] {
   const inputs = Object.entries(t.wall_inputs ?? {}).map(([k, v]) => formatWallInput(k, v));
   const edges = (t.wall_margins ?? []).map((m) => m.text).filter(Boolean);
   const shock = pctOfFraction(t.siege_shock_pct);
   // Already a percent (18.3 = 18.3%), stored unrounded: one decimal for show (numbers review).
   const mosN = t.margin_of_safety_pct === null ? NaN : Number(t.margin_of_safety_pct);
   const mos = Number.isFinite(mosN) ? mosN.toFixed(1) : null;
+  const plate = namePlateFor(t);
   return [
+    { key: "share", label: W.rows.share, values: [plate.weight, plate.value] },
     { key: "walls", label: W.rows.walls, values: [W.wall[t.wall] ?? t.wall, t.wall_reason] },
     { key: "wallNumbers", label: W.rows.wallNumbers, values: inputs.length > 0 ? inputs : [W.none] },
     { key: "edges", label: W.rows.edges, values: edges.length > 0 ? edges : [W.none] },
@@ -60,5 +66,10 @@ export function landPlainRows(t: PlainTower): PlainRow[] {
     },
     { key: "why", label: W.rows.why, values: [WHY_WORDS[t.thesis]] },
     { key: "storm", label: W.rows.storm, values: [STORM_WORDS[t.siege_exposure], ...(shock !== null ? [W.shock(shock)] : [])] },
+    {
+      key: "survey",
+      label: W.rows.survey,
+      values: survey ? survey.checks.map((c) => `${c.label}: ${W.survey[c.state]}. ${c.reason}`) : [W.surveyUnread],
+    },
   ];
 }

@@ -15,7 +15,7 @@ export function placeToken(ref: AreaRef): string {
 /** The place a token names, or the courtyard when it names nothing we know. */
 export function parsePlace(token: string | null | undefined): AreaRef {
   if (!token) return { id: "courtyard" };
-  // `library:<id>` was the name before S25 (F1): an old link still opens that holding's land, silently.
+  // `library:<id>` was the name before S25 (F1): an old link still opens that holding's library, silently.
   for (const prefix of ["holding:", "library:"]) {
     if (token.startsWith(prefix)) {
       const holdingId = token.slice(prefix.length);

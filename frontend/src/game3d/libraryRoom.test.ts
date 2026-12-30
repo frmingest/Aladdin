@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DOOR_RANGE, HALL, HALL_DOOR, ROOM_SPAWN, SHELF_RANGE, SHELF_SLOTS, nearDoor, nearestShelf, readingSpot } from "./libraryRoom";
+import { CHAIRS, DOOR_RANGE, HALL, HALL_DOOR, LADDER, NAME_PLATE, ROOM_SPAWN, RUG_TRIM_Y, RUG_Y, SEAM_Y, SHELF_RANGE, SHELF_SLOTS, TABLE, TABLE_SPOT, nearDoor, nearTable, nearestShelf, readingSpot } from "./libraryRoom";
 import { SHELF_ORDER } from "./libraryShelves";
-
-const TABLE = { x: 0, z: -1, hx: 1.15, hz: 0.6 };
 
 describe("tower library room", () => {
   it("has one bay for each of the seven shelves, once each, in order", () => {
@@ -53,6 +51,7 @@ describe("tower library room", () => {
     expect(ROOM_SPAWN.z).toBeLessThan(HALL.maxZ);
     expect(nearDoor(ROOM_SPAWN)).toBe(false);
     expect(nearestShelf(ROOM_SPAWN)).toBeNull();
+    expect(nearTable(ROOM_SPAWN)).toBe(false);
   });
 
   it("lets you take the door only when you stand by it", () => {
@@ -60,5 +59,21 @@ describe("tower library room", () => {
     expect(nearDoor({ x: 0, z: HALL_DOOR.z - DOOR_RANGE - 1 })).toBe(false);
     // The door never shares a spot with a shelf prompt.
     expect(nearestShelf({ x: HALL_DOOR.x, z: HALL_DOOR.z - 1 })).toBeNull();
+  });
+
+  it("keeps the furniture off every spot you stand to read, and the ladder clear of the shelf beside it", () => {
+    const stands = [...SHELF_SLOTS.map(readingSpot), TABLE_SPOT, ROOM_SPAWN];
+    for (const c of [...CHAIRS, LADDER]) for (const s of stands) expect(Math.hypot(c.x - s.x, c.z - s.z)).toBeGreaterThan(1.2);
+    for (const s of SHELF_SLOTS.filter((b) => b.x < -10)) expect(Math.abs(s.z - LADDER.z)).toBeGreaterThan(1.8 + 0.4);
+  });
+
+  it("lays each flat layer at least 0.04 over the one below, so none blinks (#516)", () => {
+    for (const [lo, hi] of [[0, SEAM_Y], [SEAM_Y, RUG_TRIM_Y], [RUG_TRIM_Y, RUG_Y]]) expect(hi - lo).toBeGreaterThanOrEqual(0.04 - 1e-9);
+  });
+
+  it("hangs the name plate between the shelves beside it, under the rail", () => {
+    for (const s of SHELF_SLOTS.filter((b) => b.yaw === 0)) expect(Math.abs(s.x - NAME_PLATE.x)).toBeGreaterThan(1.8 + NAME_PLATE.w / 2 + 0.1);
+    expect(NAME_PLATE.y + NAME_PLATE.h / 2).toBeLessThan(3.5);
+    expect(NAME_PLATE.y - NAME_PLATE.h / 2).toBeGreaterThan(0.5);
   });
 });

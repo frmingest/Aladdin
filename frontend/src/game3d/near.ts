@@ -13,20 +13,19 @@ import { BOOTHS, BOOTH_LEAVE_RANGE, BOOTH_RANGE } from "./boothPlan";
 import type { BoothId } from "./boothPlan";
 import { DESK, DESK_LEAVE_RANGE, DESK_RANGE } from "./deskLogic";
 import { setOpenDoor } from "./doorSwing";
+import { LEMON_GATE, LEMON_GATE_LEAVE_RANGE, LEMON_GATE_RANGE } from "./lemonGate";
 import {
-  GATE_LEAVE_RANGE as LAND_GATE_LEAVE_RANGE,
-  GATE_RANGE as LAND_GATE_RANGE,
-  LAND_GATE,
-  LAND_SHELF_SLOTS,
-  SHELF_LEAVE_RANGE as LAND_SHELF_LEAVE_RANGE,
-  SHELF_RANGE as LAND_SHELF_RANGE,
+  DOOR_LEAVE_RANGE as LIBRARY_DOOR_LEAVE_RANGE,
+  DOOR_RANGE as LIBRARY_DOOR_RANGE,
+  SHELF_LEAVE_RANGE as LIBRARY_SHELF_LEAVE_RANGE,
+  SHELF_RANGE as LIBRARY_SHELF_RANGE,
+  SHELF_SLOTS,
   TABLE_LEAVE_RANGE,
   TABLE_RANGE,
-  nearLandTable,
-  nearestLantern,
-} from "./holdingLandLogic";
-import { LEMON_GATE, LEMON_GATE_LEAVE_RANGE, LEMON_GATE_RANGE } from "./lemonGate";
-import { nearestShelf } from "./libraryRoom";
+  nearDoor,
+  nearTable,
+  nearestShelf,
+} from "./libraryRoom";
 import {
   BOOK_LEAVE_RANGE,
   BOOK_RANGE,
@@ -77,8 +76,6 @@ import {
 import { PERCH, PERCH_LEAVE_RANGE, PERCH_RANGE, WATCH_LEAVE_RANGE, WATCH_POST, WATCH_RANGE } from "./watchPlan";
 import { VAULT, VAULT_LEAVE_RANGE, VAULT_RANGE } from "./vaultPlan";
 import { DIALS_LEAVE_RANGE, DIALS_RANGE, TOWER_DOOR_LEAVE_RANGE, TOWER_DOOR_RANGE, nearDials, nearTowerDoor } from "./weatherTowerRoomLogic";
-import type { SurveyCheckId } from "../lib/survey";
-import { WALL_STONE_LEAVE_RANGE, WALL_STONE_RANGE, nearWallStone } from "./wallStoneV1";
 
 export interface NearTarget<K> {
   id: K;
@@ -127,12 +124,8 @@ export interface Nears {
   hourglass: boolean;
   shelf: ShelfId | null;
   table: boolean;
-  /** Which survey lantern you stand at in a holding's land. */
-  lantern: SurveyCheckId | null;
-  /** At the wall stone of a holding's land (#550). */
-  wallStone: boolean;
-  /** At the gate of a holding's land. */
-  landGate: boolean;
+  /** At the door of a holding's library. */
+  libraryDoor: boolean;
   building: BuildingId | null;
   board: BoardId | null;
   hallDoor: boolean;
@@ -180,9 +173,7 @@ export const NO_NEARS: Nears = {
   hourglass: false,
   shelf: null,
   table: false,
-  lantern: null,
-  wallStone: false,
-  landGate: false,
+  libraryDoor: false,
   building: null,
   board: null,
   hallDoor: false,
@@ -206,9 +197,9 @@ export const NO_NEARS: Nears = {
 };
 
 /** The spots that are one of several: the answer carries which one. */
-type ManyKind = "npc" | "tower" | "booth" | "stall" | "shelf" | "lantern" | "building" | "fieldSpot" | "board" | "mintLever";
+type ManyKind = "npc" | "tower" | "booth" | "stall" | "shelf" | "building" | "fieldSpot" | "board" | "mintLever";
 /** The spots there is one of. */
-type OneKind = "desk" | "drill" | "quarterGate" | "lemonGate" | "sign" | "vault" | "watch" | "perch" | "realm" | "hourglass" | "table" | "wallStone" | "shelves" | "dials" | "mintSpan" | "mintPress" | "mintBook" | "counter" | "station" | "lectern";
+type OneKind = "desk" | "drill" | "quarterGate" | "lemonGate" | "sign" | "vault" | "watch" | "perch" | "realm" | "hourglass" | "table" | "shelves" | "dials" | "mintSpan" | "mintPress" | "mintBook" | "counter" | "station" | "lectern";
 
 export type Standing =
   | { kind: "none" }
@@ -223,16 +214,15 @@ export type SpotKind = Exclude<StandingKind, "none">;
 
 type Pos = { x: number; z: number };
 
-/** The parts of the world that move with the data: the towers that stand, the stalls up the lane, the lanterns of the land you are in. */
+/** The parts of the world that move with the data: the towers that stand, the stalls up the lane, the levers on the Mint's wall. */
 export interface SpotWorld {
   towers: readonly { holdingId: string; spot: Pos; radius: number; plot?: { footprint: number } | null }[];
   stalls: readonly { holdingId: string; x: number; z: number }[];
-  lanterns: readonly { check: SurveyCheckId; x: number; z: number }[];
   /** The levers on the Royal Mint's wall (one for each lever the ledger lists). */
   mintLevers: readonly LeverPlan[];
 }
 
-export const NO_SPOT_WORLD: SpotWorld = { towers: [], stalls: [], lanterns: [], mintLevers: [] };
+export const NO_SPOT_WORLD: SpotWorld = { towers: [], stalls: [], mintLevers: [] };
 
 export interface Spot<K extends SpotKey = SpotKey> {
   /** Its field in `Nears`. */
@@ -306,18 +296,15 @@ export const SPOTS: readonly Spot[] = [
   spot({ key: "realm", kind: "realm", area: "courtyard", detect: single(REALM_POST, REALM_RANGE, REALM_LEAVE_RANGE) }),
   spot({ key: "hourglass", kind: "hourglass", area: "courtyard", detect: single(HOURGLASS, HOURGLASS_RANGE, HOURGLASS_LEAVE_RANGE) }),
 
-  // A holding's land.
+  // A holding's library: a shelf, then the reading table, then the door.
   spot({
     key: "shelf",
     kind: "shelf",
     area: "holding",
-    detect: (pos, held) => nearestShelf(pos, LAND_SHELF_SLOTS, held ? LAND_SHELF_LEAVE_RANGE : LAND_SHELF_RANGE)?.id ?? null,
+    detect: (pos, held) => nearestShelf(pos, SHELF_SLOTS, held ? LIBRARY_SHELF_LEAVE_RANGE : LIBRARY_SHELF_RANGE)?.id ?? null,
   }),
-  spot({ key: "table", kind: "table", area: "holding", detect: ranged(nearLandTable, TABLE_RANGE, TABLE_LEAVE_RANGE) }),
-  spot({ key: "lantern", kind: "lantern", area: "holding", detect: (pos, held, w) => nearestLantern(pos, w.lanterns, held) }),
-  // The wall stone (#550) stands a step from where you arrive, clear of every other spot on the land (test).
-  spot({ key: "wallStone", kind: "wallStone", area: "holding", detect: ranged(nearWallStone, WALL_STONE_RANGE, WALL_STONE_LEAVE_RANGE) }),
-  spot({ key: "landGate", kind: "leave", area: "holding", detect: single(LAND_GATE, LAND_GATE_RANGE, LAND_GATE_LEAVE_RANGE) }),
+  spot({ key: "table", kind: "table", area: "holding", detect: ranged(nearTable, TABLE_RANGE, TABLE_LEAVE_RANGE) }),
+  spot({ key: "libraryDoor", kind: "leave", area: "holding", detect: ranged(nearDoor, LIBRARY_DOOR_RANGE, LIBRARY_DOOR_LEAVE_RANGE) }),
 
   // The Town Hall.
   spot({ key: "board", kind: "board", area: "townhall", detect: (pos, held) => nearestBoard(pos, BOARD_SLOTS, held ? BOARD_LEAVE_RANGE : BOARD_RANGE) }),
