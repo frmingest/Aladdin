@@ -61,7 +61,7 @@ Give these one shared set of sign names in the token file, and add each text pai
 
 ## States, by shape first
 - **Unknown:** dashed edge, "?" or the existing note ("in fog", "Not read yet", "No reading", "Not modelled"), and never a number. Grey iron is only the third clue: it is as dark as the timber, so the dashes and words must do the work.
-- **Facing:** the same dark board with a gold edge twice as thick. The full gold plate goes, because it would be the new thing that pops.
+- **Facing:** the same dark board with a gold edge twice as thick. An unknown board you face keeps its dashes, in gold. The full gold plate goes, because it would be the new thing that pops.
 - **Stale:** sand number, plus an iron tab (`#3b3a45`, mist letters, slate outline) with the word "stale". Today's slate tab would sink into the wood.
 - **Trend line:** cream. **Range bar:** light timber track, gold dot with a dark ring. **Count pins:** gold discs when counted, dashed cream rings when not. Shelf marks do not change.
 
@@ -91,4 +91,6 @@ Library 2 before, 2 after. Siege Field and courtyard 2 before, 2 after (last rec
 - One painter (`signBoardArt.ts`), one material (`SignMaterial.tsx`, `signLight.ts`), one set of colours (`SIGNBOARD_TOKENS`). Six copies of the old cream plate are gone.
 - The signpost's one cream arrow is timber too.
 - A stall with no price, an unread vault, a silent Night Watch and an unread Realm post now have the dashed edge as well as their "?" or words.
+- The arch to the Market Quarter has a sand cloth strip, not cream, so it cannot be taken for a blank sign.
+- Not seen in the browser check: a stall with no price, and the gold edge in the Weather Tower (the demo data and the test positions did not reach them).
 - Same number of pieces drawn as before. Speed on a real graphics card is not measured.

@@ -7,6 +7,7 @@ import { LABEL_TOKENS, SIGNBOARD_TOKENS, SIGN_LIGHT, SIGN_TEXT_PAIRS, TOUCH_TOKE
 import type { Light } from "./gameTokens";
 import { namePlate, paintBoard } from "./signBoardArt";
 import type { BoardState } from "./signBoardArt";
+import { SIGN_PAIRS } from "./signTexture";
 import { keepReadable } from "./signLight";
 
 /** The corners of what a room's light can do to a sign: each of red, green and blue at the floor or the ceiling. */
@@ -35,7 +36,7 @@ const drawn = (state: BoardState) => {
 };
 
 describe("signboard colours (#612)", () => {
-  it.each(SIGN_TEXT_PAIRS)("%s holds 4.5:1 in the brightest and the darkest light, whatever its colour", (_n, ink, ground) => {
+  it.each([...SIGN_TEXT_PAIRS, ...SIGN_PAIRS])("%s holds 4.5:1 in the brightest and the darkest light, whatever its colour", (_n, ink, ground) => {
     for (const light of LIGHTS) expect(contrastRatio(ink, ground, light)).toBeGreaterThanOrEqual(4.5);
   });
   it("are the world's own colours, not new ones", () => {
@@ -60,6 +61,12 @@ describe("signboard state is a shape, not only a colour", () => {
   });
   it("the board you face has an edge twice as thick", () => {
     expect(drawn("facing").width).toBe(drawn("known").width * 2);
+  });
+  it("an unknown board you face keeps its dashes and gets the thick gold edge", () => {
+    const both = drawn("unknown-facing");
+    expect(both.dash.length).toBeGreaterThan(0);
+    expect(both.width).toBe(drawn("unknown").width * 2);
+    expect(both.stroke).toBe(SIGNBOARD_TOKENS.nowEdge);
   });
   it("a name plate prints exactly the rows it is given", () => {
     const { ctx, calls } = recorder();

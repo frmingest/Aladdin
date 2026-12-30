@@ -11,7 +11,7 @@ const ARCH_LAMPS = [{ x: ARCH_LAMP.x, y: ARCH_LAMP.y, z: ARCH_LAMP.z }];
 const NO_LAMPS: readonly { x: number; y: number; z: number }[] = [];
 
 /**
- * The arch to the Market Quarter: two stout timber posts, a wide lintel and a cream and teal awning strip, east of the market
+ * The arch to the Market Quarter: two stout timber posts, a wide lintel and a sand and teal awning strip, east of the market
  * corner. Plain code-built shapes with the usual ink outline. The sign over it says how many stalls stand in the quarter and how
  * many are in range, in the flat page's own word; it says nothing while the watchlist is unread. The arch itself carries no fact
  * and does not move. The gap between the posts is open ground, so it never blocks a path.
@@ -32,7 +32,7 @@ export default function QuarterArch({ counts, lit = false }: { counts: { total: 
         <Part color={PAL.timberLight} position={[0, 4.1, 0]} grow={1.05}>
           <boxGeometry args={[5, 0.5, 0.45]} />
         </Part>
-        <Part color={PAL.cream} position={[0, 3.55, 0.05]} grow={1.04}>
+        <Part color={PAL.sand} position={[0, 3.55, 0.05]} grow={1.04}>
           <boxGeometry args={[3.6, 0.45, 0.08]} />
         </Part>
         <Part color={PAL.teal} position={[0, 3.55, 0.1]} grow={1.04}>

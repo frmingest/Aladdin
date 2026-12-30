@@ -66,7 +66,7 @@ export function plateText(d: Pick<DialPlan, "readout" | "state">): PlateText {
 
 /** The empty board: solid edge, dashed when there is nothing to read, gold and twice as thick on the one you stand beside. */
 export function board(ctx: CanvasRenderingContext2D, w: number, h: number, empty: boolean, lit: boolean) {
-  paintBoard(ctx, w, h, empty ? "unknown" : lit ? "facing" : "known", 9, 16);
+  paintBoard(ctx, w, h, empty ? (lit ? "unknown-facing" : "unknown") : lit ? "facing" : "known", 9, 16);
 }
 
 /** Largest font (px, bold) from `sizes` at which `text` fits in `maxLines` lines of `maxW`; falls back to the smallest, clipped by a trailing cut. */
@@ -105,8 +105,8 @@ export function drawPlate(ctx: CanvasRenderingContext2D, d: DialPlan, lit: boole
 
   if (t.changes) {
     ctx.fillStyle = SOFT;
-    ctx.font = `600 22px ${FONT}`;
-    ctx.fillText(t.changes, w / 2, 184);
+    ctx.font = `600 26px ${FONT}`;
+    ctx.fillText(t.changes, w / 2, 186, w - 44);
   }
 
   const frac = d.fraction;
