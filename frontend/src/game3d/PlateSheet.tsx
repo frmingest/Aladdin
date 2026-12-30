@@ -2,13 +2,14 @@ import { useMemo } from "react";
 import type { CanvasTexture } from "three";
 import { makeTexture, useDispose } from "./plateTexture";
 import { BANNER_PX, LEVER_BOARD_PX, drawLeverBoard, drawMintBanner } from "./mintPlateArt";
+import SignMaterial from "./SignMaterial";
 
-/** One flat picture on a wall or post: unlit, so the words read the same wherever you stand. */
+/** One flat picture on a wall or post, lit by the room within the limits that keep its words readable. */
 export function Sheet({ texture, width, height }: { texture: CanvasTexture; width: number; height: number }) {
   return (
-    <mesh>
+    <mesh receiveShadow>
       <planeGeometry args={[width, height]} />
-      <meshBasicMaterial map={texture} transparent toneMapped={false} />
+      <SignMaterial map={texture} transparent />
     </mesh>
   );
 }

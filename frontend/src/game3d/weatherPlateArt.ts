@@ -2,29 +2,27 @@
  * The Weather Tower's wall plates (2026-11-12, issue #402). Replaces the round clock faces and the little DOM tags.
  *
  * Faiz did not like the clocks or the way the text was shown: every face looked the same, no face said what it was, and
- * the numbers sat in a narrow sticky note you only got by standing next to a dial. Now every series wears a parchment
- * plate that always shows its name and its number in big type, the last 24 months as a line, and a "low .. high" bar with
+ * the numbers sat in a narrow sticky note you only got by standing next to a dial. Now every series wears a timber
+ * board that always shows its name and its number in big type, the last 24 months as a line, and a "low .. high" bar with
  * a dot for where today sits. Pure drawing on a 2D canvas context (no three.js, no React), so the words and the shapes are
  * testable. The numbers all come from the layout (`weatherTowerRoom.ts`), which takes them from `lib/format.ts`.
  *
  * Nothing here says good or bad. State is told by shape and word, never colour alone: no reading = dashed rim and
- * "No reading"; stale = a slate tab that says "stale" and a dimmed number.
+ * "No reading"; stale = an iron tab that says "stale" and a sand number.
  */
 import type { DialPlan } from "./weatherTowerRoomLogic";
 import { WEATHER_WORDS } from "./weatherTowerWordsV2";
+import { LABEL_TOKENS, SIGNBOARD_TOKENS } from "./gameTokens";
+import { boardInk, paintBoard } from "./signBoardArt";
 
 export const PLATE_PX = { w: 400, h: 338 } as const;
 export const POST_PX = { w: 240, h: 128 } as const;
 export const BANNER_PX = { w: 1024, h: 160 } as const;
 
-const PAPER = "#F6EFE0";
-const PAPER_EMPTY = "#D9D8E4";
-const INK_TEXT = "#2a1a06";
-const SOFT = "#5a4a30";
-const RIM = "#8a6a32";
-const GOLD = "#E3B341";
-const OUTLINE = "#26253B";
-const SLATE = "#3b3d57";
+const INK_TEXT = SIGNBOARD_TOKENS.ink;
+const SOFT = SIGNBOARD_TOKENS.small;
+const GOLD = SIGNBOARD_TOKENS.nowEdge;
+const OUTLINE = LABEL_TOKENS.outline;
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 type Measure = (text: string) => number;
@@ -66,30 +64,9 @@ export function plateText(d: Pick<DialPlan, "readout" | "state">): PlateText {
   return { name, value, changes: d.state === "empty" ? "" : changes.replace(/\s{2,}/g, "   "), stale: d.state === "stale", empty: d.state === "empty" };
 }
 
-function rimPath(ctx: CanvasRenderingContext2D, w: number, h: number, inset: number) {
-  ctx.beginPath();
-  ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, 16);
-}
-
-export function paper(ctx: CanvasRenderingContext2D, w: number, h: number, empty: boolean, lit: boolean) {
-  ctx.fillStyle = OUTLINE;
-  rimPath(ctx, w, h, 0);
-  ctx.fill();
-  ctx.fillStyle = lit ? GOLD : RIM;
-  rimPath(ctx, w, h, 4);
-  ctx.fill();
-  ctx.fillStyle = empty ? PAPER_EMPTY : PAPER;
-  rimPath(ctx, w, h, lit ? 14 : 11);
-  ctx.fill();
-  if (empty) {
-    ctx.save();
-    ctx.setLineDash([14, 9]);
-    ctx.strokeStyle = SOFT;
-    ctx.lineWidth = 3;
-    rimPath(ctx, w, h, 20);
-    ctx.stroke();
-    ctx.restore();
-  }
+/** The empty board: solid edge, dashed when there is nothing to read, gold and twice as thick on the one you stand beside. */
+export function board(ctx: CanvasRenderingContext2D, w: number, h: number, empty: boolean, lit: boolean) {
+  paintBoard(ctx, w, h, empty ? "unknown" : lit ? "facing" : "known", 9, 16);
 }
 
 /** Largest font (px, bold) from `sizes` at which `text` fits in `maxLines` lines of `maxW`; falls back to the smallest, clipped by a trailing cut. */
@@ -108,19 +85,20 @@ export function drawPlate(ctx: CanvasRenderingContext2D, d: DialPlan, lit: boole
   const { w, h } = PLATE_PX;
   const t = plateText(d);
   ctx.clearRect(0, 0, w, h);
-  paper(ctx, w, h, t.empty, lit);
+  board(ctx, w, h, t.empty, lit);
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
   // Name: up to two lines, never cut.
   const name = fitText(ctx, t.name, w - 64, 2, [30, 27, 24, 21]);
-  ctx.fillStyle = INK_TEXT;
+  const letters = boardInk(t.empty ? "unknown" : "known");
+  ctx.fillStyle = letters.ink;
   ctx.font = `700 ${name.size}px ${FONT}`;
   const nameTop = 52;
   name.lines.forEach((line, i) => ctx.fillText(line, w / 2, nameTop + i * (name.size + 4)));
 
   // The number, big. No reading says so in words.
-  ctx.fillStyle = t.stale ? SOFT : INK_TEXT;
+  ctx.fillStyle = t.stale ? letters.small : letters.ink;
   const value = fitText(ctx, t.value, w - 70, 1, t.empty ? [34, 28] : [68, 58, 48, 40]);
   ctx.font = `700 ${value.size}px ${FONT}`;
   ctx.fillText(value.lines[0], w / 2, 150);
@@ -156,7 +134,7 @@ export function drawPlate(ctx: CanvasRenderingContext2D, d: DialPlan, lit: boole
     const bx0 = 40;
     const bx1 = w - 40;
     const by = 270;
-    ctx.fillStyle = "#cdbf9f";
+    ctx.fillStyle = SIGNBOARD_TOKENS.edge;
     ctx.strokeStyle = OUTLINE;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -182,16 +160,16 @@ export function drawPlate(ctx: CanvasRenderingContext2D, d: DialPlan, lit: boole
   }
 
   if (t.stale) {
-    // A slate tab hung over the top rim: shape and word, not colour.
-    ctx.fillStyle = OUTLINE;
+    // An iron tab hung over the top edge: shape and word, not colour.
+    ctx.fillStyle = SIGNBOARD_TOKENS.fogEdge;
     ctx.beginPath();
     ctx.roundRect(w - 118, 0, 104, 34, [0, 0, 10, 10]);
     ctx.fill();
-    ctx.fillStyle = SLATE;
+    ctx.fillStyle = SIGNBOARD_TOKENS.fogGround;
     ctx.beginPath();
     ctx.roundRect(w - 115, 0, 98, 30, [0, 0, 8, 8]);
     ctx.fill();
-    ctx.fillStyle = "#F6EFE0";
+    ctx.fillStyle = SIGNBOARD_TOKENS.fogInk;
     ctx.font = `700 20px ${FONT}`;
     ctx.fillText(WEATHER_WORDS.stale, w - 66, 23);
   }
@@ -201,7 +179,7 @@ export function drawPlate(ctx: CanvasRenderingContext2D, d: DialPlan, lit: boole
 export function drawPost(ctx: CanvasRenderingContext2D, tenor: string, text: string, stale: boolean): void {
   const { w, h } = POST_PX;
   ctx.clearRect(0, 0, w, h);
-  paper(ctx, w, h, false, false);
+  board(ctx, w, h, false, false);
   ctx.textAlign = "center";
   ctx.fillStyle = SOFT;
   ctx.font = `700 30px ${FONT}`;
@@ -211,7 +189,7 @@ export function drawPost(ctx: CanvasRenderingContext2D, tenor: string, text: str
   ctx.font = `700 ${v.size}px ${FONT}`;
   ctx.fillText(v.lines[0], w / 2, 100);
   if (stale) {
-    ctx.fillStyle = SLATE;
+    ctx.fillStyle = SOFT;
     ctx.font = `700 18px ${FONT}`;
     ctx.fillText(WEATHER_WORDS.stale, w / 2, 121);
   }
@@ -246,7 +224,7 @@ export function fitTwoLines(ctx: CanvasRenderingContext2D, text: string, maxW: n
 export function drawBanner(ctx: CanvasRenderingContext2D, big: string, small: string | null): void {
   const { w, h } = BANNER_PX;
   ctx.clearRect(0, 0, w, h);
-  paper(ctx, w, h, false, false);
+  board(ctx, w, h, false, false);
   ctx.textAlign = "center";
   ctx.fillStyle = INK_TEXT;
   if (!small) {

@@ -1,7 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
-import { CanvasTexture, SRGBColorSpace } from "three";
-import { INK, PAL, Part } from "./Inked";
+import { PAL, Part } from "./Inked";
 import StaticBatch from "./StaticBatch";
 import {
   VAULT,
@@ -13,34 +12,12 @@ import {
 } from "./vaultPlan";
 import { VAULT_SIGN } from "./vaultWordsV1";
 import type { FortressVaultLevel } from "../lib/types";
+import SignMaterial from "./SignMaterial";
+import { makeTexture, useDispose } from "./plateTexture";
+import { namePlate } from "./signBoardArt";
 
 /** Never red or green: coins are warm yellow, the same family as the flat vault's gold. */
 const GOLD = "#e6b93a";
-
-/** Dark ink on cream, like the stall plates. Unknown cash adds a "?" so the chest never looks merely empty. */
-function paintPlate(unknown: boolean): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 96;
-  const g = c.getContext("2d");
-  if (!g) return c;
-  g.fillStyle = PAL.cream;
-  g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = PAL.timberDark;
-  g.lineWidth = 8;
-  g.strokeRect(4, 4, c.width - 8, c.height - 8);
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.font = `700 46px "Segoe UI", system-ui, sans-serif`;
-  g.fillText(
-    unknown ? `${VAULT_SIGN} ?` : VAULT_SIGN,
-    c.width / 2,
-    c.height / 2,
-    c.width - 28,
-  );
-  return c;
-}
 
 /**
  * The Vault chest (S16, PR 1). Code-built shapes with the same ink outline as the rest, so nothing can fail to load.
@@ -50,13 +27,9 @@ function paintPlate(unknown: boolean): HTMLCanvasElement {
 export default function Vault({ level }: { level: FortressVaultLevel | null }) {
   const unknown = vaultUnknown(level);
   const slots = stackSlots(coinStacks(level));
-  const tex = useMemo(() => {
-    const t = new CanvasTexture(paintPlate(unknown));
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }, [unknown]);
-  useEffect(() => () => tex.dispose(), [tex]);
+  // Unknown cash adds a "?" so the chest never looks merely empty.
+  const tex = useMemo(() => makeTexture({ w: 256, h: 96 }, namePlate(256, 96, [{ text: unknown ? `${VAULT_SIGN} ?` : VAULT_SIGN, y: 48, size: 46 }], unknown)), [unknown]);
+  useDispose(tex);
   return (
     <RigidBody
       type="fixed"
@@ -104,9 +77,9 @@ export default function Vault({ level }: { level: FortressVaultLevel | null }) {
         <Part color={PAL.timber} position={[1.55, 1.55, 0.78]} grow={1.04}>
           <boxGeometry args={[1.0, 0.42, 0.06]} />
         </Part>
-        <mesh position={[1.55, 1.55, 0.82]}>
+        <mesh position={[1.55, 1.55, 0.82]} receiveShadow>
           <planeGeometry args={[0.92, 0.35]} />
-          <meshBasicMaterial map={tex} toneMapped={false} />
+          <SignMaterial map={tex} />
         </mesh>
       </StaticBatch>
     </RigidBody>

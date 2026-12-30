@@ -104,6 +104,38 @@ export const WINDOW_TOKENS = {
   sky: "#bfe6ee",
 } as const;
 
+/**
+ * Every sign that stands in the 3D world (#612): dark painted timber with warm cream letters, so it belongs to the shelf, tower
+ * or stall it hangs on instead of popping out as a white board. The windows keep the cream plate above. A material, never a
+ * verdict: a weak holding wears the same board as a strong one. The colours are the palette's own (`PAL` in Inked.tsx).
+ */
+export const SIGNBOARD_TOKENS = {
+  ground: "#58321c",
+  ink: "#fbe9c2",
+  small: "#e2c27a",
+  edge: "#b07a45",
+  /** The thing you face: the same board, a gold edge twice as thick. */
+  nowEdge: "#f2d27a",
+  /** Unknown: iron with a dashed edge. The dashes and the words say it; the colour only helps. */
+  fogGround: "#3b3a45",
+  fogInk: "#cfd6dc",
+  fogEdge: "#a3a6c0",
+  stone: "#a3a6c0",
+  stoneInk: "#2a1a06",
+  stoneEdge: "#6b6e8a",
+} as const;
+
+/** How dark and how bright the room may make a sign, as a share of its painted colour (see SignMaterial.tsx). */
+export const SIGN_LIGHT = { floor: 0.7, ceiling: 1 } as const;
+
+/** Text on a world sign. Kept apart because these must also hold in the darkest light a room can put on them. */
+export const SIGN_TEXT_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
+  ["signboard letters", SIGNBOARD_TOKENS.ink, SIGNBOARD_TOKENS.ground],
+  ["signboard small print", SIGNBOARD_TOKENS.small, SIGNBOARD_TOKENS.ground],
+  ["unknown signboard", SIGNBOARD_TOKENS.fogInk, SIGNBOARD_TOKENS.fogGround],
+  ["cut stone", SIGNBOARD_TOKENS.stoneInk, SIGNBOARD_TOKENS.stone],
+];
+
 /** The (ink, plate) pairs the tokens promise are readable. */
 export const LABEL_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
   ["plate", LABEL_TOKENS.ink, LABEL_TOKENS.plate],
@@ -115,6 +147,7 @@ export const LABEL_PAIRS: ReadonlyArray<readonly [string, string, string]> = [
   ["crate sign", LABEL_TOKENS.ink, WINDOW_TOKENS.sack],
   ["counter lip", LABEL_TOKENS.plate, WINDOW_TOKENS.timber],
   ["timber sign", LABEL_TOKENS.plate, WINDOW_TOKENS.timberDark],
+  ...SIGN_TEXT_PAIRS,
 ];
 
 function channel(v: number): number {
@@ -122,16 +155,20 @@ function channel(v: number): number {
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-function luminance(hex: string): number {
+/** A light on a colour: how much of its red, green and blue comes back. */
+export type Light = readonly [number, number, number];
+const FULL: Light = [1, 1, 1];
+
+function luminance(hex: string, light: Light): number {
   const h = hex.replace("#", "");
   const n = parseInt(h, 16);
-  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+  return 0.2126 * light[0] * channel((n >> 16) & 255) + 0.7152 * light[1] * channel((n >> 8) & 255) + 0.0722 * light[2] * channel(n & 255);
 }
 
-/** WCAG contrast ratio of two `#rrggbb` colours, 1 to 21. */
-export function contrastRatio(a: string, b: string): number {
-  const la = luminance(a);
-  const lb = luminance(b);
+/** WCAG contrast ratio of two `#rrggbb` colours, 1 to 21, optionally both under the same light. */
+export function contrastRatio(a: string, b: string, light: Light = FULL): number {
+  const la = luminance(a, light);
+  const lb = luminance(b, light);
   const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
   return (hi + 0.05) / (lo + 0.05);
 }
